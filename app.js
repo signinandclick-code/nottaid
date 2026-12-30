@@ -101,6 +101,18 @@
       const t = $('#webhookTokenBox');
       if (u) u.textContent = state.webhook.url;
       if (t) t.textContent = state.webhook.verify_token;
+      const connected = Boolean(state.webhook.meta_connected || state.webhook.gateway_connected);
+      const statusEl = $('#waConnectionStatus');
+      const badgeEl = $('#waGatewayBadge');
+      if (statusEl) {
+        statusEl.textContent = connected
+          ? 'Terhubung WhatsApp Asli · Online · Sinkron Live'
+          : 'Simulator Chat WA · Tersambung ke SQLite (WA HP belum disambung)';
+      }
+      if (badgeEl) {
+        badgeEl.textContent = connected ? '✅ WA Asli Aktif' : '⚠️ Mode Simulator';
+        badgeEl.className = `badge ${connected ? 'badge-mint' : 'badge-rose'}`;
+      }
     }
     const opts = state.spaces
       .map((s) => `<option value="${s.id}" ${s.id === state.active_space.id ? 'selected' : ''}>${s.type === 'household' ? '🏠 ' : '👤 '}${esc(s.name)}</option>`)
@@ -311,10 +323,10 @@
   function renderWhatsApp(silent = false) {
     const typeTag = { receipt: '🧾 Foto Struk', voice: '🎙️ Voice Note', notif: '🏦 Notifikasi Bank' };
     const body = $('#waChatBody');
-    const prevCount = Number(body.dataset.count || '0');
     const msgs = state.whatsapp_messages || [];
-    if (silent && msgs.length === prevCount) return;
-    body.dataset.count = String(msgs.length);
+    const sig = `${activeSpaceId}:${msgs.length}:${msgs.length ? msgs[msgs.length - 1].id : 0}`;
+    if (silent && body.dataset.sig === sig) return;
+    body.dataset.sig = sig;
     body.innerHTML = msgs
       .map((m) => {
         const meta = m.meta || {};
@@ -381,21 +393,29 @@
   async function sendWhatsApp(text, inputType = 'text') {
     const clean = (text || '').trim();
     if (!clean) return;
-    const splitEqual = $('#waSplitEqual').checked;
-    const res = await api('/whatsapp/simulate', {
-      method: 'POST',
-      body: JSON.stringify({
-        space_id: activeSpaceId,
-        phone: activePhone,
-        text: clean,
-        input_type: inputType,
-        split_equal: splitEqual,
-      }),
-    });
-    state = res.state;
-    renderAll();
-    $('#waInput').value = '';
-    showToast('Pesan WhatsApp diproses otomatis.');
+    const submitBtn = $('#waForm button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
+    try {
+      const splitEqual = $('#waSplitEqual').checked;
+      const res = await api('/whatsapp/simulate', {
+        method: 'POST',
+        body: JSON.stringify({
+          space_id: activeSpaceId,
+          phone: activePhone,
+          text: clean,
+          input_type: inputType,
+          split_equal: splitEqual,
+        }),
+      });
+      state = res.state;
+      renderAll();
+      $('#waInput').value = '';
+      showToast('Pesan WhatsApp diproses otomatis.');
+    } catch (err) {
+      showToast(`Gagal mengirim pesan: ${err.message}`);
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
   }
 
   async function askAI(question) {
@@ -668,12 +688,32 @@
     await sendWhatsApp($('#waInput').value, $('#waInputType').value);
   });
 
-  $('#waReceiptFile').addEventListener('change', async (e) => {
+  $('#waReceiptFile').addEventListener('change', (e) => {
     const file = e.target.files[0];
     if (!file) return;
-    const baseName = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ');
-    const inferred = /\d/.test(baseName) ? baseName : `Struk ${baseName} 67500`;
-    await sendWhatsApp(inferred, 'receipt');
+    const previewUrl = URL.createObjectURL(file);
+    openModal(
+      'Catat dari Foto Struk',
+      `<div style="text-align:center;margin-bottom:12px">
+        <img src="${previewUrl}" alt="Pratinjau Struk" style="max-height:190px;max-width:100%;border-radius:10px;border:1px solid rgba(148,163,184,0.25)" />
+        <div class="muted" style="font-size:0.78rem;margin-top:4px">${esc(file.name)} (mode lokal tanpa API OCR berbayar)</div>
+      </div>
+      <form id="receiptUploadForm">
+        <div class="form-group">
+          <label>Isi Belanja & Nominal (bisa banyak item)</label>
+          <input name="receipt_text" required class="form-input" placeholder="Contoh: Indomaret galon 22rb sama snack 18rb" />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%">Catat Struk ke Bot WA</button>
+      </form>`
+    );
+    $('#receiptUploadForm').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const fd = new FormData(ev.target);
+      const txt = (fd.get('receipt_text') || '').trim();
+      URL.revokeObjectURL(previewUrl);
+      closeModal();
+      await sendWhatsApp(txt, 'receipt');
+    });
     e.target.value = '';
   });
 
@@ -741,35 +781,62 @@
   }
 
   function openSwitchAccountModal() {
+    const isOwner = activePhone === '6282323647474';
     openModal(
       'Masuk / Ganti Nomor WhatsApp',
       `<form id="waLoginForm">
         <div class="form-group">
           <label>Nomor WhatsApp</label>
-          <input name="phone" required class="form-input" placeholder="081234567890" value="${esc(activePhone)}" />
+          <input name="phone" required class="form-input" placeholder="082323647474" value="${esc(activePhone)}" />
         </div>
         <div class="form-group">
           <label>Nama Panggilan (opsional, untuk pengguna baru)</label>
-          <input name="name" class="form-input" placeholder="Contoh: Budi" />
+          <input name="name" class="form-input" placeholder="Contoh: Kevin" />
         </div>
         <p class="muted mb-sm">Jika nomor belum terdaftar, NottaID otomatis membuatkan ruang keuangan & kantong awal.</p>
         <button type="submit" class="btn btn-primary" style="width:100%">Masuk & Sinkronkan</button>
+        ${
+          !isOwner
+            ? `<button type="button" id="btnBackToOwner" class="btn btn-ghost" style="width:100%;margin-top:8px">↩️ Kembali ke Akun Utama (Kevin · 082323647474)</button>`
+            : ''
+        }
       </form>`
     );
+    $('#btnBackToOwner')?.addEventListener('click', async () => {
+      try {
+        const res = await api('/auth/wa', {
+          method: 'POST',
+          body: JSON.stringify({ phone: '082323647474' }),
+        });
+        state = res.state;
+        activePhone = state.account.phone;
+        activeSpaceId = state.active_space.id;
+        localStorage.setItem('nottaid_phone', activePhone);
+        renderAll();
+        closeModal();
+        showToast('Kembali ke akun utama Kevin (+6282323647474).');
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
     $('#waLoginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
-      const res = await api('/auth/wa', {
-        method: 'POST',
-        body: JSON.stringify({ phone: fd.get('phone'), name: fd.get('name') }),
-      });
-      state = res.state;
-      activePhone = state.account.phone;
-      activeSpaceId = state.active_space.id;
-      localStorage.setItem('nottaid_phone', activePhone);
-      renderAll();
-      closeModal();
-      showToast(res.is_new ? 'Akun WA baru otomatis dibuat & disinkronkan!' : 'Berhasil masuk ke akun WA.');
+      try {
+        const res = await api('/auth/wa', {
+          method: 'POST',
+          body: JSON.stringify({ phone: fd.get('phone'), name: fd.get('name') }),
+        });
+        state = res.state;
+        activePhone = state.account.phone;
+        activeSpaceId = state.active_space.id;
+        localStorage.setItem('nottaid_phone', activePhone);
+        renderAll();
+        closeModal();
+        showToast(res.is_new ? 'Akun WA baru otomatis dibuat & disinkronkan!' : 'Berhasil masuk ke akun WA.');
+      } catch (err) {
+        showToast(err.message);
+      }
     });
   }
 
@@ -807,27 +874,60 @@
   $('#btnSwitchAccount')?.addEventListener('click', openSwitchAccountModal);
   $('#btnSwitchAccountMobile')?.addEventListener('click', openSwitchAccountModal);
   $('#btnJoinSpace')?.addEventListener('click', openJoinSpaceModal);
-  $('#btnCopyMagicLink')?.addEventListener('click', () => {
+  $('#btnCopyMagicLink')?.addEventListener('click', async () => {
     const link = state?.account?.magic_link || window.location.href;
-    navigator.clipboard?.writeText(link);
-    showToast('Magic link WA disalin!');
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(link);
+      } else {
+        throw new Error('fallback');
+      }
+      showToast('Magic link WA disalin!');
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = link;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast('Magic link WA disalin!');
+    }
+  });
+  $('#btnWaConnectGuide')?.addEventListener('click', () => {
+    const webhookUrl = state?.webhook?.url || '';
+    const verifyToken = state?.webhook?.verify_token || '';
+    openModal(
+      'Cara Sambung ke Aplikasi WhatsApp Asli',
+      `<p class="muted mb-sm">Saat ini tab Bot WhatsApp berjalan dalam <strong>Mode Simulator Live</strong> (semua chat di kotak kiri langsung masuk database SQLite). Untuk menerima pesan dari <strong>WhatsApp asli di HP</strong>, pilih salah satu jalur:</p>
+      <ol class="clean-list" style="padding-left:18px;margin-bottom:12px">
+        <li><strong>Resmi (Meta WhatsApp Cloud API):</strong> Buat app di Meta for Developers dengan 1 nomor bisnis, tempel Webhook URL <code>${esc(webhookUrl)}</code> & Verify Token <code>${esc(verifyToken)}</code>, lalu isi <code>META_WA_TOKEN</code> + <code>META_WA_PHONE_ID</code> di server NottaID.</li>
+        <li><strong>Cepat / Tes (Gateway QR Baileys / WAHA / Fonnte):</strong> Scan QR 1 nomor WA cadangan, lalu arahkan webhook pesan masuk ke URL yang sama di atas.</li>
+      </ol>
+      <p class="muted">Begitu tersambung, status di kanan akan otomatis berubah menjadi <strong>✅ WA Asli Aktif</strong>.</p>`
+    );
   });
   $('#btnTestNewWaUser')?.addEventListener('click', async () => {
-    const rndPhone = `6281${Math.floor(10000000 + Math.random() * 89999999)}`;
-    const res = await api('/whatsapp/webhook', {
-      method: 'POST',
-      body: JSON.stringify({
-        phone: rndPhone,
-        name: 'Tamu Baru',
-        text: 'makan siang sate 35rb sama es teh 8rb',
-      }),
-    });
-    state = res.state;
-    activePhone = res.phone;
-    activeSpaceId = res.space_id;
-    localStorage.setItem('nottaid_phone', activePhone);
-    renderAll();
-    showToast(`User baru +${res.phone} otomatis terdaftar & tercatat!`);
+    try {
+      const rndPhone = `6281${Math.floor(10000000 + Math.random() * 89999999)}`;
+      const res = await api('/whatsapp/webhook', {
+        method: 'POST',
+        body: JSON.stringify({
+          phone: rndPhone,
+          name: 'Tamu Baru',
+          text: 'makan siang sate 35rb sama es teh 8rb',
+        }),
+      });
+      state = res.state;
+      activePhone = res.phone;
+      activeSpaceId = res.space_id;
+      localStorage.setItem('nottaid_phone', activePhone);
+      renderAll();
+      showToast(`Mode uji tamu +${res.phone} aktif. Klik "Ganti WA" untuk balik ke akun utama.`);
+    } catch (err) {
+      showToast(`Gagal tes user WA: ${err.message}`);
+    }
   });
 
   // Live auto-sync every 5 seconds so incoming WhatsApp messages align automatically

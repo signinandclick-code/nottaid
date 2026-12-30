@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=5" />
+  <link rel="stylesheet" href="./styles.css?v=6" />
 </head>
 <body>
   <div class="app-shell">
@@ -216,7 +216,7 @@
               <div class="wa-avatar">N</div>
               <div class="wa-meta">
                 <div class="wa-title">NottaID Assistant <span class="wa-verified">✓</span></div>
-                <div class="wa-status">Akun Bisnis Resmi · Online · Tersambung ke SQLite Lokal</div>
+                <div id="waConnectionStatus" class="wa-status">Simulator Chat WA · Tersambung ke SQLite Lokal</div>
               </div>
             </div>
 
@@ -268,9 +268,9 @@
             <article class="card mt-md">
               <div class="row-between">
                 <h3>Webhook Otomatis (Meta / Baileys / WAHA)</h3>
-                <span class="badge badge-mint">🔄 Sinkron Live 5 dtk</span>
+                <span id="waGatewayBadge" class="badge badge-rose">⚠️ Mode Simulator</span>
               </div>
-              <p class="muted">Setiap nomor WA baru yang chat langsung dibuatkan akun, kantong default, dan magic link aplikasinya otomatis.</p>
+              <p class="muted">Chat di kotak kiri langsung masuk database live. Untuk menerima chat dari <strong>aplikasi WhatsApp asli di HP</strong>, sambungkan nomor WA bisnis ke Webhook URL di bawah.</p>
               <div style="margin:8px 0">
                 <small class="micro-label">Webhook URL</small>
                 <code id="webhookUrlBox" class="code-block" style="word-break:break-all"></code>
@@ -280,6 +280,7 @@
               <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
                 <button id="btnCopyMagicLink" class="btn btn-ghost btn-sm" type="button">🔗 Salin Magic Link WA-ku</button>
                 <button id="btnTestNewWaUser" class="btn btn-primary btn-sm" type="button">🧪 Tes User WA Baru</button>
+                <button id="btnWaConnectGuide" class="btn btn-ghost btn-sm" type="button">📖 Cara Sambung WA Asli</button>
               </div>
             </article>
           </aside>
@@ -430,6 +431,6 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="./app.js?v=5"></script>
+  <script src="./app.js?v=6"></script>
 </body>
 </html>
