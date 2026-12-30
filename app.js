@@ -1,0 +1,841 @@
+(() => {
+  const urlParams = new URLSearchParams(window.location.search);
+  let activePhone = urlParams.get('wa') || localStorage.getItem('nottaid_phone') || '';
+  if (activePhone) localStorage.setItem('nottaid_phone', activePhone);
+  let state = null;
+  let activeSpaceId = null;
+  let activeView = 'dashboard';
+
+  const VIEW_META = {
+    dashboard: ['Beranda & Arus Kas', 'Ringkasan arus kas, rem belanja harian, dan sorotan AI.'],
+    household: ['Kantong & Rumah Tangga', 'Anggaran amplop digital, patungan pasangan/keluarga, dan tagihan rutin.'],
+    whatsapp: ['Bot WhatsApp NottaID', 'Catat pengeluaran lewat teks, struk, voice note, atau notifikasi bank.'],
+    ai: ['Asisten Keuangan AI', 'Tanyakan perubahan belanja, tren kategori, dan skenario tabungan.'],
+    compare: ['Kenapa NottaID', 'Perbandingan singkat NottaID vs aplikasi budgeting biasa.'],
+  };
+
+  const $ = (sel) => document.querySelector(sel);
+  const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+  function fmtRp(val) {
+    const n = Math.round(Number(val) || 0);
+    const sign = n < 0 ? '-' : '';
+    return `${sign}Rp${Math.abs(n).toLocaleString('id-ID')}`;
+  }
+
+  function esc(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function showToast(msg) {
+    const el = $('#toast');
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.add('hidden'), 2800);
+  }
+
+  const API_BASE = window.location.hostname.endsWith('github.io')
+    ? 'https://9router.tail15f841.ts.net:8443/nottaid/api'
+    : './api';
+
+  async function api(path, opts = {}) {
+    const res = await fetch(`${API_BASE}${path}`, {
+      headers: { 'Content-Type': 'application/json' },
+      ...opts,
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Terjadi kesalahan');
+    return data;
+  }
+
+  function switchView(view) {
+    activeView = view;
+    $$('.view').forEach((v) => v.classList.toggle('active', v.id === `view-${view}`));
+    $$('.nav-btn, .mnav-btn').forEach((b) => b.classList.toggle('active', b.dataset.view === view));
+    const [title, sub] = VIEW_META[view] || VIEW_META.dashboard;
+    $('#pageTitle').textContent = title;
+    $('#pageSub').textContent = sub;
+    if (view === 'whatsapp') {
+      setTimeout(() => {
+        const body = $('#waChatBody');
+        if (body) body.scrollTop = body.scrollHeight;
+      }, 40);
+    }
+  }
+
+  async function loadState(spaceId = activeSpaceId, silent = false) {
+    const qs = new URLSearchParams();
+    if (activePhone) qs.set('phone', activePhone);
+    if (spaceId) qs.set('space_id', String(spaceId));
+    const nextState = await api(`/bootstrap?${qs.toString()}`);
+    state = nextState;
+    activeSpaceId = state.active_space.id;
+    if (state.account && state.account.phone) {
+      activePhone = state.account.phone;
+      localStorage.setItem('nottaid_phone', activePhone);
+    }
+    renderAll(silent);
+  }
+
+  function renderAll(silent = false) {
+    if (!state) return;
+    renderSpaces();
+    renderDashboard();
+    renderHousehold();
+    renderWhatsApp(silent);
+    renderAI();
+  }
+
+  function renderSpaces() {
+    if (state.account) {
+      const badge = $('#accountBadge');
+      if (badge) badge.textContent = `📱 ${state.account.name} (+${state.account.phone})`;
+    }
+    if (state.webhook) {
+      const u = $('#webhookUrlBox');
+      const t = $('#webhookTokenBox');
+      if (u) u.textContent = state.webhook.url;
+      if (t) t.textContent = state.webhook.verify_token;
+    }
+    const opts = state.spaces
+      .map((s) => `<option value="${s.id}" ${s.id === state.active_space.id ? 'selected' : ''}>${s.type === 'household' ? '🏠 ' : '👤 '}${esc(s.name)}</option>`)
+      .join('');
+    $('#spaceSelect').innerHTML = opts;
+    $('#mobileSpaceSelect').innerHTML = opts;
+
+    $('#spaceMembers').innerHTML = state.members
+      .map((m) => `<span class="member-chip"><i class="member-dot" style="background:${m.avatar_color}"></i>${esc(m.name)}</span>`)
+      .join('');
+  }
+
+  function setProgress(el, pct) {
+    const clamped = Math.min(100, Math.max(0, pct));
+    el.style.width = `${clamped}%`;
+    el.classList.toggle('over', pct >= 100);
+    el.classList.toggle('warn', pct >= 75 && pct < 100);
+  }
+
+  function renderDashboard() {
+    const s = state.summary;
+    $('#kpiNet').textContent = fmtRp(s.net_cashflow);
+    $('#kpiNetSub').textContent = `Masuk ${fmtRp(s.total_income)} · Keluar ${fmtRp(s.total_expense)}`;
+    $('#kpiExpense').textContent = fmtRp(s.total_expense);
+    $('#kpiBurnSub').textContent = `Rata-rata ${fmtRp(s.avg_daily_burn)}/hari`;
+    $('#kpiToday').textContent = fmtRp(s.today_expense);
+    $('#kpiBrakeSub').textContent = `${s.daily_brake_pct}% dari batas ${fmtRp(s.daily_limit)}`;
+    setProgress($('#kpiBrakeBar'), s.daily_brake_pct);
+
+    $('#sidebarBrakePct').textContent = `${s.daily_brake_pct}%`;
+    $('#sidebarBrakeText').textContent = `${fmtRp(s.today_expense)} / ${fmtRp(s.daily_limit)}`;
+    setProgress($('#sidebarBrakeBar'), s.daily_brake_pct);
+
+    $('#kpiHealth').textContent = `${s.health_score}/100`;
+    const badge = $('#kpiHealthBadge');
+    badge.textContent = s.health_label;
+    badge.className = `badge ${s.health_score >= 80 ? 'badge-mint' : s.health_score >= 60 ? 'badge-cyan' : 'badge-rose'}`;
+    $('#kpiSavingsSub').textContent = `Rasio tabungan ${s.savings_rate}%`;
+
+    renderCashflowChart(state.daily_series);
+
+    const insHtml = state.ai_insights
+      .map(
+        (i) => `
+        <div class="insight-item ${esc(i.type)}">
+          <h4>${esc(i.title)}</h4>
+          <p>${esc(i.body)}</p>
+        </div>`
+      )
+      .join('');
+    $('#dashboardInsights').innerHTML = insHtml || '<p class="muted">Belum ada sorotan baru.</p>';
+    $('#aiFullInsights').innerHTML = insHtml || '<p class="muted">Belum ada sorotan baru.</p>';
+
+    const srcLabels = {
+      whatsapp_text: 'WA Teks',
+      whatsapp_receipt: 'WA Struk',
+      whatsapp_voice: 'WA Voice',
+      whatsapp_notif: 'WA Notif',
+      web: 'Web',
+    };
+    $('#recentTxList').innerHTML = state.transactions.slice(0, 12).map((tx) => {
+      const sign = tx.type === 'income' ? '+' : '-';
+      const splitBadge = tx.split_type === 'equal' ? '<span class="badge badge-cyan">Patungan</span>' : '';
+      return `
+        <div class="tx-row">
+          <div class="tx-ico">${esc(tx.pocket_icon)}</div>
+          <div>
+            <div class="tx-title">${esc(tx.description)}</div>
+            <div class="tx-meta">
+              <span>${esc(tx.pocket_name)}</span>·
+              <span>${esc(tx.member_name)}</span>·
+              <span>${esc(tx.date)} ${esc(tx.time)}</span>
+              <span class="src-tag">${srcLabels[tx.source] || 'Web'}</span>
+              ${splitBadge}
+            </div>
+          </div>
+          <div class="tx-amt num ${tx.type}">${sign}${fmtRp(tx.amount)}</div>
+          <button class="btn-icon" title="Hapus transaksi" data-del-tx="${tx.id}">🗑️</button>
+        </div>`;
+    }).join('') || '<p class="muted">Belum ada transaksi di ruang ini.</p>';
+  }
+
+  function renderCashflowChart(series) {
+    const maxVal = Math.max(100000, ...series.map((d) => Math.max(d.income, d.expense)));
+    const w = 520;
+    const h = 190;
+    const padL = 12;
+    const padB = 28;
+    const plotH = h - padB - 18;
+    const step = (w - padL * 2) / series.length;
+
+    const bars = series
+      .map((d, idx) => {
+        const x = padL + idx * step + step * 0.16;
+        const bw = step * 0.28;
+        const hInc = Math.max(2, (d.income / maxVal) * plotH);
+        const hExp = Math.max(2, (d.expense / maxVal) * plotH);
+        return `
+          <g>
+            <rect x="${x}" y="${18 + plotH - hInc}" width="${bw}" height="${hInc}" rx="4" fill="#00E599" opacity="0.85">
+              <title>${d.label} Pemasukan: ${fmtRp(d.income)}</title>
+            </rect>
+            <rect x="${x + bw + 4}" y="${18 + plotH - hExp}" width="${bw}" height="${hExp}" rx="4" fill="#38BDF8" opacity="0.9">
+              <title>${d.label} Pengeluaran: ${fmtRp(d.expense)}</title>
+            </rect>
+            <text x="${x + bw}" y="${h - 8}" text-anchor="middle" fill="#94A3B8" font-size="11">${esc(d.label)}</text>
+          </g>`;
+      })
+      .join('');
+
+    $('#cashflowChart').innerHTML = `
+      <svg viewBox="0 0 ${w} ${h}" width="100%" height="205" role="img" aria-label="Grafik arus kas 7 hari">
+        <line x1="${padL}" y1="${18 + plotH}" x2="${w - padL}" y2="${18 + plotH}" stroke="rgba(226,232,240,0.12)" />
+        ${bars}
+      </svg>`;
+  }
+
+  function renderHousehold() {
+    const invBar = $('#inviteCodeBar');
+    if (invBar && state.active_space) {
+      const code = state.active_space.invite_code || '------';
+      invBar.innerHTML = `
+        <div>
+          <strong>Undang Pasangan/Keluarga ke Ruang Ini:</strong>
+          <span class="muted">kirim <code>gabung ${esc(code)}</code> ke Bot WA NottaID atau pakai kode </span>
+          <span class="badge badge-mint">${esc(code)}</span>
+        </div>
+        <button id="btnCopyInvite" class="btn btn-ghost btn-sm" type="button">Salin Kode</button>`;
+      $('#btnCopyInvite').addEventListener('click', () => {
+        navigator.clipboard?.writeText(`gabung ${code}`);
+        showToast(`Disalin: gabung ${code}`);
+      });
+    }
+    $('#pocketsGrid').innerHTML = state.pockets
+      .map((p) => {
+        const barCls = p.status === 'over' ? 'over' : p.status === 'warning' ? 'warn' : '';
+        return `
+          <article class="pocket-card">
+            <div class="pocket-top">
+              <div class="pocket-name"><span>${esc(p.icon)}</span><span>${esc(p.name)}</span></div>
+              <button class="link-btn" data-edit-pocket="${p.id}">Atur kuota</button>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill ${barCls}" style="width:${Math.min(100, p.pct)}%"></div>
+            </div>
+            <div class="pocket-nums num">
+              <span>Terpakai ${fmtRp(p.spent)}</span>
+              <strong>Sisa ${fmtRp(p.remaining)}</strong>
+            </div>
+            <div class="row-between">
+              <small class="muted">Kuota ${fmtRp(p.monthly_limit)}/bln</small>
+              <span class="badge ${p.rollover_enabled ? 'badge-mint' : 'badge-amber'}">${p.rollover_enabled ? 'Rollover aktif' : 'Reset bulanan'}</span>
+            </div>
+          </article>`;
+      })
+      .join('');
+
+    const sp = state.splits;
+    $('#splitCountBadge').textContent = `${sp.shared_tx_count} transaksi bersama`;
+    $('#splitSummaryBox').textContent = sp.settlement_text;
+    $('#splitMembersList').innerHTML = sp.balances
+      .map((b) => {
+        const netLabel = b.net > 0 ? `+${fmtRp(b.net)} (lebih bayar)` : b.net < 0 ? `${fmtRp(b.net)} (perlu ganti)` : 'Seimbang';
+        const netCls = b.net > 0 ? 'badge-mint' : b.net < 0 ? 'badge-amber' : 'badge-cyan';
+        return `
+          <div class="split-row">
+            <div>
+              <strong>${esc(b.name)}</strong>
+              <div class="muted">Bayar ${fmtRp(b.paid)} · Porsi ${fmtRp(b.share)}</div>
+            </div>
+            <span class="badge ${netCls} num">${netLabel}</span>
+          </div>`;
+      })
+      .join('');
+
+    if (sp.suggestion) {
+      $('#splitActionRow').innerHTML = `
+        <button id="btnSettleSplit" class="btn btn-primary btn-sm">Tandai Lunas (${esc(sp.suggestion.from_name)} → ${esc(sp.suggestion.to_name)} ${fmtRp(sp.suggestion.amount)})</button>`;
+      $('#btnSettleSplit').addEventListener('click', async () => {
+        const res = await api('/splits/settle', {
+          method: 'POST',
+          body: JSON.stringify({ space_id: activeSpaceId, ...sp.suggestion }),
+        });
+        state = res.state;
+        renderAll();
+        showToast('Patungan rumah tangga ditandai lunas.');
+      });
+    } else {
+      $('#splitActionRow').innerHTML = '';
+    }
+
+    $('#recurringList').innerHTML = state.recurring_bills
+      .map((b) => `
+        <div class="rec-row">
+          <div>
+            <strong>${esc(b.pocket_icon)} ${esc(b.title)}</strong>
+            <div class="muted">Jatuh tempo tgl ${b.due_day} · ${esc(b.pocket_name)} · ${fmtRp(b.amount)}</div>
+          </div>
+          ${
+            b.status === 'paid'
+              ? '<span class="badge badge-mint">Lunas bulan ini</span>'
+              : `<button class="btn btn-primary btn-sm" data-pay-bill="${b.id}">Bayar & Catat</button>`
+          }
+        </div>`)
+      .join('') || '<p class="muted">Belum ada tagihan rutin.</p>';
+  }
+
+  function renderWhatsApp(silent = false) {
+    const typeTag = { receipt: '🧾 Foto Struk', voice: '🎙️ Voice Note', notif: '🏦 Notifikasi Bank' };
+    const body = $('#waChatBody');
+    const prevCount = Number(body.dataset.count || '0');
+    const msgs = state.whatsapp_messages || [];
+    if (silent && msgs.length === prevCount) return;
+    body.dataset.count = String(msgs.length);
+    body.innerHTML = msgs
+      .map((m) => {
+        const meta = m.meta || {};
+        if (m.sender === 'user') {
+          const badge = typeTag[m.input_type] ? `<div style="font-size:0.74rem;color:#00E599;margin-bottom:4px">${typeTag[m.input_type]}</div>` : '';
+          return `
+            <div class="wa-msg user">
+              ${badge}
+              <div>${esc(m.text)}</div>
+              <span class="wa-time">${esc(meta.time || '')} ✓✓</span>
+            </div>`;
+        }
+        const itemsHtml = (meta.items || [])
+          .map(
+            (it, idx) => `
+            <div class="wa-bot-item">
+              <strong>${idx + 1}. ${esc(it.description)} — ${fmtRp(it.amount)}</strong>
+              <div style="font-size:0.8rem;color:#94A3B8">↳ Kantong: ${esc(it.pocket)} (${it.type === 'income' ? 'Pemasukan' : 'Pengeluaran'})</div>
+            </div>`
+          )
+          .join('');
+
+        const pocketsHtml = (meta.pockets || [])
+          .map(
+            (p) => `<div class="wa-bot-item">${esc(p.icon)} <strong>${esc(p.name)}</strong> · Sisa ${fmtRp(p.remaining)} / ${fmtRp(p.limit)}</div>`
+          )
+          .join('');
+
+        const todayLine =
+          meta.today_total !== undefined
+            ? `<div style="margin-top:6px;font-size:0.82rem;color:#38BDF8">Total belanja hari ini: <strong>${fmtRp(meta.today_total)}</strong> / ${fmtRp(meta.daily_limit)}</div>`
+            : '';
+
+        return `
+          <div class="wa-msg bot">
+            <div class="wa-bot-head">${esc(m.text)}</div>
+            ${itemsHtml}
+            ${pocketsHtml}
+            ${todayLine}
+            ${meta.note ? `<div class="wa-bot-note">${esc(meta.note)}</div>` : ''}
+            <div class="wa-actions">
+              <button class="wa-act-btn" data-goto="dashboard">📊 Lihat Grafik</button>
+              <button class="wa-act-btn" data-wa-cmd="sisa kantong">💼 Cek Kantong</button>
+              <button class="wa-act-btn" data-wa-cmd="batal">↩️ Batalkan Terakhir</button>
+            </div>
+            <span class="wa-time">${esc(meta.time || '')}</span>
+          </div>`;
+      })
+      .join('');
+    body.scrollTop = body.scrollHeight;
+  }
+
+  function renderAI() {
+    const feed = $('#aiChatFeed');
+    if (!feed.dataset.init) {
+      feed.dataset.init = '1';
+      feed.innerHTML = `
+        <div class="ai-bubble bot">
+          Halo! Aku <strong>Notta AI</strong>. Aku sudah membaca data arus kas, kantong, dan patungan di ruang aktifmu. Pilih pertanyaan cepat di atas atau ketik skenario apa saja.
+        </div>`;
+    }
+  }
+
+  async function sendWhatsApp(text, inputType = 'text') {
+    const clean = (text || '').trim();
+    if (!clean) return;
+    const splitEqual = $('#waSplitEqual').checked;
+    const res = await api('/whatsapp/simulate', {
+      method: 'POST',
+      body: JSON.stringify({
+        space_id: activeSpaceId,
+        phone: activePhone,
+        text: clean,
+        input_type: inputType,
+        split_equal: splitEqual,
+      }),
+    });
+    state = res.state;
+    renderAll();
+    $('#waInput').value = '';
+    showToast('Pesan WhatsApp diproses otomatis.');
+  }
+
+  async function askAI(question) {
+    const q = (question || '').trim();
+    if (!q) return;
+    const feed = $('#aiChatFeed');
+    feed.insertAdjacentHTML('beforeend', `<div class="ai-bubble user">${esc(q)}</div>`);
+    $('#aiInput').value = '';
+    feed.scrollTop = feed.scrollHeight;
+
+    const res = await api('/ai/chat', {
+      method: 'POST',
+      body: JSON.stringify({ space_id: activeSpaceId, question: q }),
+    });
+    const statsHtml = (res.highlights || [])
+      .map((h) => `<div class="ai-stat"><span>${esc(h.label)}:</span> <strong>${esc(h.value)}</strong></div>`)
+      .join('');
+    feed.insertAdjacentHTML(
+      'beforeend',
+      `<div class="ai-bubble bot"><div>${esc(res.answer)}</div>${statsHtml ? `<div class="ai-highlights">${statsHtml}</div>` : ''}</div>`
+    );
+    feed.scrollTop = feed.scrollHeight;
+  }
+
+  function openModal(title, html) {
+    $('#modalTitle').textContent = title;
+    $('#modalBody').innerHTML = html;
+    $('#modalOverlay').classList.remove('hidden');
+  }
+  function closeModal() {
+    $('#modalOverlay').classList.add('hidden');
+  }
+
+  function openQuickAddModal() {
+    const pocketOpts = state.pockets.map((p) => `<option value="${p.id}">${esc(p.icon)} ${esc(p.name)}</option>`).join('');
+    const memberOpts = state.members.map((m) => `<option value="${m.id}">${esc(m.name)}</option>`).join('');
+    const isHH = state.members.length >= 2;
+    openModal(
+      'Catat Transaksi Cepat',
+      `<form id="quickTxForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Jenis</label>
+            <select name="type" class="form-input">
+              <option value="expense">Pengeluaran</option>
+              <option value="income">Pemasukan</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Nominal (Rp)</label>
+            <input name="amount" type="number" min="500" step="500" required class="form-input" placeholder="50000" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Keterangan</label>
+          <input name="description" type="text" required class="form-input" placeholder="Contoh: Belanja sayur & buah" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Kantong</label>
+            <select name="pocket_id" class="form-input">${pocketOpts}</select>
+          </div>
+          <div class="form-group">
+            <label>Dibayar oleh</label>
+            <select name="member_id" class="form-input">${memberOpts}</select>
+          </div>
+        </div>
+        ${
+          isHH
+            ? `<div class="form-group"><label class="wa-split-toggle"><input type="checkbox" name="split_equal" checked /> Bagi rata (patungan anggota rumah tangga)</label></div>`
+            : ''
+        }
+        <button type="submit" class="btn btn-primary" style="width:100%">Simpan Transaksi</button>
+      </form>`
+    );
+    $('#quickTxForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const res = await api('/transactions', {
+        method: 'POST',
+        body: JSON.stringify({
+          space_id: activeSpaceId,
+          type: fd.get('type'),
+          amount: Number(fd.get('amount')),
+          description: fd.get('description'),
+          pocket_id: Number(fd.get('pocket_id')),
+          member_id: Number(fd.get('member_id')),
+          split_type: fd.get('split_equal') ? 'equal' : 'none',
+          source: 'web',
+        }),
+      });
+      state = res.state;
+      renderAll();
+      closeModal();
+      showToast('Transaksi berhasil dicatat.');
+    });
+  }
+
+  function openPocketModal(pocket = null) {
+    openModal(
+      pocket ? `Atur Kantong: ${pocket.name}` : 'Tambah Kantong Baru',
+      `<form id="pocketForm">
+        ${
+          pocket
+            ? ''
+            : `<div class="form-row">
+                <div class="form-group"><label>Nama Kantong</label><input name="name" required class="form-input" placeholder="Misal: Kesehatan" /></div>
+                <div class="form-group"><label>Ikon</label><input name="icon" value="🩺" class="form-input" /></div>
+              </div>`
+        }
+        <div class="form-group">
+          <label>Kuota Bulanan (Rp)</label>
+          <input name="monthly_limit" type="number" min="0" step="50000" required class="form-input" value="${pocket ? pocket.monthly_limit : 500000}" />
+        </div>
+        <div class="form-group">
+          <label class="wa-split-toggle"><input type="checkbox" name="rollover_enabled" ${!pocket || pocket.rollover_enabled ? 'checked' : ''} /> Aktifkan rollover sisa anggaran ke bulan depan</label>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%">Simpan Kantong</button>
+      </form>`
+    );
+    $('#pocketForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const res = await api('/pockets', {
+        method: 'POST',
+        body: JSON.stringify({
+          space_id: activeSpaceId,
+          id: pocket ? pocket.id : null,
+          name: fd.get('name') || (pocket ? pocket.name : ''),
+          icon: fd.get('icon') || (pocket ? pocket.icon : '💰'),
+          monthly_limit: Number(fd.get('monthly_limit')),
+          rollover_enabled: Boolean(fd.get('rollover_enabled')),
+        }),
+      });
+      state = res.state;
+      renderAll();
+      closeModal();
+      showToast('Pengaturan kantong disimpan.');
+    });
+  }
+
+  function openRecurringModal() {
+    const pocketOpts = state.pockets.map((p) => `<option value="${p.id}">${esc(p.icon)} ${esc(p.name)}</option>`).join('');
+    const memberOpts = state.members.map((m) => `<option value="${m.id}">${esc(m.name)}</option>`).join('');
+    openModal(
+      'Tambah Tagihan Rutin',
+      `<form id="recForm">
+        <div class="form-group"><label>Nama Tagihan</label><input name="title" required class="form-input" placeholder="Contoh: WiFi Rumah / Cicilan" /></div>
+        <div class="form-row">
+          <div class="form-group"><label>Nominal (Rp)</label><input name="amount" type="number" min="1000" required class="form-input" placeholder="300000" /></div>
+          <div class="form-group"><label>Tanggal Jatuh Tempo</label><input name="due_day" type="number" min="1" max="31" value="10" required class="form-input" /></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Kantong</label><select name="pocket_id" class="form-input">${pocketOpts}</select></div>
+          <div class="form-group"><label>Penanggung Jawab</label><select name="member_id" class="form-input">${memberOpts}</select></div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%">Simpan Tagihan Rutin</button>
+      </form>`
+    );
+    $('#recForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const res = await api('/recurring', {
+        method: 'POST',
+        body: JSON.stringify({
+          space_id: activeSpaceId,
+          title: fd.get('title'),
+          amount: Number(fd.get('amount')),
+          due_day: Number(fd.get('due_day')),
+          pocket_id: Number(fd.get('pocket_id')),
+          member_id: Number(fd.get('member_id')),
+        }),
+      });
+      state = res.state;
+      renderAll();
+      closeModal();
+      showToast('Tagihan rutin ditambahkan.');
+    });
+  }
+
+  // Global event wiring
+  document.addEventListener('click', async (e) => {
+    const navBtn = e.target.closest('[data-view]');
+    if (navBtn) return switchView(navBtn.dataset.view);
+
+    const gotoBtn = e.target.closest('[data-goto]');
+    if (gotoBtn) return switchView(gotoBtn.dataset.goto);
+
+    const delBtn = e.target.closest('[data-del-tx]');
+    if (delBtn) {
+      const res = await api(`/transactions/${delBtn.dataset.delTx}?phone=${encodeURIComponent(activePhone)}`, { method: 'DELETE' });
+      state = res.state;
+      renderAll();
+      showToast('Transaksi dihapus.');
+      return;
+    }
+
+    const editPocketBtn = e.target.closest('[data-edit-pocket]');
+    if (editPocketBtn) {
+      const p = state.pockets.find((x) => x.id === Number(editPocketBtn.dataset.editPocket));
+      if (p) openPocketModal(p);
+      return;
+    }
+
+    const payBillBtn = e.target.closest('[data-pay-bill]');
+    if (payBillBtn) {
+      const res = await api(`/recurring/${payBillBtn.dataset.payBill}/pay`, { method: 'POST', body: '{}' });
+      state = res.state;
+      renderAll();
+      showToast('Tagihan ditandai lunas dan otomatis tercatat.');
+      return;
+    }
+
+    const waSample = e.target.closest('[data-wa-sample]');
+    if (waSample) {
+      await sendWhatsApp(waSample.dataset.waSample, waSample.dataset.waType || 'text');
+      return;
+    }
+
+    const waCmd = e.target.closest('[data-wa-cmd]');
+    if (waCmd) {
+      await sendWhatsApp(waCmd.dataset.waCmd, 'text');
+      return;
+    }
+
+    const aiQ = e.target.closest('[data-ai-q]');
+    if (aiQ) {
+      await askAI(aiQ.dataset.aiQ);
+      return;
+    }
+  });
+
+  $('#spaceSelect').addEventListener('change', (e) => loadState(Number(e.target.value)));
+  $('#mobileSpaceSelect').addEventListener('change', (e) => loadState(Number(e.target.value)));
+  $('#btnOpenQuickAdd').addEventListener('click', openQuickAddModal);
+  $('#btnAddPocket').addEventListener('click', () => openPocketModal(null));
+  $('#btnAddRecurring').addEventListener('click', openRecurringModal);
+  $('#btnCloseModal').addEventListener('click', closeModal);
+  $('#modalOverlay').addEventListener('click', (e) => {
+    if (e.target === $('#modalOverlay')) closeModal();
+  });
+
+  $('#btnEditBrake').addEventListener('click', () => {
+    openModal(
+      'Atur Rem Belanja Harian',
+      `<form id="brakeForm">
+        <div class="form-group">
+          <label>Batas Pengeluaran Harian (Rp)</label>
+          <input name="daily_limit" type="number" min="10000" step="10000" required class="form-input" value="${state.summary.daily_limit}" />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%">Simpan Batas Harian</button>
+      </form>`
+    );
+    $('#brakeForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const res = await api('/settings/daily-limit', {
+        method: 'POST',
+        body: JSON.stringify({ space_id: activeSpaceId, daily_limit: Number(fd.get('daily_limit')) }),
+      });
+      state = res.state;
+      renderAll();
+      closeModal();
+      showToast('Rem belanja harian diperbarui.');
+    });
+  });
+
+  $('#waForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    await sendWhatsApp($('#waInput').value, $('#waInputType').value);
+  });
+
+  $('#waReceiptFile').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const baseName = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ');
+    const inferred = /\d/.test(baseName) ? baseName : `Struk ${baseName} 67500`;
+    await sendWhatsApp(inferred, 'receipt');
+    e.target.value = '';
+  });
+
+  $('#btnVoiceRecord').addEventListener('click', () => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      sendWhatsApp('tadi beli kopi susu 28rb sama roti 17rb', 'voice');
+      return;
+    }
+    const rec = new SR();
+    rec.lang = 'id-ID';
+    showToast('Mendengarkan suara... silakan ucapkan transaksi.');
+    rec.onresult = (ev) => {
+      const text = ev.results[0][0].transcript;
+      sendWhatsApp(text, 'voice');
+    };
+    rec.onerror = () => {
+      showToast('Mikrofon tidak tersedia, menjalankan contoh voice note.');
+      sendWhatsApp('tadi beli kopi susu 28rb sama roti 17rb', 'voice');
+    };
+    rec.start();
+  });
+
+  $('#aiForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    await askAI($('#aiInput').value);
+  });
+
+  // PWA Service Worker & Install Prompt
+  let deferredPrompt = null;
+  const installBtn = $('#btnInstallApp');
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  if (isStandalone && installBtn) installBtn.classList.add('hidden');
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    if (installBtn) installBtn.textContent = '📲 Instal Aplikasi';
+  });
+  window.addEventListener('appinstalled', () => {
+    deferredPrompt = null;
+    if (installBtn) installBtn.classList.add('hidden');
+    showToast('NottaID berhasil dipasang di layar utama HP!');
+  });
+  if (installBtn) {
+    installBtn.addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        return;
+      }
+      openModal(
+        'Pasang NottaID di Layar Utama HP',
+        `<div class="clean-list" style="padding-left:16px">
+          <li><strong>iPhone (Safari):</strong> Ketuk ikon <strong>Bagikan (Share ⬆️)</strong> di bagian bawah, lalu pilih <strong>Tambah ke Layar Utama (Add to Home Screen)</strong>.</li>
+          <li><strong>Android (Chrome):</strong> Ketuk menu <strong>⋮</strong> di kanan atas, lalu pilih <strong>Instal aplikasi / Tambahkan ke layar utama</strong>.</li>
+        </div>
+        <p class="muted mt-sm">Setelah dipasang, NottaID akan muncul sebagai ikon aplikasi di HP dan terbuka layar penuh tanpa bar browser.</p>`
+      );
+    });
+  }
+
+  function openSwitchAccountModal() {
+    openModal(
+      'Masuk / Ganti Nomor WhatsApp',
+      `<form id="waLoginForm">
+        <div class="form-group">
+          <label>Nomor WhatsApp</label>
+          <input name="phone" required class="form-input" placeholder="081234567890" value="${esc(activePhone)}" />
+        </div>
+        <div class="form-group">
+          <label>Nama Panggilan (opsional, untuk pengguna baru)</label>
+          <input name="name" class="form-input" placeholder="Contoh: Budi" />
+        </div>
+        <p class="muted mb-sm">Jika nomor belum terdaftar, NottaID otomatis membuatkan ruang keuangan & kantong awal.</p>
+        <button type="submit" class="btn btn-primary" style="width:100%">Masuk & Sinkronkan</button>
+      </form>`
+    );
+    $('#waLoginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const res = await api('/auth/wa', {
+        method: 'POST',
+        body: JSON.stringify({ phone: fd.get('phone'), name: fd.get('name') }),
+      });
+      state = res.state;
+      activePhone = state.account.phone;
+      activeSpaceId = state.active_space.id;
+      localStorage.setItem('nottaid_phone', activePhone);
+      renderAll();
+      closeModal();
+      showToast(res.is_new ? 'Akun WA baru otomatis dibuat & disinkronkan!' : 'Berhasil masuk ke akun WA.');
+    });
+  }
+
+  function openJoinSpaceModal() {
+    openModal(
+      'Gabung Ruang Rumah Tangga',
+      `<form id="joinSpaceForm">
+        <div class="form-group">
+          <label>Kode Undangan 6 Digit</label>
+          <input name="invite_code" required class="form-input" placeholder="Contoh: RMH202" style="text-transform:uppercase" />
+        </div>
+        <p class="muted mb-sm">Nomor WA aktif (+${esc(activePhone)}) akan langsung terhubung ke ruang bersama tersebut.</p>
+        <button type="submit" class="btn btn-primary" style="width:100%">Gabung Sekarang</button>
+      </form>`
+    );
+    $('#joinSpaceForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      try {
+        const res = await api('/spaces/join', {
+          method: 'POST',
+          body: JSON.stringify({ phone: activePhone, invite_code: fd.get('invite_code') }),
+        });
+        state = res.state;
+        activeSpaceId = state.active_space.id;
+        renderAll();
+        closeModal();
+        showToast(`Berhasil gabung ke ${state.active_space.name}!`);
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+  }
+
+  $('#btnSwitchAccount')?.addEventListener('click', openSwitchAccountModal);
+  $('#btnSwitchAccountMobile')?.addEventListener('click', openSwitchAccountModal);
+  $('#btnJoinSpace')?.addEventListener('click', openJoinSpaceModal);
+  $('#btnCopyMagicLink')?.addEventListener('click', () => {
+    const link = state?.account?.magic_link || window.location.href;
+    navigator.clipboard?.writeText(link);
+    showToast('Magic link WA disalin!');
+  });
+  $('#btnTestNewWaUser')?.addEventListener('click', async () => {
+    const rndPhone = `6281${Math.floor(10000000 + Math.random() * 89999999)}`;
+    const res = await api('/whatsapp/webhook', {
+      method: 'POST',
+      body: JSON.stringify({
+        phone: rndPhone,
+        name: 'Tamu Baru',
+        text: 'makan siang sate 35rb sama es teh 8rb',
+      }),
+    });
+    state = res.state;
+    activePhone = res.phone;
+    activeSpaceId = res.space_id;
+    localStorage.setItem('nottaid_phone', activePhone);
+    renderAll();
+    showToast(`User baru +${res.phone} otomatis terdaftar & tercatat!`);
+  });
+
+  // Live auto-sync every 5 seconds so incoming WhatsApp messages align automatically
+  setInterval(() => {
+    if (!document.hidden && activeSpaceId) {
+      loadState(activeSpaceId, true).catch(() => {});
+    }
+  }, 5000);
+
+  loadState().catch((err) => showToast(`Gagal memuat: ${err.message}`));
+})();

@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>NottaID — Keuangan Rumah Tangga, Bot WhatsApp & Asisten AI</title>
+  <meta name="theme-color" content="#070C18" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="NottaID" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css?v=5" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar (Desktop) -->
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="./logo-nottaid.png" alt="Logo NottaID" class="brand-logo" />
+        <div class="brand-text">
+          <span class="brand-name">nottaid</span>
+          <span class="brand-tag">Local Edition</span>
+        </div>
+      </div>
+
+      <div class="space-box">
+        <div class="row-between">
+          <label class="micro-label" for="spaceSelect" style="margin:0">Ruang Keuangan</label>
+          <button id="btnSwitchAccount" class="link-btn" type="button">Ganti WA</button>
+        </div>
+        <div id="accountBadge" class="muted" style="font-size:0.76rem;margin:4px 0 6px">📱 +62...</div>
+        <select id="spaceSelect" class="space-select"></select>
+        <div id="spaceMembers" class="member-chips"></div>
+      </div>
+
+      <nav class="nav-list" aria-label="Menu Utama">
+        <button class="nav-btn active" data-view="dashboard">
+          <span class="nav-ico">📊</span><span>Beranda & Arus Kas</span>
+        </button>
+        <button class="nav-btn" data-view="household">
+          <span class="nav-ico">🏠</span><span>Kantong & Rumah Tangga</span>
+        </button>
+        <button class="nav-btn" data-view="whatsapp">
+          <span class="nav-ico">💬</span><span>Bot WhatsApp</span>
+          <span class="pill-live">Live</span>
+        </button>
+        <button class="nav-btn" data-view="ai">
+          <span class="nav-ico">✨</span><span>Asisten AI</span>
+        </button>
+        <button class="nav-btn" data-view="compare">
+          <span class="nav-ico">⚡</span><span>Kenapa NottaID</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="rem-mini">
+          <div class="rem-mini-top">
+            <span>Rem Belanja Harian</span>
+            <strong id="sidebarBrakePct">0%</strong>
+          </div>
+          <div class="progress-track">
+            <div id="sidebarBrakeBar" class="progress-fill"></div>
+          </div>
+          <small id="sidebarBrakeText" class="muted">Rp0 / Rp150.000</small>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="mobile-brand">
+            <img src="./logo-nottaid.png" alt="NottaID" class="brand-logo-sm" />
+            <span class="brand-name">nottaid</span>
+          </div>
+          <div>
+            <h1 id="pageTitle" class="page-title">Beranda & Arus Kas</h1>
+            <p id="pageSub" class="page-sub">Ringkasan arus kas, kantong anggaran, dan kesehatan finansial.</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <select id="mobileSpaceSelect" class="space-select mobile-only" aria-label="Pilih Ruang"></select>
+          <button id="btnSwitchAccountMobile" class="btn btn-ghost btn-sm mobile-only" type="button">📱 WA</button>
+          <button id="btnInstallApp" class="btn btn-ghost btn-sm" type="button">📲 Pasang di HP</button>
+          <button id="btnOpenQuickAdd" class="btn btn-primary">+ Catat Cepat</button>
+        </div>
+      </header>
+
+      <!-- VIEW 1: DASHBOARD -->
+      <section id="view-dashboard" class="view active">
+        <div class="kpi-grid">
+          <article class="card kpi-card">
+            <span class="kpi-label">Arus Kas Bersih Bulan Ini</span>
+            <strong id="kpiNet" class="kpi-val num">Rp0</strong>
+            <span id="kpiNetSub" class="kpi-sub">Pemasukan vs Pengeluaran</span>
+          </article>
+          <article class="card kpi-card">
+            <span class="kpi-label">Total Pengeluaran</span>
+            <strong id="kpiExpense" class="kpi-val num">Rp0</strong>
+            <span id="kpiBurnSub" class="kpi-sub">Rata-rata harian</span>
+          </article>
+          <article class="card kpi-card">
+            <div class="row-between">
+              <span class="kpi-label">Rem Belanja Hari Ini</span>
+              <button id="btnEditBrake" class="link-btn" type="button">Ubah batas</button>
+            </div>
+            <strong id="kpiToday" class="kpi-val num">Rp0</strong>
+            <div class="progress-track mt-xs">
+              <div id="kpiBrakeBar" class="progress-fill"></div>
+            </div>
+            <span id="kpiBrakeSub" class="kpi-sub">Dari batas Rp150.000</span>
+          </article>
+          <article class="card kpi-card">
+            <span class="kpi-label">Skor Kesehatan Finansial</span>
+            <div class="health-row">
+              <strong id="kpiHealth" class="kpi-val num">0</strong>
+              <span id="kpiHealthBadge" class="badge badge-mint">Stabil</span>
+            </div>
+            <span id="kpiSavingsSub" class="kpi-sub">Rasio tabungan</span>
+          </article>
+        </div>
+
+        <div class="grid-2 mt-md">
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h2>Tren Arus Kas 7 Hari Terakhir</h2>
+                <p class="muted">Pemasukan dan pengeluaran harian di ruang aktif.</p>
+              </div>
+              <div class="legend">
+                <span><i class="dot dot-mint"></i>Pemasukan</span>
+                <span><i class="dot dot-cyan"></i>Pengeluaran</span>
+              </div>
+            </div>
+            <div id="cashflowChart" class="chart-box"></div>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h2>Sorotan Asisten AI</h2>
+                <p class="muted">Penjelasan singkat perubahan belanja & langkah berikutnya.</p>
+              </div>
+              <button class="btn btn-ghost btn-sm" data-goto="ai">Tanya AI →</button>
+            </div>
+            <div id="dashboardInsights" class="insight-list"></div>
+          </article>
+        </div>
+
+        <article class="card mt-md">
+          <div class="card-head">
+            <div>
+              <h2>Transaksi Terbaru</h2>
+              <p class="muted">Masuk otomatis dari WhatsApp, struk, voice note, notifikasi, atau input web.</p>
+            </div>
+            <button class="btn btn-ghost btn-sm" data-goto="whatsapp">Catat via WhatsApp →</button>
+          </div>
+          <div id="recentTxList" class="tx-list"></div>
+        </article>
+      </section>
+
+      <!-- VIEW 2: HOUSEHOLD & POCKETS -->
+      <section id="view-household" class="view">
+        <div class="card-head mb-sm">
+          <div>
+            <h2>Kantong Anggaran (Digital Envelopes)</h2>
+            <p class="muted">Alokasi pemasukan ke tiap pos agar sisa anggaran selalu jelas.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button id="btnJoinSpace" class="btn btn-ghost btn-sm">🔗 Gabung Kode Ruang</button>
+            <button id="btnAddPocket" class="btn btn-primary btn-sm">+ Tambah Kantong</button>
+          </div>
+        </div>
+        <div id="inviteCodeBar" class="split-banner" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px"></div>
+        <div id="pocketsGrid" class="pockets-grid"></div>
+
+        <div class="grid-2 mt-lg">
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h2>Patungan & Saldo Rumah Tangga</h2>
+                <p class="muted">Otomatis menghitung siapa yang bayar dan siapa yang perlu transfer balik.</p>
+              </div>
+              <span id="splitCountBadge" class="badge badge-cyan">0 transaksi bersama</span>
+            </div>
+            <div id="splitSummaryBox" class="split-banner"></div>
+            <div id="splitMembersList" class="split-members"></div>
+            <div id="splitActionRow" class="mt-sm"></div>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h2>Tagihan Rutin Bulanan</h2>
+                <p class="muted">Listrik, internet, sewa, dan langganan agar tidak terlewat.</p>
+              </div>
+              <button id="btnAddRecurring" class="btn btn-ghost btn-sm">+ Tagihan</button>
+            </div>
+            <div id="recurringList" class="recurring-list"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- VIEW 3: WHATSAPP BOT SIMULATOR -->
+      <section id="view-whatsapp" class="view">
+        <div class="wa-layout">
+          <div class="wa-phone">
+            <div class="wa-header">
+              <div class="wa-avatar">N</div>
+              <div class="wa-meta">
+                <div class="wa-title">NottaID Assistant <span class="wa-verified">✓</span></div>
+                <div class="wa-status">Akun Bisnis Resmi · Online · Tersambung ke SQLite Lokal</div>
+              </div>
+            </div>
+
+            <div id="waChatBody" class="wa-body"></div>
+
+            <div class="wa-quick-bar">
+              <button class="wa-chip" data-wa-sample="tadi siang makan padang 25rb sama beli bensin 35rb ya">🍜 Makan 25rb + Bensin 35rb</button>
+              <button class="wa-chip" data-wa-sample="BCA: Transaksi QRIS berhasil Rp48.500 di Kopi Kenangan" data-wa-type="notif">🏦 Simulasi Notif BCA</button>
+              <button class="wa-chip" data-wa-sample="Belanja Superindo beras 95rb sama susu 42rb" data-wa-type="receipt">🧾 Simulasi Struk</button>
+              <button class="wa-chip" data-wa-sample="sisa kantong bulan ini berapa?">📊 Cek Sisa Kantong</button>
+            </div>
+
+            <form id="waForm" class="wa-composer">
+              <div class="wa-tools">
+                <select id="waInputType" class="wa-select" aria-label="Mode input">
+                  <option value="text">Teks</option>
+                  <option value="receipt">Struk</option>
+                  <option value="voice">Voice Note</option>
+                  <option value="notif">Notif Bank</option>
+                </select>
+                <label class="wa-split-toggle" title="Bagi rata untuk anggota rumah tangga">
+                  <input type="checkbox" id="waSplitEqual" />
+                  <span>Patungan</span>
+                </label>
+                <button type="button" id="btnVoiceRecord" class="btn-icon" title="Rekam Voice Note (Mic)">🎙️</button>
+                <label class="btn-icon" title="Unggah Foto Struk">
+                  📷
+                  <input type="file" id="waReceiptFile" accept="image/*" hidden />
+                </label>
+              </div>
+              <div class="wa-input-row">
+                <input id="waInput" type="text" placeholder="Ketik santai: 'makan siang 35rb sama parkir 5rb'..." autocomplete="off" />
+                <button type="submit" class="btn btn-primary btn-sm">Kirim</button>
+              </div>
+            </form>
+          </div>
+
+          <aside class="wa-side-info">
+            <article class="card">
+              <h3>Cara Kerja Tangkap Pengeluaran WhatsApp</h3>
+              <ul class="clean-list">
+                <li><strong>Pesan multi-item:</strong> Satu chat seperti <em>"kopi 25rb sama bensin 35rb"</em> langsung dipecah jadi 2 transaksi & masuk kantong masing-masing.</li>
+                <li><strong>Foto struk & Voice note:</strong> Unggah struk atau pakai mikrofon browser untuk langsung mencatat tanpa mengetik manual.</li>
+                <li><strong>Notifikasi bank/QRIS:</strong> Tempel notifikasi BCA, GoPay, OVO, atau Mandiri untuk ekstrak merchant dan nominal otomatis.</li>
+                <li><strong>Tanya saldo & batal cepat:</strong> Ketik <code>sisa kantong</code> atau <code>batal</code> langsung dari chat.</li>
+              </ul>
+            </article>
+
+            <article class="card mt-md">
+              <div class="row-between">
+                <h3>Webhook Otomatis (Meta / Baileys / WAHA)</h3>
+                <span class="badge badge-mint">🔄 Sinkron Live 5 dtk</span>
+              </div>
+              <p class="muted">Setiap nomor WA baru yang chat langsung dibuatkan akun, kantong default, dan magic link aplikasinya otomatis.</p>
+              <div style="margin:8px 0">
+                <small class="micro-label">Webhook URL</small>
+                <code id="webhookUrlBox" class="code-block" style="word-break:break-all"></code>
+                <small class="micro-label">Meta Verify Token</small>
+                <code id="webhookTokenBox" class="code-block"></code>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+                <button id="btnCopyMagicLink" class="btn btn-ghost btn-sm" type="button">🔗 Salin Magic Link WA-ku</button>
+                <button id="btnTestNewWaUser" class="btn btn-primary btn-sm" type="button">🧪 Tes User WA Baru</button>
+              </div>
+            </article>
+          </aside>
+        </div>
+      </section>
+
+      <!-- VIEW 4: AI INSIGHTS -->
+      <section id="view-ai" class="view">
+        <div class="grid-2">
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h2>Tanya Asisten Keuangan Notta AI</h2>
+                <p class="muted">Analisis langsung dari data transaksi lokal untuk tren, skenario "What if?", dan saran nyata.</p>
+              </div>
+            </div>
+            <div class="ai-prompts">
+              <button class="wa-chip" data-ai-q="Kenapa pengeluaran bulan ini naik dan pos mana terbesar?">📈 Kenapa belanja naik?</button>
+              <button class="wa-chip" data-ai-q="Bisa nggak nabung 5jt buat liburan?">✈️ Skenario nabung 5jt</button>
+              <button class="wa-chip" data-ai-q="Siapa yang paling banyak bayar patungan rumah tangga?">🏠 Cek patungan rumah tangga</button>
+              <button class="wa-chip" data-ai-q="Gimana kesehatan finansialku bulan ini?">🛡️ Cek kesehatan finansial</button>
+            </div>
+            <div id="aiChatFeed" class="ai-feed"></div>
+            <form id="aiForm" class="ai-form">
+              <input id="aiInput" type="text" placeholder="Tanyakan sesuatu tentang anggaran atau skenario tabungan..." autocomplete="off" />
+              <button type="submit" class="btn btn-primary btn-sm">Tanya</button>
+            </form>
+          </article>
+
+          <article class="card">
+            <h2>Rekomendasi & Kesehatan Arus Kas</h2>
+            <p class="muted mb-sm">Dihitung otomatis dari pemasukan, kantong, dan tagihan rutin di ruang aktif.</p>
+            <div id="aiFullInsights" class="insight-list"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- VIEW 5: SAAS COMPARISON PAGE -->
+      <section id="view-compare" class="view">
+        <div class="compare-hero card">
+          <span class="badge badge-mint">NottaID · Edisi Duplikasi Moneko</span>
+          <h2>NottaID vs Aplikasi Budgeting Biasa</h2>
+          <p class="muted">Ringkasan cepat mengapa mencatat keuangan lewat WhatsApp dan kolaborasi rumah tangga terasa jauh lebih ringan daripada spreadsheet atau aplikasi manual.</p>
+        </div>
+
+        <article class="card mt-md">
+          <h3>1. Perbandingan Cepat</h3>
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>Kebutuhan Sehari-hari</th>
+                  <th>NottaID (Gaya Moneko)</th>
+                  <th>Aplikasi Budgeting Biasa</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Catat pengeluaran harian</strong></td>
+                  <td><span class="check">✓</span> Kirim chat, foto struk, voice note, atau notif di WhatsApp dalam 5 detik</td>
+                  <td><span class="cross">—</span> Harus buka aplikasi, pilih akun, ketik nominal & kategori satu per satu</td>
+                </tr>
+                <tr>
+                  <td><strong>Anggaran rumah tangga bersama</strong></td>
+                  <td><span class="check">✓</span> Ruang bersama pasangan/keluarga, bagi tagihan otomatis, dan pantau tagihan rutin</td>
+                  <td><span class="cross">—</span> Umumnya untuk 1 orang; patungan dihitung terpisah di catatan lain</td>
+                </tr>
+                <tr>
+                  <td><strong>Saran & analisis pengeluaran</strong></td>
+                  <td><span class="check">✓</span> Asisten AI jelaskan perubahan belanja, tren, dan langkah hemat berikutnya</td>
+                  <td><span class="cross">—</span> Hanya menampilkan grafik pasif tanpa penjelasan tindakan</td>
+                </tr>
+                <tr>
+                  <td><strong>Kontrol batas harian</strong></td>
+                  <td><span class="check">✓</span> Rem belanja otomatis langsung di balasan chat sebelum anggaran jebol</td>
+                  <td><span class="cross">—</span> Baru sadar boros saat cek laporan di akhir bulan</td>
+                </tr>
+                <tr>
+                  <td><strong>Visibilitas arus kas</strong></td>
+                  <td><span class="check">✓</span> Sisa tiap kantong, skor kesehatan finansial, dan tagihan mendatang dalam satu layar</td>
+                  <td><span class="cross">—</span> Data tersebar di beberapa tab dan rumus manual</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <div class="compare-features mt-md">
+          <article class="card">
+            <span class="feat-num">01</span>
+            <h3>Catat Tanpa Membuka Aplikasi</h3>
+            <p class="muted">Cukup kirim pesan santai di WhatsApp seperti <em>"makan padang 25rb sama bensin 35rb"</em>, unggah struk, rekam suara, atau tempel notifikasi bank. NottaID memecah tiap item dan memasukkan ke kantong yang tepat secara otomatis.</p>
+          </article>
+          <article class="card">
+            <span class="feat-num">02</span>
+            <h3>Keuangan Rumah Tangga Tanpa Drama</h3>
+            <p class="muted">Kelola anggaran bersama pasangan atau keluarga dalam satu ruang tanpa mencampur kantong pribadi. Tagihan rutin bulanan dan hitung patungan siapa bayar berapa tercatat transparan dan siap dibereskan sekali klik.</p>
+          </article>
+          <article class="card">
+            <span class="feat-num">03</span>
+            <h3>Asisten AI yang Beri Arah Nyata</h3>
+            <p class="muted">Bukan sekadar angka di grafik. Asisten AI menjelaskan kenapa pengeluaran minggu ini berubah, menandai kantong yang cepat menipis, dan menjawab skenario seperti <em>"bisa nggak nabung 5 juta buat liburan?"</em> dengan langkah konkret.</p>
+          </article>
+          <article class="card">
+            <span class="feat-num">04</span>
+            <h3>Arus Kas & Kesehatan Finansial Jelas</h3>
+            <p class="muted">Lihat pemasukan dibanding pengeluaran, sisa ruang belanja harian, serta skor kesehatan finansial secara langsung. Keputusan belanja sehari-hari jadi tenang karena selalu tahu batas amannya.</p>
+          </article>
+        </div>
+
+        <div class="grid-2 mt-md">
+          <article class="card">
+            <h3>Kenapa Orang Beralih ke NottaID</h3>
+            <ul class="clean-list">
+              <li><strong>Kebiasaan mencatat akhirnya bertahan:</strong> tidak ada lagi tumpukan struk akhir pekan karena pencatatan terjadi di WhatsApp yang sudah dibuka tiap hari.</li>
+              <li><strong>Satu suara untuk pasangan & keluarga:</strong> semua melihat sisa kantong rumah tangga dan posisi patungan yang sama secara real-time.</li>
+              <li><strong>Tahu harus berbuat apa:</strong> rem belanja harian dan saran AI memberi sinyal dini sebelum dompet menipis di tengah bulan.</li>
+            </ul>
+          </article>
+          <article class="card verdict-card">
+            <h3>Kesimpulan Singkat</h3>
+            <p>Aplikasi budgeting biasa sering gagal bukan karena fiturnya kurang, melainkan karena terlalu merepotkan untuk dipakai setiap hari. <strong>NottaID</strong> menggabungkan kemudahan chat WhatsApp, pengelolaan anggaran rumah tangga bersama, dan panduan AI yang jelas dalam satu alur yang tenang. Cocok untuk individu maupun pasangan yang ingin arus kas rapi tanpa ribet.</p>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-nav" aria-label="Navigasi Mobile">
+    <button class="mnav-btn active" data-view="dashboard"><span>📊</span><small>Beranda</small></button>
+    <button class="mnav-btn" data-view="household"><span>🏠</span><small>Kantong</small></button>
+    <button class="mnav-btn" data-view="whatsapp"><span>💬</span><small>WhatsApp</small></button>
+    <button class="mnav-btn" data-view="ai"><span>✨</span><small>AI</small></button>
+    <button class="mnav-btn" data-view="compare"><span>⚡</span><small>Info</small></button>
+  </nav>
+
+  <!-- Modal Quick Add Transaction -->
+  <div id="modalOverlay" class="modal-overlay hidden">
+    <div class="modal card">
+      <div class="card-head">
+        <h3 id="modalTitle">Catat Transaksi Cepat</h3>
+        <button id="btnCloseModal" class="btn-icon" type="button">✕</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="./app.js?v=5"></script>
+</body>
+</html>
