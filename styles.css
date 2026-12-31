@@ -1127,49 +1127,26 @@ html, body {
 .info-hero {
   background: linear-gradient(155deg, #E8F9F0 0%, #F0F9FF 100%);
   border-color: #BAE6FD;
-  text-align: center;
-  padding: 26px 20px;
-}
-.info-hero-badge {
-  display: inline-flex;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 5px 12px;
-  font-size: 0.76rem;
-  font-weight: 700;
-  letter-spacing: 0.01em;
+  text-align: center;
+  gap: 16px;
+  padding: 28px 22px;
 }
-.info-hero-title {
-  margin: 12px 0 4px;
-  font-size: 1.75rem;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  color: var(--text);
-  line-height: 1.15;
-}
-.info-hero-tagline {
-  margin: 0 auto;
-  max-width: 30ch;
-  font-size: 0.92rem;
-  font-weight: 700;
-  color: #007A42;
-  line-height: 1.35;
-  text-wrap: balance;
-}
-.info-hero-divider {
-  width: 44px;
-  height: 3px;
-  border-radius: 99px;
-  margin: 14px auto;
-  background: linear-gradient(90deg, #00AA5B 0%, #0284C7 100%);
-  opacity: 0.75;
+.info-hero-logo {
+  width: 68px;
+  height: 68px;
+  border-radius: 18px;
+  object-fit: cover;
+  box-shadow: 0 10px 24px rgba(0, 170, 91, 0.22);
 }
 .info-hero-desc {
   margin: 0 auto;
-  max-width: 48ch;
-  font-size: 0.88rem;
-  color: #334155;
-  line-height: 1.6;
+  max-width: 56ch;
+  font-size: 0.95rem;
+  color: #1E293B;
+  line-height: 1.65;
   text-wrap: balance;
 }
 .info-purpose-grid {
