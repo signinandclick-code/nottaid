@@ -1,8 +1,16 @@
-const CACHE_NAME = 'nottaid-shell-v52';
+const CACHE_NAME = 'nottaid-shell-v53';
 const SHELL_ASSETS = [
   './',
-  './styles.css?v=52',
-  './app.js?v=52',
+  './styles.css?v=53',
+  './app.js?v=53',
+  './sfx.js?v=53',
+  './sfx/notta-splash.mp3',
+  './sfx/notta-tap.mp3',
+  './sfx/notta-pill.mp3',
+  './sfx/notta-open.mp3',
+  './sfx/notta-close.mp3',
+  './sfx/notta-success.mp3',
+  './sfx/notta-notif.mp3',
   './catat.html',
   './mascot-kapibara.webp?v=52',
   './notta-wave.webp?v=52',

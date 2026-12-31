@@ -2606,6 +2606,8 @@ html, body {
 .view-banner h2 { margin: 0; font-size: 1.15rem; font-weight: 800; color: #fff; letter-spacing: -0.02em; }
 .view-banner p { margin: 2px 0 0; font-size: 0.8rem; color: rgba(255,255,255,0.88); }
 .vb-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+/* ===== V53 SUARA NOTTA ===== */
+.btn-sound-toggle.is-muted { opacity: 0.55; }
 /* ===== V51 KAPIBARA MASCOT INTEGRATION ===== */
 @keyframes mascotFloat {
   0%, 100% { transform: translateY(0); }
