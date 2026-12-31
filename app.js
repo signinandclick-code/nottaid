@@ -202,26 +202,38 @@
       whatsapp_voice: 'WA Voice',
       whatsapp_notif: 'WA Notif',
       ios_shortcut: 'Back Tap',
+      camera_scan: 'Kamera',
       web: 'Web',
+    };
+    const MONTHS_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    const fmtShortDate = (d) => {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(d || ''));
+      if (!m) return esc(d || '');
+      const mon = MONTHS_ID[Math.max(0, Math.min(11, parseInt(m[2], 10) - 1))] || m[2];
+      return `${parseInt(m[3], 10)} ${mon}`;
     };
     $('#recentTxList').innerHTML = state.transactions.slice(0, 12).map((tx) => {
       const sign = tx.type === 'income' ? '+' : '-';
-      const splitBadge = tx.split_type === 'equal' ? '<span class="badge badge-cyan">Patungan</span>' : '';
+      const splitBadge = tx.split_type === 'equal' ? '<span class="src-tag src-tag-split">Patungan</span>' : '';
       return `
         <div class="tx-row">
           <div class="tx-ico">${pocketSvg(tx.pocket_name)}</div>
-          <div>
-            <div class="tx-title">${esc(tx.description)}</div>
-            <div class="tx-meta">
-              <span>${esc(tx.pocket_name)}</span>·
-              <span>${esc(tx.member_name)}</span>·
-              <span>${esc(tx.date)} ${esc(tx.time)}</span>
-              <span class="src-tag">${srcLabels[tx.source] || 'Web'}</span>
-              ${splitBadge}
+          <div class="tx-main">
+            <div class="tx-top">
+              <div class="tx-title">${esc(tx.description)}</div>
+              <div class="tx-amt num ${tx.type}">${sign}${fmtRp(tx.amount)}</div>
+            </div>
+            <div class="tx-bottom">
+              <div class="tx-meta">
+                <span>${esc(tx.pocket_name)}</span>
+                <span>·</span>
+                <span>${fmtShortDate(tx.date)} ${esc(tx.time)}</span>
+                <span class="src-tag">${srcLabels[tx.source] || 'Web'}</span>
+                ${splitBadge}
+              </div>
+              <button class="tx-del-btn" title="Hapus transaksi" aria-label="Hapus transaksi" data-del-tx="${tx.id}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M7 7l1 12a1.5 1.5 0 0 0 1.5 1.4h5a1.5 1.5 0 0 0 1.5-1.4L17 7"/></svg></button>
             </div>
           </div>
-          <div class="tx-amt num ${tx.type}">${sign}${fmtRp(tx.amount)}</div>
-          <button class="btn-icon" title="Hapus transaksi" data-del-tx="${tx.id}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M7 7l1 12a1.5 1.5 0 0 0 1.5 1.4h5a1.5 1.5 0 0 0 1.5-1.4L17 7"/></svg></button>
         </div>`;
     }).join('') || '<p class="muted">Belum ada transaksi di ruang ini.</p>';
   }

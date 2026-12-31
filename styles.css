@@ -488,9 +488,11 @@ html, body {
   align-items: flex-start;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 10px 12px;
+  gap: 8px 12px;
   margin-bottom: 14px;
 }
+.card-head > div { min-width: 0; flex: 1; }
+.card-head .btn { white-space: nowrap; flex-shrink: 0; }
 .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 
 .btn {
@@ -608,14 +610,13 @@ html, body {
 .insight-item h4 { margin: 0 0 3px; font-size: 0.88rem; font-weight: 800; color: var(--text); }
 .insight-item p { margin: 0; font-size: 0.82rem; color: var(--mist); }
 
-/* Transactions (GoPay / Grab History Style) */
+/* Transactions (GoPay / Jago Clean 2-Line History Style) */
 .tx-list { display: flex; flex-direction: column; gap: 8px; }
 .tx-row {
-  display: grid;
-  grid-template-columns: 44px 1fr auto auto;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 12px 13px;
   border-radius: 16px;
   background: var(--surface-2);
   border: 1px solid var(--border);
@@ -623,27 +624,94 @@ html, body {
 }
 .tx-row:hover { background: #FFFFFF; border-color: #CBD5E1; }
 .tx-ico {
-  width: 44px;
-  height: 44px;
-  border-radius: 14px;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
   background: var(--mint-soft);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.25rem;
+  font-size: 1.15rem;
+  flex-shrink: 0;
+  margin-top: 1px;
 }
-.tx-title { font-weight: 700; font-size: 0.92rem; color: var(--text); }
-.tx-meta { font-size: 0.76rem; color: var(--mist); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 2px; }
-.tx-amt { font-weight: 800; font-size: 0.95rem; text-align: right; }
+.tx-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.tx-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.tx-title {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--text);
+  line-height: 1.3;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tx-amt {
+  font-weight: 800;
+  font-size: 0.92rem;
+  text-align: right;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
 .tx-amt.income { color: var(--mint); }
 .tx-amt.expense { color: var(--text); }
+.tx-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.tx-meta {
+  font-size: 0.74rem;
+  color: var(--mist);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 5px;
+  align-items: center;
+  min-width: 0;
+}
 .src-tag {
-  font-size: 0.68rem;
+  font-size: 0.67rem;
   font-weight: 700;
   padding: 2px 7px;
   border-radius: 999px;
   background: var(--cyan-soft);
   color: #0369A1;
+  white-space: nowrap;
+}
+.src-tag-split {
+  background: var(--mint-soft);
+  color: #007A42;
+}
+.tx-del-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: #94A3B8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+.tx-del-btn:hover {
+  color: var(--rose);
+  background: var(--rose-soft);
 }
 
 /* Pockets (Bank Jago Kantong Style) */
