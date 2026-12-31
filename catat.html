@@ -278,6 +278,8 @@
       box-shadow: 0 16px 36px rgba(0, 170, 91, 0.22);
       opacity: 0;
       transform: scale(0.84) translateY(8px);
+    }
+    .splash-screen.playing .splash-logo {
       animation: splashPop 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.06s forwards;
     }
     .splash-title {
@@ -288,6 +290,8 @@
       color: var(--text);
       opacity: 0;
       transform: translateY(8px);
+    }
+    .splash-screen.playing .splash-title {
       animation: splashFadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards;
     }
     .splash-sub {
@@ -298,6 +302,8 @@
       letter-spacing: 0.01em;
       opacity: 0;
       transform: translateY(6px);
+    }
+    .splash-screen.playing .splash-sub {
       animation: splashFadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.32s forwards;
     }
     .splash-bar {
@@ -308,6 +314,8 @@
       margin-top: 24px;
       overflow: hidden;
       opacity: 0;
+    }
+    .splash-screen.playing .splash-bar {
       animation: splashFadeUp 0.35s ease 0.38s forwards;
     }
     .splash-bar-fill {
@@ -318,6 +326,8 @@
       background: linear-gradient(90deg, #00AA5B 0%, #0EA5E9 100%);
       transform-origin: left center;
       transform: scaleX(0);
+    }
+    .splash-screen.playing .splash-bar-fill {
       animation: splashBar 1.05s cubic-bezier(0.4, 0, 0.2, 1) 0.38s forwards;
     }
     @keyframes splashPop {
@@ -339,7 +349,7 @@
   </style>
 </head>
 <body>
-  <div id="splashScreen" class="splash-screen" role="presentation">
+  <div id="splashScreen" class="splash-screen playing" role="presentation">
     <img src="./logo-nottaid.png" alt="Logo Notta" class="splash-logo" />
     <div class="splash-title">Notta</div>
     <p class="splash-sub">Smart Finance by Napokev</p>
@@ -525,19 +535,49 @@
       bootstrap().catch((err) => showResult(err.message, true));
 
       const splash = $('#splashScreen');
-      let splashClosed = false;
+      let splashHideTimer = null;
+      let splashDoneTimer = null;
+      let hiddenAt = 0;
+
       const closeSplash = () => {
-        if (splashClosed || !splash) return;
-        splashClosed = true;
+        if (!splash) return;
+        clearTimeout(splashHideTimer);
+        clearTimeout(splashDoneTimer);
         splash.classList.add('hide');
-        setTimeout(() => {
+        splashDoneTimer = setTimeout(() => {
           splash.style.display = 'none';
+          splash.classList.remove('playing');
           input.focus();
         }, 390);
       };
+
+      const playSplash = (durationMs = 1450) => {
+        if (!splash) return;
+        clearTimeout(splashHideTimer);
+        clearTimeout(splashDoneTimer);
+        input.blur();
+        splash.style.display = 'flex';
+        splash.classList.remove('hide', 'playing');
+        void splash.offsetWidth;
+        splash.classList.add('playing');
+        splashHideTimer = setTimeout(closeSplash, durationMs);
+      };
+
       if (splash) {
         splash.addEventListener('click', closeSplash);
-        setTimeout(closeSplash, 1450);
+        splashHideTimer = setTimeout(closeSplash, 1450);
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) {
+            hiddenAt = Date.now();
+          } else if (hiddenAt && Date.now() - hiddenAt >= 800) {
+            hiddenAt = 0;
+            playSplash(1350);
+            bootstrap().catch(() => {});
+          }
+        });
+        window.addEventListener('pageshow', (e) => {
+          if (e.persisted) playSplash(1350);
+        });
       } else {
         setTimeout(() => input.focus(), 120);
       }

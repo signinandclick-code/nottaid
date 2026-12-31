@@ -1894,3 +1894,99 @@ html, body {
   .mnav-btn small { font-size: 0.68rem; }
   .mnav-btn.active { color: #009B52; background: var(--mint-soft); font-weight: 800; }
 }
+
+/* Opening Splash Screen (Initial Load & Resume from Other Apps) */
+.splash-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+  transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1), transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.splash-screen.hide {
+  opacity: 0;
+  transform: scale(1.03);
+  pointer-events: none;
+}
+.splash-logo {
+  width: 84px;
+  height: 84px;
+  border-radius: 22px;
+  object-fit: cover;
+  box-shadow: 0 16px 36px rgba(0, 170, 91, 0.22);
+  opacity: 0;
+  transform: scale(0.84) translateY(8px);
+}
+.splash-screen.playing .splash-logo {
+  animation: appSplashPop 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.06s forwards;
+}
+.splash-title {
+  margin: 18px 0 4px;
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--text);
+  opacity: 0;
+  transform: translateY(8px);
+}
+.splash-screen.playing .splash-title {
+  animation: appSplashFadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards;
+}
+.splash-sub {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #008A48;
+  letter-spacing: 0.01em;
+  opacity: 0;
+  transform: translateY(6px);
+}
+.splash-screen.playing .splash-sub {
+  animation: appSplashFadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.32s forwards;
+}
+.splash-bar {
+  width: 48px;
+  height: 3.5px;
+  border-radius: 99px;
+  background: #E2E8F0;
+  margin-top: 24px;
+  overflow: hidden;
+  opacity: 0;
+}
+.splash-screen.playing .splash-bar {
+  animation: appSplashFadeUp 0.35s ease 0.38s forwards;
+}
+.splash-bar-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #00AA5B 0%, #0EA5E9 100%);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+.splash-screen.playing .splash-bar-fill {
+  animation: appSplashBar 1.05s cubic-bezier(0.4, 0, 0.2, 1) 0.38s forwards;
+}
+@keyframes appSplashPop {
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes appSplashFadeUp {
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes appSplashBar {
+  to { transform: scaleX(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .splash-logo, .splash-title, .splash-sub, .splash-bar, .splash-bar-fill {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

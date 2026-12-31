@@ -1779,6 +1779,63 @@
     }
   });
 
+  // Opening splash screen (plays on launch and replays when returning from another app)
+  (() => {
+    const splash = $('#appSplash');
+    if (!splash) return;
+    let hideTimer = null;
+    let doneTimer = null;
+    let hiddenAt = 0;
+    let skipNextResume = false;
+
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('#fabScanReceipt') || e.target.closest('#waReceiptBtn')) {
+        skipNextResume = true;
+        setTimeout(() => { skipNextResume = false; }, 15000);
+      }
+    }, true);
+
+    const closeSplash = () => {
+      clearTimeout(hideTimer);
+      clearTimeout(doneTimer);
+      splash.classList.add('hide');
+      doneTimer = setTimeout(() => {
+        splash.style.display = 'none';
+        splash.classList.remove('playing');
+      }, 390);
+    };
+
+    const playSplash = (durationMs = 1400) => {
+      clearTimeout(hideTimer);
+      clearTimeout(doneTimer);
+      splash.style.display = 'flex';
+      splash.classList.remove('hide', 'playing');
+      void splash.offsetWidth;
+      splash.classList.add('playing');
+      hideTimer = setTimeout(closeSplash, durationMs);
+    };
+
+    splash.addEventListener('click', closeSplash);
+    hideTimer = setTimeout(closeSplash, 1450);
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        hiddenAt = Date.now();
+      } else if (hiddenAt && Date.now() - hiddenAt >= 800) {
+        hiddenAt = 0;
+        if (skipNextResume) {
+          skipNextResume = false;
+          return;
+        }
+        playSplash(1350);
+      }
+    });
+
+    window.addEventListener('pageshow', (e) => {
+      if (e.persisted) playSplash(1350);
+    });
+  })();
+
   // Live auto-sync every 5 seconds so incoming WhatsApp messages align automatically
   setInterval(() => {
     if (!document.hidden && activeSpaceId && !document.querySelector('.tx-swipe-wrap.swiping')) {
