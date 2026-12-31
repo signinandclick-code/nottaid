@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=49" />
+  <link rel="stylesheet" href="./styles.css?v=50" />
 </head>
 <body>
   <div id="appSplash" class="splash-screen playing" role="presentation">
@@ -343,9 +343,15 @@
             <div class="card-head">
               <div>
                 <h3>Portofolio Investasi</h3>
-                <p class="muted">Alokasi reksa dana, emas, saham &amp; SBN dalam satu lingkaran.</p>
+                <p class="muted">Auto-update harga Saham, Emas &amp; Kripto setiap 06.00 &amp; 16.30 WIB.</p>
               </div>
-              <button id="btnAddInvest" class="btn btn-primary btn-sm" type="button">+ Aset Baru</button>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <button id="btnSyncInvest" class="btn btn-soft btn-sm btn-market-refresh" type="button" title="Perbarui harga live Saham, Emas & Kripto">
+                  <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+                  <span>Refresh Harga</span>
+                </button>
+                <button id="btnAddInvest" class="btn btn-primary btn-sm" type="button">+ Aset Baru</button>
+              </div>
             </div>
             <div id="investSummaryBox" class="invest-summary-wrap"></div>
           </article>
@@ -938,6 +944,6 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="./app.js?v=49"></script>
+  <script src="./app.js?v=50"></script>
 </body>
 </html>

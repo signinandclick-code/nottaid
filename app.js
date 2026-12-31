@@ -2835,13 +2835,22 @@
           const sharePct = totalVal > 0 ? Math.round((Number(inv.current_value || 0) / totalVal) * 100) : 0;
           const g = Number(inv.gain || 0);
           const gp = Number(inv.gain_pct || 0);
+          const isLive = Boolean(inv.auto_sync);
+          const unitPx = Number(inv.unit_price || 0);
+          const unitSuffix = inv.asset_type === 'Saham' ? '/lbr' : (inv.asset_type === 'Emas' ? '/gr' : '/koin');
+          const liveBadge = isLive
+            ? `<span class="invest-live-pill">Live${inv.ticker ? ' · ' + esc(inv.ticker) : ''}</span>`
+            : '';
           return `
             <div class="invest-card">
               <div class="invest-card-top">
                 <div>
-                  <span class="invest-type-pill" style="background:${color}">${esc(inv.asset_type)}</span>
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                    <span class="invest-type-pill" style="background:${color}">${esc(inv.asset_type)}</span>
+                    ${liveBadge}
+                  </div>
                   <div class="goal-title" style="margin-top:6px">${esc(inv.name)}</div>
-                  <div class="goal-sub">${esc(inv.platform || 'Portofolio')} ${inv.units ? '· ' + esc(inv.units) : ''}</div>
+                  <div class="goal-sub">${esc(inv.platform || 'Portofolio')} ${inv.units ? '· ' + esc(inv.units) : ''}${isLive && unitPx > 0 ? ` · ${fmtRp(unitPx)}${unitSuffix}` : ''}</div>
                 </div>
                 <button class="couple-del-btn" type="button" data-couple-del="investments:${inv.id}" title="Hapus aset">✕</button>
               </div>
@@ -3557,24 +3566,59 @@
     openModal(
       'Tambah Aset Investasi',
       `<form id="investForm" class="form-stack">
-        <div class="form-group"><label>Nama Aset</label><input name="name" required class="form-input" placeholder="Contoh: Sucorinvest Money Market / Emas LM" /></div>
+        <div class="form-group"><label>Nama Aset</label><input name="name" required class="form-input" placeholder="Contoh: Saham BBCA / Emas LM / Bitcoin" /></div>
         <div class="form-row-2">
           <div class="form-group"><label>Jenis Aset</label>
-            <select name="asset_type" class="form-input">
-              <option>Reksa Dana</option><option>Emas</option><option>Saham</option><option>SBN / Deposito</option><option>Kripto</option><option>Lainnya</option>
+            <select id="invAssetType" name="asset_type" class="form-input">
+              <option>Saham</option><option>Emas</option><option>Kripto</option><option>Reksa Dana</option><option>SBN / Deposito</option><option>Lainnya</option>
             </select>
           </div>
-          <div class="form-group"><label>Platform</label><input name="platform" class="form-input" placeholder="Bibit / Stockbit / Pluang" /></div>
+          <div class="form-group"><label>Platform</label><input name="platform" class="form-input" placeholder="Stockbit / Bibit / Pluang" /></div>
+        </div>
+        <div id="invLiveFields">
+          <div class="form-row-2">
+            <div class="form-group"><label id="invTickerLabel">Kode Ticker (Saham/Koin)</label><input id="invTickerInput" name="ticker" class="form-input" placeholder="Contoh: BBCA / BTC / GOLD" /></div>
+            <div class="form-group"><label id="invQtyLabel">Jumlah (Lot / Gram / Koin)</label><input id="invQtyInput" name="qty" type="number" step="any" min="0" class="form-input" placeholder="Misal: 15" /></div>
+          </div>
+          <div class="form-group">
+            <label class="wa-split-toggle"><input id="invAutoSync" type="checkbox" name="auto_sync" checked /> Auto-update harga pasar (06.00 &amp; 16.30 WIB)</label>
+          </div>
         </div>
         <div class="form-row-2">
           <div class="form-group"><label>Modal Disetor (Rp)</label><input name="principal" type="number" min="0" required class="form-input" placeholder="10000000" /></div>
-          <div class="form-group"><label>Nilai Saat Ini (Rp)</label><input name="current_value" type="number" min="1" required class="form-input" placeholder="11200000" /></div>
+          <div class="form-group"><label>Nilai Saat Ini (Rp, opsional jika Auto)</label><input name="current_value" type="number" min="0" class="form-input" placeholder="Otomatis dari harga pasar" /></div>
         </div>
-        <div class="form-group"><label>Jumlah Unit / Gram / Lot (opsional)</label><input name="units" class="form-input" placeholder="Contoh: 10 gram / 15 lot" /></div>
         <div class="form-group"><label>Catatan</label><input name="notes" class="form-input" placeholder="Tujuan investasi..." /></div>
-        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:10px">Simpan Aset</button>
+        <button type="submit" class="btn btn-primary" style="width:100%">Simpan Aset</button>
       </form>`
     );
+    const syncTypeUI = () => {
+      const t = $('#invAssetType')?.value || '';
+      const box = $('#invLiveFields');
+      const tLbl = $('#invTickerLabel');
+      const tInp = $('#invTickerInput');
+      const qLbl = $('#invQtyLabel');
+      const chk = $('#invAutoSync');
+      const supportsLive = ['Saham', 'Emas', 'Kripto'].includes(t);
+      if (box) box.style.display = supportsLive ? '' : 'none';
+      if (chk) chk.checked = supportsLive;
+      if (t === 'Emas') {
+        if (tLbl) tLbl.textContent = 'Kode Emas';
+        if (tInp) { tInp.value = 'GOLD'; tInp.placeholder = 'GOLD'; }
+        if (qLbl) qLbl.textContent = 'Jumlah (Gram)';
+      } else if (t === 'Saham') {
+        if (tLbl) tLbl.textContent = 'Kode Saham (IDX / AS)';
+        if (tInp) { if (tInp.value === 'GOLD') tInp.value = ''; tInp.placeholder = 'Contoh: BBCA, BMRI, AAPL'; }
+        if (qLbl) qLbl.textContent = 'Jumlah (Lot · 1 lot = 100 lbr)';
+      } else if (t === 'Kripto') {
+        if (tLbl) tLbl.textContent = 'Kode Koin';
+        if (tInp) { if (tInp.value === 'GOLD') tInp.value = ''; tInp.placeholder = 'Contoh: BTC, ETH, SOL'; }
+        if (qLbl) qLbl.textContent = 'Jumlah Koin';
+      }
+    };
+    $('#invAssetType')?.addEventListener('change', syncTypeUI);
+    syncTypeUI();
+
     $('#investForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
@@ -3585,9 +3629,11 @@
           name: fd.get('name'),
           asset_type: fd.get('asset_type'),
           platform: fd.get('platform'),
+          ticker: fd.get('ticker') || '',
+          qty: Number(fd.get('qty') || 0),
+          auto_sync: Boolean(fd.get('auto_sync')),
           principal: Number(fd.get('principal') || 0),
-          current_value: Number(fd.get('current_value') || 0),
-          units: fd.get('units'),
+          current_value: fd.get('current_value') !== '' ? Number(fd.get('current_value')) : '',
           notes: fd.get('notes'),
         }),
       });
@@ -3601,23 +3647,37 @@
   function openUpdateInvestModal(invId) {
     const inv = (state?.couple?.investments || []).find((x) => String(x.id) === String(invId));
     if (!inv) return;
+    const supportsLive = ['Saham', 'Emas', 'Kripto'].includes(inv.asset_type);
     openModal(
       `Update · ${inv.name}`,
       `<form id="investUpdForm" class="form-stack">
         <div class="form-group"><label>Tambah Setoran / Top-up (Rp, boleh 0)</label><input name="add_principal" type="number" value="0" class="form-input" /></div>
-        <div class="form-group"><label>Nilai Pasar Terbaru (Rp)</label><input name="current_value" type="number" min="0" required class="form-input" value="${inv.current_value}" /></div>
-        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:10px">Simpan Perubahan</button>
+        ${supportsLive ? `
+          <div class="form-row-2">
+            <div class="form-group"><label>Kode Ticker</label><input name="ticker" class="form-input" value="${esc(inv.ticker || (inv.asset_type === 'Emas' ? 'GOLD' : ''))}" placeholder="BBCA / GOLD / BTC" /></div>
+            <div class="form-group"><label>Jumlah (${inv.asset_type === 'Saham' ? 'Lot' : (inv.asset_type === 'Emas' ? 'Gram' : 'Koin')})</label><input name="qty" type="number" step="any" min="0" class="form-input" value="${Number(inv.qty || 0)}" /></div>
+          </div>
+          <div class="form-group"><label class="wa-split-toggle"><input type="checkbox" name="auto_sync" ${inv.auto_sync ? 'checked' : ''} /> Auto-update harga pasar (06.00 &amp; 16.30 WIB)</label></div>
+        ` : ''}
+        <div class="form-group"><label>Nilai Pasar Terbaru (Rp)</label><input name="current_value" type="number" min="0" required class="form-input" value="${Math.round(Number(inv.current_value || 0))}" /></div>
+        <button type="submit" class="btn btn-primary" style="width:100%">Simpan Perubahan</button>
       </form>`
     );
     $('#investUpdForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
+      const payload = {
+        add_principal: Number(fd.get('add_principal') || 0),
+        current_value: Number(fd.get('current_value') || 0),
+      };
+      if (supportsLive) {
+        payload.ticker = fd.get('ticker') || '';
+        payload.qty = Number(fd.get('qty') || 0);
+        payload.auto_sync = Boolean(fd.get('auto_sync'));
+      }
       const res = await api(`/couple/investments/${invId}/update`, {
         method: 'POST',
-        body: JSON.stringify({
-          add_principal: Number(fd.get('add_principal') || 0),
-          current_value: Number(fd.get('current_value') || 0),
-        }),
+        body: JSON.stringify(payload),
       });
       state = res.state;
       renderAll();
@@ -3725,6 +3785,28 @@
       return;
     }
     if (e.target.closest('#btnAddInvest')) return openAddInvestModal();
+    if (e.target.closest('#btnSyncInvest')) {
+      const btn = $('#btnSyncInvest');
+      const sp = btn?.querySelector('span');
+      if (btn) btn.disabled = true;
+      if (sp) sp.textContent = 'Menyegarkan...';
+      try {
+        const res = await api('/couple/investments/sync', {
+          method: 'POST',
+          body: JSON.stringify({ space_id: activeSpaceId }),
+        });
+        if (res.state) state = res.state;
+        renderAll();
+        const cnt = res?.sync?.updated || 0;
+        showToast(cnt > 0 ? `${cnt} aset live berhasil diperbarui dari pasar!` : 'Belum ada aset dengan auto-update aktif.');
+      } catch (err) {
+        showToast(err.message || 'Gagal menyegarkan harga investasi');
+      } finally {
+        if (btn) btn.disabled = false;
+        if (sp) sp.textContent = 'Refresh Harga';
+      }
+      return;
+    }
     const invUpdBtn = e.target.closest('[data-invest-update]');
     if (invUpdBtn) return openUpdateInvestModal(invUpdBtn.dataset.investUpdate);
     if (e.target.closest('#btnOpenWidgetGuide') || e.target.closest('#btnOpenWidgetGuideInline')) return openWidgetGuideModal();

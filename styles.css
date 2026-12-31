@@ -3132,6 +3132,14 @@ html, body {
 @media (max-width: 640px) {
   .home-showcase-grid { grid-template-columns: 1fr; }
 }
+.invest-live-pill {
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #047857;
+  background: #D1FAE5;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
 @media (max-width: 640px) {
   .market-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
