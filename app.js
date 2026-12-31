@@ -788,6 +788,134 @@
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
+
+  function urlBase64ToUint8Array(base64String) {
+    const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+    const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+    const rawData = atob(base64);
+    const outputArray = new Uint8Array(rawData.length);
+    for (let i = 0; i < rawData.length; ++i) outputArray[i] = rawData.charCodeAt(i);
+    return outputArray;
+  }
+
+  async function getPushSubscription() {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) return null;
+    const reg = await navigator.serviceWorker.ready;
+    return reg.pushManager.getSubscription();
+  }
+
+  async function enablePushNotifications() {
+    if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) {
+      const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+      if (isIOS && !isStandalone) {
+        throw new Error('Di iPhone, buka NottaID lewat ikon Home Screen dulu (Share → Add to Home Screen), baru aktifkan notifikasi.');
+      }
+      throw new Error('Browser ini belum mendukung Web Push Notification.');
+    }
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') {
+      throw new Error('Izin notifikasi belum diberikan. Aktifkan izin notifikasi di Pengaturan HP.');
+    }
+    const { publicKey } = await api('/push/vapid-key');
+    if (!publicKey) throw new Error('Kunci VAPID server belum tersedia.');
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) {
+      sub = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(publicKey),
+      });
+    }
+    await api('/push/subscribe', {
+      method: 'POST',
+      body: JSON.stringify({
+        space_id: activeSpaceId || 1,
+        phone: activePhone,
+        subscription: sub.toJSON(),
+      }),
+    });
+    return sub;
+  }
+
+  async function openPushNotifyModal() {
+    let sub = null;
+    try {
+      sub = await getPushSubscription();
+    } catch {}
+    const supported = 'Notification' in window && 'PushManager' in window;
+    const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+    const activeBadge = sub
+      ? '<span class="badge badge-mint">Aktif di perangkat ini</span>'
+      : '<span class="badge badge-amber">Belum aktif</span>';
+    const iosHint = isIOS && !isStandalone
+      ? '<div class="insight-item warn" style="margin-bottom:12px"><h4>Khusus iPhone</h4><p>Buka NottaID dari ikon <strong>Home Screen</strong> dulu (Safari → Share → Add to Home Screen), lalu klik Aktifkan Notifikasi di dalam aplikasi tersebut.</p></div>'
+      : '';
+    openModal(
+      'Notifikasi Aplikasi NottaID',
+      `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+        <span class="muted">Status perangkat</span>
+        ${activeBadge}
+      </div>
+      ${iosHint}
+      <p class="muted" style="margin:0 0 12px;font-size:0.86rem">Notifikasi otomatis masuk ke layar kunci HP saat:</p>
+      <ul class="clean-list" style="margin-bottom:14px">
+        <li><strong>Rem Belanja Harian:</strong> peringatan saat tembus 75% atau melewati 100% batas harian.</li>
+        <li><strong>Transaksi WA Masuk:</strong> konfirmasi instan saat ada transaksi tercatat via WhatsApp.</li>
+      </ul>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <button id="btnEnablePushNow" type="button" class="btn btn-primary" style="width:100%" ${!supported && !isIOS ? 'disabled' : ''}>${sub ? 'Perbarui Langganan Notifikasi' : 'Aktifkan Notifikasi Sekarang'}</button>
+        ${sub ? '<button id="btnSendTestPush" type="button" class="btn btn-soft" style="width:100%">Kirim Tes Notifikasi ke HP Ini</button>' : ''}
+        ${sub ? '<button id="btnDisablePushNow" type="button" class="btn btn-ghost" style="width:100%">Matikan Notifikasi di Perangkat Ini</button>' : ''}
+      </div>`
+    );
+
+    $('#btnEnablePushNow')?.addEventListener('click', async () => {
+      const b = $('#btnEnablePushNow');
+      b.disabled = true;
+      b.textContent = 'Mengaktifkan...';
+      try {
+        await enablePushNotifications();
+        showToast('Notifikasi NottaID aktif! Mengirim tes notif...');
+        await api('/push/test', {
+          method: 'POST',
+          body: JSON.stringify({ space_id: activeSpaceId || 1, phone: activePhone }),
+        });
+        openPushNotifyModal();
+      } catch (err) {
+        showToast(err.message);
+        b.disabled = false;
+        b.textContent = 'Aktifkan Notifikasi Sekarang';
+      }
+    });
+
+    $('#btnSendTestPush')?.addEventListener('click', async () => {
+      try {
+        const res = await api('/push/test', {
+          method: 'POST',
+          body: JSON.stringify({ space_id: activeSpaceId || 1, phone: activePhone }),
+        });
+        showToast(res.sent > 0 ? 'Tes notifikasi terkirim ke HP kamu!' : 'Belum ada perangkat terdaftar.');
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    $('#btnDisablePushNow')?.addEventListener('click', async () => {
+      try {
+        const cur = await getPushSubscription();
+        if (cur) {
+          await api('/push/unsubscribe', { method: 'POST', body: JSON.stringify({ endpoint: cur.endpoint }) });
+          await cur.unsubscribe();
+        }
+        showToast('Notifikasi dimatikan di perangkat ini.');
+        openPushNotifyModal();
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+  }
+
+  $('#btnPushNotify')?.addEventListener('click', openPushNotifyModal);
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     deferredPrompt = e;
