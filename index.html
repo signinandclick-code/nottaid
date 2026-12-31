@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=11" />
+  <link rel="stylesheet" href="./styles.css?v=12" />
 </head>
 <body>
   <div class="app-shell">
@@ -78,19 +78,21 @@
         <div class="topbar-left">
           <div class="mobile-brand">
             <img src="./logo-nottaid.png" alt="NottaID" class="brand-logo-sm" />
-            <span class="brand-name">nottaid</span>
+            <div class="mobile-space-wrap">
+              <span class="brand-name">nottaid</span>
+              <select id="mobileSpaceSelect" class="mobile-space-select" aria-label="Pilih Ruang"></select>
+            </div>
           </div>
-          <div>
-            <h1 id="pageTitle" class="page-title">Beranda & Arus Kas</h1>
+          <div class="page-heading-block">
+            <h1 id="pageTitle" class="page-title">Beranda &amp; Arus Kas</h1>
             <p id="pageSub" class="page-sub">Ringkasan arus kas, kantong anggaran, dan kesehatan finansial.</p>
           </div>
         </div>
         <div class="topbar-actions">
-          <select id="mobileSpaceSelect" class="space-select mobile-only" aria-label="Pilih Ruang"></select>
-          <button id="btnSwitchAccountMobile" class="btn btn-ghost btn-sm mobile-only" type="button"><svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5C4 7.36 7.58 4 12 4s8 3.36 8 7.5-3.58 7.5-8 7.5c-1.15 0-2.25-.22-3.25-.63L5 19.5l1.02-3.15C4.74 15.05 4 13.36 4 11.5Z"/></svg> WA</button>
-          <button id="btnPushNotify" class="btn btn-ghost btn-sm" type="button" title="Atur Notifikasi HP"><svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg> Notif</button>
-          <button id="btnInstallApp" class="btn btn-ghost btn-sm" type="button"><svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2.2"/><path d="M12 8v6m0 0-2.2-2.2M12 14l2.2-2.2"/></svg> Pasang di HP</button>
-          <button id="btnOpenQuickAdd" class="btn btn-primary"><svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg> Catat Cepat</button>
+          <button id="btnPushNotify" class="btn-circle" type="button" title="Notifikasi HP" aria-label="Notifikasi HP"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></button>
+          <button id="btnSwitchAccountMobile" class="btn-circle mobile-only-flex" type="button" title="Akun &amp; Nomor WA" aria-label="Akun dan Nomor WA"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5a7 7 0 0 1 14 0"/></svg></button>
+          <button id="btnInstallApp" class="btn btn-ghost btn-sm desktop-only" type="button"><svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2.2"/><path d="M12 8v6m0 0-2.2-2.2M12 14l2.2-2.2"/></svg> Pasang di HP</button>
+          <button id="btnOpenQuickAdd" class="btn btn-primary desktop-only"><svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg> Catat Cepat</button>
         </div>
       </header>
 
@@ -115,11 +117,11 @@
               <span id="kpiBurnSub" class="hero-stat-sub">Rata-rata harian</span>
             </div>
             <div class="hero-glass-stat">
-              <div class="row-between">
-                <span class="hero-stat-label"><svg class="hero-stat-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 5 6.5v5.3c0 4.5 3 7.6 7 8.7 4-1.1 7-4.2 7-8.7V6.5l-7-3Z" fill="rgba(255,255,255,0.18)"/><path d="m9.2 12 1.9 2 3.9-4"/></svg> Skor Finansial</span>
+              <span class="hero-stat-label"><svg class="hero-stat-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 5 6.5v5.3c0 4.5 3 7.6 7 8.7 4-1.1 7-4.2 7-8.7V6.5l-7-3Z" fill="rgba(255,255,255,0.18)"/><path d="m9.2 12 1.9 2 3.9-4"/></svg> Skor Finansial</span>
+              <div class="hero-score-row">
+                <strong id="kpiHealth" class="hero-stat-val num">0</strong>
                 <span id="kpiHealthBadge" class="hero-health-pill">Stabil</span>
               </div>
-              <strong id="kpiHealth" class="hero-stat-val num">0</strong>
               <span id="kpiSavingsSub" class="hero-stat-sub">Rasio tabungan</span>
             </div>
           </div>
@@ -483,6 +485,6 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="./app.js?v=11"></script>
+  <script src="./app.js?v=12"></script>
 </body>
 </html>

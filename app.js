@@ -140,7 +140,7 @@
       }
     }
     const opts = state.spaces
-      .map((s) => `<option value="${s.id}" ${s.id === state.active_space.id ? 'selected' : ''}>${s.type === 'household' ? '🏠 ' : '👤 '}${esc(s.name)}</option>`)
+      .map((s) => `<option value="${s.id}" ${s.id === state.active_space.id ? 'selected' : ''}>${esc(s.name)}</option>`)
       .join('');
     $('#spaceSelect').innerHTML = opts;
     $('#mobileSpaceSelect').innerHTML = opts;
@@ -174,7 +174,7 @@
     $('#kpiHealth').textContent = `${s.health_score}/100`;
     const badge = $('#kpiHealthBadge');
     badge.textContent = s.health_label;
-    badge.className = `badge ${s.health_score >= 80 ? 'badge-mint' : s.health_score >= 60 ? 'badge-cyan' : 'badge-rose'}`;
+    badge.className = 'hero-health-pill';
     $('#kpiSavingsSub').textContent = `Rasio tabungan ${s.savings_rate}%`;
 
     renderCashflowChart(state.daily_series);
