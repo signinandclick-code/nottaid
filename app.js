@@ -146,9 +146,10 @@
         badgeEl.className = `badge wa-status-pill ${connected ? 'badge-mint' : 'badge-amber'}`;
       }
     }
-    const opts = state.spaces
-      .map((s) => `<option value="${s.id}" ${s.id === state.active_space.id ? 'selected' : ''}>${esc(s.name)}</option>`)
-      .join('');
+    const opts =
+      state.spaces
+        .map((s) => `<option value="${s.id}" ${s.id === state.active_space.id ? 'selected' : ''}>${esc(s.name)}</option>`)
+        .join('') + '<option value="__create_new__">+ Tambah Wallet Baru...</option>';
     $('#spaceSelect').innerHTML = opts;
     $('#mobileSpaceSelect').innerHTML = opts;
 
@@ -214,11 +215,13 @@
       const mon = MONTHS_ID[Math.max(0, Math.min(11, parseInt(m[2], 10) - 1))] || m[2];
       return `${parseInt(m[3], 10)} ${mon}`;
     };
+    const openTxId = $('#recentTxList .tx-swipe-wrap.open')?.dataset?.txId || null;
     $('#recentTxList').innerHTML = state.transactions.slice(0, 12).map((tx) => {
       const sign = tx.type === 'income' ? '+' : '-';
       const splitBadge = tx.split_type === 'equal' ? '<span class="src-tag src-tag-split">Patungan</span>' : '';
+      const isOpen = openTxId && String(tx.id) === String(openTxId) ? ' open' : '';
       return `
-        <div class="tx-swipe-wrap" data-tx-id="${tx.id}">
+        <div class="tx-swipe-wrap${isOpen}" data-tx-id="${tx.id}">
           <div class="tx-swipe-actions">
             <button class="tx-swipe-del" type="button" title="Hapus transaksi" aria-label="Hapus transaksi" data-del-tx="${tx.id}">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M7 7l1 12a1.5 1.5 0 0 0 1.5 1.4h5a1.5 1.5 0 0 0 1.5-1.4L17 7"/></svg>
@@ -812,16 +815,18 @@
     }
   });
 
-  $('#spaceSelect').addEventListener('change', (e) => {
-    const sid = Number(e.target.value);
+  const handleSpaceSelectChange = (el) => {
+    if (el.value === '__create_new__') {
+      el.value = String(activeSpaceId || state?.active_space?.id || '');
+      openCreateSpaceModal();
+      return;
+    }
+    const sid = Number(el.value);
     if (sid) localStorage.setItem('nottaid_space_id', String(sid));
     loadState(sid);
-  });
-  $('#mobileSpaceSelect').addEventListener('change', (e) => {
-    const sid = Number(e.target.value);
-    if (sid) localStorage.setItem('nottaid_space_id', String(sid));
-    loadState(sid);
-  });
+  };
+  $('#spaceSelect').addEventListener('change', (e) => handleSpaceSelectChange(e.target));
+  $('#mobileSpaceSelect').addEventListener('change', (e) => handleSpaceSelectChange(e.target));
   $('#btnOpenQuickAdd').addEventListener('click', openQuickAddModal);
   $('#fabQuickAdd')?.addEventListener('click', openQuickAddModal);
   $('#btnAddPocket').addEventListener('click', () => openPocketModal(null));
@@ -1314,6 +1319,54 @@
     });
   }
 
+  function openCreateSpaceModal() {
+    openModal(
+      'Tambah Wallet Baru',
+      `<form id="createSpaceForm">
+        <div class="form-group">
+          <label>Nama Wallet / Ruang</label>
+          <input name="name" required maxlength="48" class="form-input" placeholder="Contoh: Bisnis, Liburan, Tabungan Nikah" />
+        </div>
+        <div class="form-group">
+          <label>Jenis Wallet</label>
+          <select name="type" class="form-input">
+            <option value="personal">Pribadi (khusus kamu)</option>
+            <option value="household">Bersama / Tim (bisa undang anggota)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Batas Rem Belanja Harian (Rp)</label>
+          <input name="daily_limit" type="number" min="10000" step="10000" class="form-input" value="150000" />
+        </div>
+        <p class="muted mb-sm" style="font-size:0.78rem">Wallet baru otomatis dilengkapi 3 kantong awal (Operasional, Kebutuhan, Tabungan) yang bisa kamu ubah kapan saja.</p>
+        <button type="submit" class="btn btn-primary" style="width:100%">Buat Wallet</button>
+      </form>`
+    );
+    $('#createSpaceForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      try {
+        const res = await api('/spaces', {
+          method: 'POST',
+          body: JSON.stringify({
+            phone: activePhone,
+            name: fd.get('name'),
+            type: fd.get('type'),
+            daily_limit: Number(fd.get('daily_limit') || 150000),
+          }),
+        });
+        state = res.state;
+        activeSpaceId = state.active_space.id;
+        localStorage.setItem('nottaid_space_id', String(activeSpaceId));
+        renderAll();
+        closeModal();
+        showToast(`Wallet "${state.active_space.name}" siap dipakai!`);
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+  }
+
   function openJoinSpaceModal() {
     openModal(
       'Gabung Ruang Rumah Tangga',
@@ -1381,6 +1434,17 @@
       }
 
       <div class="profile-menu">
+        <button id="pmCreateSpace" type="button" class="profile-menu-btn">
+          <span class="profile-menu-left">
+            <span class="profile-menu-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="6.5" width="17" height="12.5" rx="3"/><path d="M12 10v5M9.5 12.5h5"/></svg></span>
+            <span class="profile-menu-text">
+              <strong>Tambah Wallet Baru</strong>
+              <small>Buat ruang terpisah untuk bisnis, liburan, atau tabungan</small>
+            </span>
+          </span>
+          <span class="profile-chevron">›</span>
+        </button>
+
         <button id="pmSwitchWa" type="button" class="profile-menu-btn">
           <span class="profile-menu-left">
             <span class="profile-menu-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5a7 7 0 0 1 14 0"/></svg></span>
@@ -1427,6 +1491,7 @@
       </div>`
     );
 
+    $('#pmCreateSpace')?.addEventListener('click', openCreateSpaceModal);
     $('#pmSwitchWa')?.addEventListener('click', openSwitchAccountModal);
     $('#pmJoinSpace')?.addEventListener('click', openJoinSpaceModal);
     $('#pmNotify')?.addEventListener('click', openPushNotifyModal);
@@ -1716,7 +1781,7 @@
 
   // Live auto-sync every 5 seconds so incoming WhatsApp messages align automatically
   setInterval(() => {
-    if (!document.hidden && activeSpaceId) {
+    if (!document.hidden && activeSpaceId && !document.querySelector('.tx-swipe-wrap.swiping')) {
       loadState(activeSpaceId, true).catch(() => {});
     }
   }, 5000);
