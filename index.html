@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Notta — Keuangan Rumah Tangga, Bot WhatsApp & Asisten AI</title>
+  <title>Notta — Super-App Keuangan &amp; Rumah Tangga Pasangan</title>
   <meta name="theme-color" content="#00AA5B" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=41" />
+  <link rel="stylesheet" href="./styles.css?v=42" />
 </head>
 <body>
   <div id="appSplash" class="splash-screen playing" role="presentation">
@@ -104,17 +104,16 @@
           <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none"><path class="ico-fill" d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-4v-5.2a1.3 1.3 0 0 0-1.3-1.3h-2.4a1.3 1.3 0 0 0-1.3 1.3v5.2h-4A1.5 1.5 0 0 1 4 19v-8.5Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg></span><span>Beranda</span>
         </button>
         <button class="nav-btn" data-view="household">
-          <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none"><rect class="ico-fill" x="3.5" y="6.5" width="17" height="12.5" rx="3" stroke="currentColor" stroke-width="1.9"/><path d="M15 11.2h5.5v3.2H15a1.6 1.6 0 0 1 0-3.2Z" stroke="currentColor" stroke-width="1.9"/></svg></span><span>Kantong &amp; Patungan</span>
+          <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none"><rect class="ico-fill" x="3.5" y="6.5" width="17" height="12.5" rx="3" stroke="currentColor" stroke-width="1.9"/><path d="M15 11.2h5.5v3.2H15a1.6 1.6 0 0 1 0-3.2Z" stroke="currentColor" stroke-width="1.9"/></svg></span><span>Keuangan &amp; Goal</span>
         </button>
-        <button class="nav-btn" data-view="whatsapp">
-          <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none"><path class="ico-fill" d="M4 11.5C4 7.36 7.58 4 12 4s8 3.36 8 7.5-3.58 7.5-8 7.5c-1.15 0-2.25-.22-3.25-.63L5 19.5l1.02-3.15C4.74 15.05 4 13.36 4 11.5Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="9.2" cy="11.5" r="1" fill="currentColor"/><circle cx="12" cy="11.5" r="1" fill="currentColor"/><circle cx="14.8" cy="11.5" r="1" fill="currentColor"/></svg></span><span>Bot WhatsApp</span>
-          <span class="pill-live">Live</span>
+        <button class="nav-btn" data-view="schedule">
+          <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none"><rect class="ico-fill" x="4" y="5.5" width="16" height="14.5" rx="3" stroke="currentColor" stroke-width="1.9"/><path d="M8 3.5v4M16 3.5v4M4 10h16" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></span><span>Jadwal &amp; Tugas</span>
         </button>
-        <button class="nav-btn" data-view="ai">
-          <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none"><path class="ico-fill" d="M12 3.5 14.1 9.4 20 11.5l-5.9 2.1L12 19.5l-2.1-5.9L4 11.5l5.9-2.1L12 3.5Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg></span><span>Asisten AI</span>
+        <button class="nav-btn" data-view="maintenance">
+          <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none"><path class="ico-fill" d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4.5 16.5a1.8 1.8 0 0 0 2.5 2.5l4.8-4.8a4 4 0 0 0 5.4-5.4l-2.3 2.3-2.5-2.5 2.3-2.3Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg></span><span>Rumah &amp; Servis</span>
         </button>
-        <button class="nav-btn" data-view="compare">
-          <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none"><circle class="ico-fill" cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.9"/><path d="M12 11v5M12 8h.01" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg></span><span>Kenapa Notta</span>
+        <button class="nav-btn" data-view="berdua">
+          <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none"><path class="ico-fill" d="M12 20s-7-4.5-7-10a4.2 4.2 0 0 1 7-3.1A4.2 4.2 0 0 1 19 10c0 5.5-7 10-7 10Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg></span><span>Berdua</span>
         </button>
       </nav>
 
@@ -288,13 +287,25 @@
               <h2>Transaksi Terbaru</h2>
               <p class="muted">Geser kiri untuk hapus · Tekan lama untuk edit.</p>
             </div>
-            <button class="btn btn-soft btn-sm" data-goto="whatsapp">Catat via WA →</button>
+            <button class="btn btn-soft btn-sm" type="button" data-quick-action="add">+ Catat Cepat</button>
           </div>
           <div id="recentTxList" class="tx-list"></div>
         </article>
+
+        <!-- Ringkasan Cepat Pasangan di Beranda -->
+        <article class="card mt-md">
+          <div class="card-head">
+            <div>
+              <h2>Ringkasan Rumah &amp; Berdua</h2>
+              <p class="muted">Agenda terdekat, tugas aktif, dan target bersama sekilas.</p>
+            </div>
+            <button class="btn btn-soft btn-sm" type="button" data-goto="schedule">Buka Jadwal →</button>
+          </div>
+          <div id="homeCoupleSummary" class="couple-mini-grid"></div>
+        </article>
       </section>
 
-      <!-- VIEW 2: HOUSEHOLD & POCKETS -->
+      <!-- VIEW 2: HOUSEHOLD, POCKETS & GOALS -->
       <section id="view-household" class="view">
         <div class="pockets-head">
           <div>
@@ -308,6 +319,18 @@
         </div>
         <div id="inviteCodeBar" class="split-banner" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px"></div>
         <div id="pocketsGrid" class="pockets-grid"></div>
+
+        <!-- TARGET / GOAL BERSAMA -->
+        <article class="card mt-lg">
+          <div class="card-head">
+            <div>
+              <h2>Target &amp; Goal Bersama</h2>
+              <p class="muted">Dana darurat, liburan, rumah, atau rencana masa depan berdua.</p>
+            </div>
+            <button id="btnAddGoal" class="btn btn-primary btn-sm" type="button">+ Target Baru</button>
+          </div>
+          <div id="goalsGrid" class="goals-grid"></div>
+        </article>
 
         <div class="grid-2 mt-lg">
           <article class="card">
@@ -336,7 +359,136 @@
         </div>
       </section>
 
-      <!-- VIEW 3: WHATSAPP BOT SIMULATOR -->
+      <!-- VIEW 3: JADWAL, TO-DO & BELANJA (Pengganti WA) -->
+      <section id="view-schedule" class="view">
+        <div class="pockets-head">
+          <div>
+            <h2>Jadwal &amp; Urusan Bersama</h2>
+            <p class="muted">Agenda keluarga, budget acara, tugas rumah, dan daftar belanja tersinkron berdua.</p>
+          </div>
+          <div class="pockets-actions">
+            <button id="btnAddEvent" class="btn btn-primary btn-sm" type="button">+ Agenda</button>
+          </div>
+        </div>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>Kalender &amp; Budget Acara</h2>
+              <p class="muted">Jadwal penting, acara keluarga, liburan, dan estimasi biayanya.</p>
+            </div>
+          </div>
+          <div id="eventsList" class="couple-list"></div>
+        </article>
+
+        <div class="grid-2 mt-md">
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h2>Tugas &amp; To-Do Keluarga</h2>
+                <p class="muted">Bagi tugas rumah biar tidak ada yang lupa.</p>
+              </div>
+              <button id="btnAddTodo" class="btn btn-soft btn-sm" type="button">+ Tugas</button>
+            </div>
+            <div id="todosList" class="couple-list"></div>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h2>Daftar Belanja &amp; Link Penting</h2>
+                <p class="muted">Belanja bulanan, kebutuhan rumah, atau link produk incaran.</p>
+              </div>
+              <button id="btnAddShopping" class="btn btn-soft btn-sm" type="button">+ Item</button>
+            </div>
+            <div id="shoppingList" class="couple-list"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- VIEW 4: RUMAH & MAINTENANCE KENDARAAN (Pengganti AI) -->
+      <section id="view-maintenance" class="view">
+        <div class="pockets-head">
+          <div>
+            <h2>Rumah &amp; Kendaraan</h2>
+            <p class="muted">Pantau servis motor/mobil per kilometer, pajak STNK, dan perawatan rumah/elektronik.</p>
+          </div>
+          <div class="pockets-actions">
+            <button id="btnAddVehicle" class="btn btn-primary btn-sm" type="button">+ Kendaraan</button>
+            <button id="btnAddHomeCare" class="btn btn-soft btn-sm" type="button">+ Rawat Rumah</button>
+          </div>
+        </div>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>Servis Kendaraan &amp; Pajak STNK</h2>
+              <p class="muted">Lacak odometer KM, jadwal ganti oli/servis, dan jatuh tempo pajak.</p>
+            </div>
+          </div>
+          <div id="vehiclesList" class="maint-grid"></div>
+        </article>
+
+        <article class="card mt-md">
+          <div class="card-head">
+            <div>
+              <h2>Perawatan Rumah &amp; Elektronik</h2>
+              <p class="muted">Cuci AC, filter air, servis kulkas/mesin cuci, dan perawatan berkala.</p>
+            </div>
+          </div>
+          <div id="homeCareList" class="maint-grid"></div>
+        </article>
+      </section>
+
+      <!-- VIEW 5: BERDUA (Love Timeline, Conversation Cards, Jurnal & Refleksi) -->
+      <section id="view-berdua" class="view">
+        <div class="pockets-head">
+          <div>
+            <h2>Ruang Berdua</h2>
+            <p class="muted">Jaga obrolan tetap hangat, simpan momen penting, dan tulis jurnal bersama.</p>
+          </div>
+        </div>
+
+        <article id="dailyReflectionCard" class="card reflection-card"></article>
+
+        <article class="card mt-md">
+          <div class="card-head">
+            <div>
+              <h2>Conversation Cards</h2>
+              <p class="muted">Kartu obrolan pasangan untuk deep talk, bahas keuangan, hingga nostalgia.</p>
+            </div>
+            <button id="btnShuffleCard" class="btn btn-soft btn-sm" type="button">🔀 Kocok Kartu</button>
+          </div>
+          <div id="convCatPills" class="conv-pills"></div>
+          <div id="convCardBox" class="conv-card-box"></div>
+        </article>
+
+        <div class="grid-2 mt-md">
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h2>Love Timeline</h2>
+                <p class="muted">Hari jadi, momen spesial, dan hitung mundur acara penting.</p>
+              </div>
+              <button id="btnAddMilestone" class="btn btn-soft btn-sm" type="button">+ Momen</button>
+            </div>
+            <div id="milestonesList" class="couple-list"></div>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h2>Jurnal Berdua</h2>
+                <p class="muted">Catatan syukur, cerita harian, atau jawaban kartu obrolan.</p>
+              </div>
+              <button id="btnAddJournal" class="btn btn-soft btn-sm" type="button">+ Tulis</button>
+            </div>
+            <div id="journalsList" class="couple-list"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- VIEW 3 (DISABLED): WHATSAPP BOT SIMULATOR -->
       <section id="view-whatsapp" class="view">
         <div class="wa-layout">
           <div class="wa-phone">
@@ -597,13 +749,13 @@
     </button>
   </div>
 
-  <!-- Mobile Bottom Navigation (Custom Duotone SVGs - Opsi A) -->
+  <!-- Mobile Bottom Navigation (Super-App Pasangan) -->
   <nav class="mobile-nav" aria-label="Navigasi Mobile">
     <button class="mnav-btn active" data-view="dashboard"><span class="mnav-ico"><svg viewBox="0 0 24 24" fill="none"><path class="ico-fill" d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-4v-5.2a1.3 1.3 0 0 0-1.3-1.3h-2.4a1.3 1.3 0 0 0-1.3 1.3v5.2h-4A1.5 1.5 0 0 1 4 19v-8.5Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg></span><small>Beranda</small></button>
-    <button class="mnav-btn" data-view="household"><span class="mnav-ico"><svg viewBox="0 0 24 24" fill="none"><rect class="ico-fill" x="3.5" y="6.5" width="17" height="12.5" rx="3" stroke="currentColor" stroke-width="1.9"/><path d="M15 11.2h5.5v3.2H15a1.6 1.6 0 0 1 0-3.2Z" stroke="currentColor" stroke-width="1.9"/></svg></span><small>Kantong</small></button>
-    <button class="mnav-btn" data-view="whatsapp"><span class="mnav-ico"><svg viewBox="0 0 24 24" fill="none"><path class="ico-fill" d="M4 11.5C4 7.36 7.58 4 12 4s8 3.36 8 7.5-3.58 7.5-8 7.5c-1.15 0-2.25-.22-3.25-.63L5 19.5l1.02-3.15C4.74 15.05 4 13.36 4 11.5Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="9.2" cy="11.5" r="1" fill="currentColor"/><circle cx="12" cy="11.5" r="1" fill="currentColor"/><circle cx="14.8" cy="11.5" r="1" fill="currentColor"/></svg></span><small>WhatsApp</small></button>
-    <button class="mnav-btn" data-view="ai"><span class="mnav-ico"><svg viewBox="0 0 24 24" fill="none"><path class="ico-fill" d="M12 3.5 14.1 9.4 20 11.5l-5.9 2.1L12 19.5l-2.1-5.9L4 11.5l5.9-2.1L12 3.5Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg></span><small>AI</small></button>
-    <button class="mnav-btn" data-view="compare"><span class="mnav-ico"><svg viewBox="0 0 24 24" fill="none"><circle class="ico-fill" cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.9"/><path d="M12 11v5M12 8h.01" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg></span><small>Info</small></button>
+    <button class="mnav-btn" data-view="household"><span class="mnav-ico"><svg viewBox="0 0 24 24" fill="none"><rect class="ico-fill" x="3.5" y="6.5" width="17" height="12.5" rx="3" stroke="currentColor" stroke-width="1.9"/><path d="M15 11.2h5.5v3.2H15a1.6 1.6 0 0 1 0-3.2Z" stroke="currentColor" stroke-width="1.9"/></svg></span><small>Keuangan</small></button>
+    <button class="mnav-btn" data-view="schedule"><span class="mnav-ico"><svg viewBox="0 0 24 24" fill="none"><rect class="ico-fill" x="4" y="5.5" width="16" height="14.5" rx="3" stroke="currentColor" stroke-width="1.9"/><path d="M8 3.5v4M16 3.5v4M4 10h16" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></span><small>Jadwal</small></button>
+    <button class="mnav-btn" data-view="maintenance"><span class="mnav-ico"><svg viewBox="0 0 24 24" fill="none"><path class="ico-fill" d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4.5 16.5a1.8 1.8 0 0 0 2.5 2.5l4.8-4.8a4 4 0 0 0 5.4-5.4l-2.3 2.3-2.5-2.5 2.3-2.3Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg></span><small>Rumah</small></button>
+    <button class="mnav-btn" data-view="berdua"><span class="mnav-ico"><svg viewBox="0 0 24 24" fill="none"><path class="ico-fill" d="M12 20s-7-4.5-7-10a4.2 4.2 0 0 1 7-3.1A4.2 4.2 0 0 1 19 10c0 5.5-7 10-7 10Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg></span><small>Berdua</small></button>
   </nav>
 
   <!-- Modal -->
@@ -619,6 +771,6 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="./app.js?v=41"></script>
+  <script src="./app.js?v=42"></script>
 </body>
 </html>

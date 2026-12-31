@@ -259,6 +259,7 @@
     renderSpaces();
     renderDashboard();
     renderHousehold();
+    renderCoupleModules();
     renderWhatsApp(silent);
     renderAI();
   }
@@ -2342,6 +2343,699 @@
       loadState(activeSpaceId, true).catch(() => {});
     }
   }, 5000);
+
+  // =========================================================
+  // COUPLE SUPER-APP MODULES (Goals, Jadwal, Rumah, Berdua)
+  // =========================================================
+  let convSelectedCat = 'Semua';
+  let convCardIdx = 0;
+
+  function daysDiffFromToday(dateStr) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || ''))) return null;
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const [y, m, d] = dateStr.split('-').map(Number);
+    const target = new Date(y, m - 1, d);
+    return Math.round((target - today) / 86400000);
+  }
+
+  function fmtCountdownPill(dateStr, pastVerb = 'hari lalu') {
+    const diff = daysDiffFromToday(dateStr);
+    if (diff === null) return '';
+    if (diff === 0) return '<span class="couple-pill warn">Hari ini</span>';
+    if (diff > 0 && diff <= 7) return `<span class="couple-pill warn">H-${diff}</span>`;
+    if (diff > 7) return `<span class="couple-pill">H-${diff}</span>`;
+    return `<span class="couple-pill love">${Math.abs(diff)} ${pastVerb}</span>`;
+  }
+
+  function renderCoupleModules() {
+    const c = state?.couple || {};
+    const goals = c.goals || [];
+    const events = c.events || [];
+    const todos = c.todos || [];
+    const shopping = c.shopping || [];
+    const maint = c.maintenance || [];
+    const milestones = c.milestones || [];
+    const journals = c.journals || [];
+    const reflection = c.daily_reflection || null;
+
+    // 1. Ringkasan Cepat di Beranda
+    const homeBox = $('#homeCoupleSummary');
+    if (homeBox) {
+      const nextEvt = events.find((e) => {
+        const d = daysDiffFromToday(e.event_date);
+        return d === null || d >= 0;
+      }) || events[0];
+      const openTodos = todos.filter((t) => !t.done).length;
+      const openShop = shopping.filter((s) => !s.checked).length;
+      const topGoal = goals[0];
+      homeBox.innerHTML = `
+        <div class="couple-mini-card" data-goto="schedule">
+          <span class="couple-mini-label">Agenda Terdekat</span>
+          <span class="couple-mini-val">${nextEvt ? esc(nextEvt.title) : 'Belum ada agenda'}</span>
+          <span class="couple-mini-sub">${nextEvt ? `${esc(nextEvt.event_date)}${nextEvt.event_time ? ' · ' + esc(nextEvt.event_time) : ''}` : 'Ketuk untuk tambah jadwal'}</span>
+        </div>
+        <div class="couple-mini-card" data-goto="schedule">
+          <span class="couple-mini-label">Tugas &amp; Belanja</span>
+          <span class="couple-mini-val">${openTodos} tugas · ${openShop} belanja</span>
+          <span class="couple-mini-sub">${openTodos + openShop > 0 ? 'Menunggu diselesaikan berdua' : 'Semua beres!'}</span>
+        </div>
+        <div class="couple-mini-card" data-goto="household">
+          <span class="couple-mini-label">Target Bersama</span>
+          <span class="couple-mini-val">${topGoal ? `${esc(topGoal.icon)} ${esc(topGoal.title)}` : 'Belum ada target'}</span>
+          <span class="couple-mini-sub">${topGoal ? `${topGoal.pct}% · ${fmtRp(topGoal.current_amount)} / ${fmtRp(topGoal.target_amount)}` : 'Ketuk untuk buat goal'}</span>
+        </div>`;
+    }
+
+    // 2. Goals Grid (Tab Keuangan)
+    const goalsEl = $('#goalsGrid');
+    if (goalsEl) {
+      goalsEl.innerHTML = goals.length
+        ? goals.map((g) => `
+          <div class="goal-card">
+            <div class="goal-top">
+              <div>
+                <div class="goal-title"><span>${esc(g.icon || '🎯')}</span><span>${esc(g.title)}</span></div>
+                <div class="goal-sub">${g.target_date ? `Target ${esc(g.target_date)}` : 'Tanpa tenggat'} ${fmtCountdownPill(g.target_date, 'hari lewat')}</div>
+              </div>
+              <button class="couple-del-btn" type="button" data-couple-del="goals:${g.id}" title="Hapus target">✕</button>
+            </div>
+            <div class="goal-nums">
+              <strong>${fmtRp(g.current_amount)}</strong>
+              <span class="muted">dari ${fmtRp(g.target_amount)} (${g.pct}%)</span>
+            </div>
+            <div class="goal-bar"><div class="goal-bar-fill" style="width:${Math.min(100, g.pct)}%"></div></div>
+            <div class="goal-actions">
+              <button class="btn btn-soft btn-sm" type="button" data-goal-topup="${g.id}">+ Setor Tabungan</button>
+            </div>
+          </div>`).join('')
+        : '<p class="muted">Belum ada target bersama. Tambah target dana darurat, liburan, atau rumah impianmu.</p>';
+    }
+
+    // 3. Events List (Tab Jadwal)
+    const evtEl = $('#eventsList');
+    if (evtEl) {
+      evtEl.innerHTML = events.length
+        ? events.map((ev) => `
+          <div class="couple-row">
+            <div class="couple-row-left">
+              <div style="min-width:0">
+                <div class="couple-row-title">${esc(ev.title)}</div>
+                <div class="couple-row-meta">
+                  <span>📅 ${esc(ev.event_date)}${ev.event_time ? ' · ' + esc(ev.event_time) : ''}</span>
+                  <span class="couple-pill">${esc(ev.category)}</span>
+                  ${fmtCountdownPill(ev.event_date, 'hari lalu')}
+                  ${ev.budget > 0 ? `<span>💰 Budget ${fmtRp(ev.budget)}</span>` : ''}
+                </div>
+                ${ev.notes ? `<div class="couple-row-meta">${esc(ev.notes)}</div>` : ''}
+              </div>
+            </div>
+            <button class="couple-del-btn" type="button" data-couple-del="events:${ev.id}" title="Hapus agenda">✕</button>
+          </div>`).join('')
+        : '<p class="muted">Belum ada agenda keluarga atau budget acara. Ketuk <b>+ Agenda</b> untuk mulai.</p>';
+    }
+
+    // 4. Todos List (Tab Jadwal)
+    const todoEl = $('#todosList');
+    if (todoEl) {
+      todoEl.innerHTML = todos.length
+        ? todos.map((t) => `
+          <div class="couple-row${t.done ? ' done' : ''}">
+            <div class="couple-row-left">
+              <button class="couple-check${t.done ? ' checked' : ''}" type="button" data-todo-toggle="${t.id}" aria-label="Tandai selesai">${t.done ? '✓' : ''}</button>
+              <div style="min-width:0">
+                <div class="couple-row-title">${esc(t.title)}</div>
+                <div class="couple-row-meta">
+                  <span class="couple-pill">${esc(t.assignee || 'Berdua')}</span>
+                  ${t.due_date ? `<span>📅 ${esc(t.due_date)}</span>` : ''}
+                </div>
+              </div>
+            </div>
+            <button class="couple-del-btn" type="button" data-couple-del="todos:${t.id}" title="Hapus tugas">✕</button>
+          </div>`).join('')
+        : '<p class="muted">Belum ada tugas rumah. Tambah checklist biar makin kompak.</p>';
+    }
+
+    // 5. Shopping List (Tab Jadwal)
+    const shopEl = $('#shoppingList');
+    if (shopEl) {
+      shopEl.innerHTML = shopping.length
+        ? shopping.map((s) => `
+          <div class="couple-row${s.checked ? ' done' : ''}">
+            <div class="couple-row-left">
+              <button class="couple-check${s.checked ? ' checked' : ''}" type="button" data-shop-toggle="${s.id}" aria-label="Tandai dibeli">${s.checked ? '✓' : ''}</button>
+              <div style="min-width:0">
+                <div class="couple-row-title">${esc(s.title)} <span class="muted" style="font-weight:500">(${esc(s.qty || '1')})</span></div>
+                <div class="couple-row-meta">
+                  ${s.est_price > 0 ? `<span>Estimasi ${fmtRp(s.est_price)}</span>` : ''}
+                  ${s.link_url ? `<a href="${esc(s.link_url)}" target="_blank" rel="noopener noreferrer" style="color:#00AA5B;font-weight:700">Buka Link ↗</a>` : ''}
+                </div>
+              </div>
+            </div>
+            <button class="couple-del-btn" type="button" data-couple-del="shopping:${s.id}" title="Hapus item">✕</button>
+          </div>`).join('')
+        : '<p class="muted">Daftar belanja masih kosong. Bisa juga simpan link produk incaran di sini.</p>';
+    }
+
+    // 6. Maintenance Vehicles & Home Care (Tab Rumah)
+    const vehicles = maint.filter((m) => m.kind === 'vehicle');
+    const homeItems = maint.filter((m) => m.kind === 'home');
+    const vehEl = $('#vehiclesList');
+    if (vehEl) {
+      vehEl.innerHTML = vehicles.length
+        ? vehicles.map((v) => {
+            const kmLeft = v.next_service_km > 0 ? v.next_service_km - v.current_km : null;
+            const kmPill = kmLeft === null
+              ? ''
+              : kmLeft <= 0
+                ? `<span class="couple-pill danger">Waktunya servis! (${Math.abs(kmLeft).toLocaleString('id-ID')} km lewat)</span>`
+                : kmLeft <= 500
+                  ? `<span class="couple-pill warn">Sisa ${kmLeft.toLocaleString('id-ID')} km lagi</span>`
+                  : `<span class="couple-pill">Sisa ${kmLeft.toLocaleString('id-ID')} km</span>`;
+            const taxDiff = daysDiffFromToday(v.tax_due_date);
+            const taxBadge = taxDiff === null
+              ? ''
+              : taxDiff <= 14
+                ? `<span class="couple-pill danger">Pajak STNK ${taxDiff <= 0 ? 'jatuh tempo!' : 'H-' + taxDiff}</span>`
+                : `<span class="couple-pill">Pajak STNK ${esc(v.tax_due_date)}</span>`;
+            return `
+              <div class="maint-card">
+                <div class="maint-top">
+                  <div>
+                    <div class="goal-title">🚗 ${esc(v.name)}</div>
+                    <div class="goal-sub">${v.plate_or_loc ? esc(v.plate_or_loc) : 'Kendaraan keluarga'}</div>
+                  </div>
+                  <button class="couple-del-btn" type="button" data-couple-del="maintenance:${v.id}" title="Hapus">✕</button>
+                </div>
+                <div class="couple-row-meta">
+                  <span>Odometer: <b>${Number(v.current_km || 0).toLocaleString('id-ID')} km</b></span>
+                  ${v.next_service_km > 0 ? `<span>· Servis berikutnya: <b>${Number(v.next_service_km).toLocaleString('id-ID')} km</b></span>` : ''}
+                </div>
+                <div class="couple-row-meta">${kmPill} ${taxBadge}</div>
+                ${v.last_service_date || v.last_cost > 0 ? `<div class="goal-sub">Servis terakhir: ${esc(v.last_service_date || '-')} ${v.last_cost > 0 ? '· ' + fmtRp(v.last_cost) : ''}</div>` : ''}
+                ${v.notes ? `<div class="goal-sub">${esc(v.notes)}</div>` : ''}
+                <div class="maint-actions">
+                  <button class="btn btn-soft btn-sm" type="button" data-maint-service="${v.id}">Catat Servis / Update KM</button>
+                </div>
+              </div>`;
+          }).join('')
+        : '<p class="muted">Belum ada motor/mobil tercatat. Ketuk <b>+ Kendaraan</b> untuk pantau servis per KM &amp; pajak STNK.</p>';
+    }
+
+    const homeEl = $('#homeCareList');
+    if (homeEl) {
+      homeEl.innerHTML = homeItems.length
+        ? homeItems.map((h) => `
+          <div class="maint-card">
+            <div class="maint-top">
+              <div>
+                <div class="goal-title">🏡 ${esc(h.name)}</div>
+                <div class="goal-sub">${h.plate_or_loc ? esc(h.plate_or_loc) : 'Perawatan rumah'}</div>
+              </div>
+              <button class="couple-del-btn" type="button" data-couple-del="maintenance:${h.id}" title="Hapus">✕</button>
+            </div>
+            <div class="couple-row-meta">
+              ${h.next_service_date ? `<span>Jadwal berikutnya: <b>${esc(h.next_service_date)}</b></span> ${fmtCountdownPill(h.next_service_date, 'hari lewat')}` : '<span>Belum ada jadwal berikutnya</span>'}
+            </div>
+            ${h.last_service_date || h.last_cost > 0 ? `<div class="goal-sub">Terakhir: ${esc(h.last_service_date || '-')} ${h.last_cost > 0 ? '· ' + fmtRp(h.last_cost) : ''}</div>` : ''}
+            ${h.notes ? `<div class="goal-sub">${esc(h.notes)}</div>` : ''}
+            <div class="maint-actions">
+              <button class="btn btn-soft btn-sm" type="button" data-maint-service="${h.id}">Tandai Sudah Dirawat</button>
+            </div>
+          </div>`).join('')
+        : '<p class="muted">Belum ada jadwal perawatan rumah (cuci AC, filter air, elektronik). Ketuk <b>+ Rawat Rumah</b>.</p>';
+    }
+
+    // 7. Daily Reflection (Tab Berdua)
+    const refEl = $('#dailyReflectionCard');
+    if (refEl && reflection) {
+      refEl.innerHTML = `
+        <div class="reflection-kicker">✨ Refleksi &amp; Pengingat Hari Ini</div>
+        <h3 class="reflection-title">${esc(reflection.title)}</h3>
+        <p class="reflection-body">${esc(reflection.body)}</p>`;
+    }
+
+    // 8. Conversation Cards (Tab Berdua)
+    renderConversationCard();
+
+    // 9. Love Timeline (Tab Berdua)
+    const msEl = $('#milestonesList');
+    if (msEl) {
+      msEl.innerHTML = milestones.length
+        ? milestones.map((m) => `
+          <div class="couple-row">
+            <div class="couple-row-left">
+              <div style="min-width:0">
+                <div class="couple-row-title">❤️ ${esc(m.title)}</div>
+                <div class="couple-row-meta">
+                  <span>📅 ${esc(m.milestone_date)}</span>
+                  <span class="couple-pill love">${esc(m.category)}</span>
+                  ${fmtCountdownPill(m.milestone_date, 'hari bersama')}
+                </div>
+                ${m.story ? `<div class="couple-row-meta">${esc(m.story)}</div>` : ''}
+              </div>
+            </div>
+            <button class="couple-del-btn" type="button" data-couple-del="milestones:${m.id}" title="Hapus momen">✕</button>
+          </div>`).join('')
+        : '<p class="muted">Belum ada momen di Love Timeline. Catat tanggal jadian, lamaran, atau hari pernikahan kalian.</p>';
+    }
+
+    // 10. Jurnal Berdua (Tab Berdua)
+    const jEl = $('#journalsList');
+    if (jEl) {
+      jEl.innerHTML = journals.length
+        ? journals.map((j) => `
+          <div class="couple-row">
+            <div class="couple-row-left">
+              <div style="min-width:0">
+                <div class="couple-row-title">${esc(j.mood || '😊')} ${esc(j.author_name || 'Pasangan')} <span class="muted" style="font-weight:500;font-size:0.76rem">· ${esc(j.entry_date)}</span></div>
+                ${j.prompt ? `<div class="couple-row-meta" style="font-style:italic">“${esc(j.prompt)}”</div>` : ''}
+                <div class="couple-row-meta" style="color:var(--text);margin-top:4px">${esc(j.content)}</div>
+              </div>
+            </div>
+            <button class="couple-del-btn" type="button" data-couple-del="journals:${j.id}" title="Hapus jurnal">✕</button>
+          </div>`).join('')
+        : '<p class="muted">Belum ada jurnal berdua. Tulis cerita hari ini atau jawab kartu obrolan di atas.</p>';
+    }
+  }
+
+  function renderConversationCard() {
+    const cards = state?.couple?.conversation_cards || [];
+    const pillsEl = $('#convCatPills');
+    const boxEl = $('#convCardBox');
+    if (!pillsEl || !boxEl || !cards.length) return;
+
+    const cats = ['Semua', ...Array.from(new Set(cards.map((c) => c.cat)))];
+    pillsEl.innerHTML = cats
+      .map((cat) => `<button type="button" class="conv-pill${cat === convSelectedCat ? ' active' : ''}" data-conv-cat="${esc(cat)}">${esc(cat)}</button>`)
+      .join('');
+
+    const pool = convSelectedCat === 'Semua' ? cards : cards.filter((c) => c.cat === convSelectedCat);
+    const card = pool[convCardIdx % pool.length] || cards[0];
+    boxEl.innerHTML = `
+      <div class="conv-card-cat">${esc(card.cat)}</div>
+      <p class="conv-card-q">“${esc(card.q)}”</p>
+      <div class="conv-card-actions">
+        <button type="button" class="btn-white" data-answer-card="${esc(card.q)}">✍️ Jawab ke Jurnal</button>
+        <button type="button" class="btn-ghost-white" id="btnNextCardInline">Kartu Berikutnya →</button>
+      </div>`;
+  }
+
+  function openAddGoalModal() {
+    openModal(
+      'Tambah Target Bersama',
+      `<form id="goalForm">
+        <div class="form-row">
+          <div class="form-group" style="flex:0 0 76px"><label>Ikon</label><input name="icon" class="form-input" value="🎯" /></div>
+          <div class="form-group"><label>Nama Target</label><input name="title" required class="form-input" placeholder="Misal: Dana Darurat, Liburan Jepang" /></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Target Nominal (Rp)</label><input name="target_amount" type="number" min="1000" required class="form-input" placeholder="10000000" /></div>
+          <div class="form-group"><label>Sudah Terkumpul (Rp)</label><input name="current_amount" type="number" min="0" class="form-input" value="0" /></div>
+        </div>
+        <div class="form-group"><label>Target Tanggal (Opsional)</label><input name="target_date" type="date" class="form-input" /></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:10px">Simpan Target</button>
+      </form>`
+    );
+    $('#goalForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const res = await api('/couple/goals', {
+        method: 'POST',
+        body: JSON.stringify({
+          space_id: activeSpaceId,
+          icon: fd.get('icon') || '🎯',
+          title: fd.get('title'),
+          target_amount: Number(fd.get('target_amount') || 0),
+          current_amount: Number(fd.get('current_amount') || 0),
+          target_date: fd.get('target_date') || '',
+        }),
+      });
+      state = res.state;
+      renderAll();
+      closeModal();
+      showToast('Target bersama ditambahkan.');
+    });
+  }
+
+  function openTopupGoalModal(gid) {
+    const g = (state?.couple?.goals || []).find((x) => String(x.id) === String(gid));
+    if (!g) return;
+    openModal(
+      `Setor ke: ${g.title}`,
+      `<form id="topupGoalForm">
+        <p class="muted" style="margin:0 0 10px">Terkumpul saat ini: <b>${fmtRp(g.current_amount)}</b> dari ${fmtRp(g.target_amount)}</p>
+        <div class="form-group"><label>Nominal Setor (Rp)</label><input name="amount" type="number" required class="form-input" placeholder="500000" /></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:10px">Tambah Progres</button>
+      </form>`
+    );
+    $('#topupGoalForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const amt = Number(new FormData(e.target).get('amount') || 0);
+      const res = await api(`/couple/goals/${gid}/topup`, {
+        method: 'POST',
+        body: JSON.stringify({ amount: amt }),
+      });
+      state = res.state;
+      renderAll();
+      closeModal();
+      showToast(`Progres ${g.title} diperbarui!`);
+    });
+  }
+
+  function openAddEventModal() {
+    const today = new Date().toISOString().slice(0, 10);
+    openModal(
+      'Tambah Agenda / Acara',
+      `<form id="eventForm">
+        <div class="form-group"><label>Nama Agenda</label><input name="title" required class="form-input" placeholder="Misal: Misa Pemberkatan, Liburan Bandung, Kontrol Dokter" /></div>
+        <div class="form-row">
+          <div class="form-group"><label>Tanggal</label><input name="event_date" type="date" required class="form-input" value="${today}" /></div>
+          <div class="form-group"><label>Jam (Opsional)</label><input name="event_time" type="time" class="form-input" /></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Kategori</label><select name="category" class="form-input"><option>Keluarga</option><option>Acara &amp; Budget</option><option>Liburan</option><option>Kesehatan</option><option>Kencan</option></select></div>
+          <div class="form-group"><label>Budget Acara (Rp)</label><input name="budget" type="number" min="0" class="form-input" value="0" /></div>
+        </div>
+        <div class="form-group"><label>Catatan</label><input name="notes" class="form-input" placeholder="Lokasi atau persiapan penting" /></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:10px">Simpan Agenda</button>
+      </form>`
+    );
+    $('#eventForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const res = await api('/couple/events', {
+        method: 'POST',
+        body: JSON.stringify({
+          space_id: activeSpaceId,
+          title: fd.get('title'),
+          event_date: fd.get('event_date'),
+          event_time: fd.get('event_time') || '',
+          category: fd.get('category') || 'Keluarga',
+          budget: Number(fd.get('budget') || 0),
+          notes: fd.get('notes') || '',
+        }),
+      });
+      state = res.state;
+      renderAll();
+      closeModal();
+      showToast('Agenda tersimpan.');
+    });
+  }
+
+  function openAddTodoModal() {
+    const memberOpts = ['Berdua', ...(state?.members || []).map((m) => m.name)]
+      .map((n) => `<option value="${esc(n)}">${esc(n)}</option>`)
+      .join('');
+    openModal(
+      'Tambah Tugas Keluarga',
+      `<form id="todoForm">
+        <div class="form-group"><label>Nama Tugas</label><input name="title" required class="form-input" placeholder="Misal: Bayar IPL, Ambil laundry, Beli gas" /></div>
+        <div class="form-row">
+          <div class="form-group"><label>Penanggung Jawab</label><select name="assignee" class="form-input">${memberOpts}</select></div>
+          <div class="form-group"><label>Tenggat (Opsional)</label><input name="due_date" type="date" class="form-input" /></div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:10px">Simpan Tugas</button>
+      </form>`
+    );
+    $('#todoForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const res = await api('/couple/todos', {
+        method: 'POST',
+        body: JSON.stringify({
+          space_id: activeSpaceId,
+          title: fd.get('title'),
+          assignee: fd.get('assignee') || 'Berdua',
+          due_date: fd.get('due_date') || '',
+        }),
+      });
+      state = res.state;
+      renderAll();
+      closeModal();
+      showToast('Tugas ditambahkan.');
+    });
+  }
+
+  function openAddShoppingModal() {
+    openModal(
+      'Tambah Belanja / Link Penting',
+      `<form id="shopForm">
+        <div class="form-group"><label>Nama Barang / Kebutuhan</label><input name="title" required class="form-input" placeholder="Misal: Beras 5kg, Sabun cuci, Rak sepatu" /></div>
+        <div class="form-row">
+          <div class="form-group"><label>Jumlah</label><input name="qty" class="form-input" value="1" /></div>
+          <div class="form-group"><label>Estimasi Harga (Rp)</label><input name="est_price" type="number" min="0" class="form-input" value="0" /></div>
+        </div>
+        <div class="form-group"><label>Link Produk / Catatan URL (Opsional)</label><input name="link_url" type="url" class="form-input" placeholder="https://..." /></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:10px">Tambah ke Daftar</button>
+      </form>`
+    );
+    $('#shopForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const res = await api('/couple/shopping', {
+        method: 'POST',
+        body: JSON.stringify({
+          space_id: activeSpaceId,
+          title: fd.get('title'),
+          qty: fd.get('qty') || '1',
+          est_price: Number(fd.get('est_price') || 0),
+          link_url: fd.get('link_url') || '',
+        }),
+      });
+      state = res.state;
+      renderAll();
+      closeModal();
+      showToast('Item belanja ditambahkan.');
+    });
+  }
+
+  function openAddMaintenanceModal(kind = 'vehicle') {
+    const isVeh = kind === 'vehicle';
+    openModal(
+      isVeh ? 'Tambah Kendaraan' : 'Tambah Perawatan Rumah',
+      `<form id="maintForm">
+        <div class="form-group"><label>${isVeh ? 'Nama Motor / Mobil' : 'Nama Perangkat / Area'}</label><input name="name" required class="form-input" placeholder="${isVeh ? 'Misal: Honda HR-V / Vario 160' : 'Misal: AC Kamar Utama, Filter Air'}" /></div>
+        <div class="form-group"><label>${isVeh ? 'Plat Nomor (Opsional)' : 'Lokasi (Opsional)'}</label><input name="plate_or_loc" class="form-input" placeholder="${isVeh ? 'B 1234 XYZ' : 'Kamar Utama / Dapur'}" /></div>
+        ${isVeh ? `
+          <div class="form-row">
+            <div class="form-group"><label>Odometer Sekarang (KM)</label><input name="current_km" type="number" min="0" class="form-input" value="0" /></div>
+            <div class="form-group"><label>Servis Berikutnya (KM)</label><input name="next_service_km" type="number" min="0" class="form-input" value="0" /></div>
+          </div>
+          <div class="form-group"><label>Jatuh Tempo Pajak / STNK</label><input name="tax_due_date" type="date" class="form-input" /></div>
+        ` : `
+          <div class="form-row">
+            <div class="form-group"><label>Terakhir Dirawat</label><input name="last_service_date" type="date" class="form-input" /></div>
+            <div class="form-group"><label>Jadwal Berikutnya</label><input name="next_service_date" type="date" class="form-input" /></div>
+          </div>
+        `}
+        <div class="form-group"><label>Catatan (Oli, teknisi, biaya)</label><input name="notes" class="form-input" placeholder="Misal: Ganti oli tiap 5.000 km / cuci AC 3 bulan sekali" /></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:10px">Simpan</button>
+      </form>`
+    );
+    $('#maintForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const res = await api('/couple/maintenance', {
+        method: 'POST',
+        body: JSON.stringify({
+          space_id: activeSpaceId,
+          kind,
+          name: fd.get('name'),
+          plate_or_loc: fd.get('plate_or_loc') || '',
+          current_km: Number(fd.get('current_km') || 0),
+          next_service_km: Number(fd.get('next_service_km') || 0),
+          last_service_date: fd.get('last_service_date') || '',
+          next_service_date: fd.get('next_service_date') || '',
+          tax_due_date: fd.get('tax_due_date') || '',
+          notes: fd.get('notes') || '',
+        }),
+      });
+      state = res.state;
+      renderAll();
+      closeModal();
+      showToast('Data perawatan tersimpan.');
+    });
+  }
+
+  function openLogServiceModal(mid) {
+    const item = (state?.couple?.maintenance || []).find((x) => String(x.id) === String(mid));
+    if (!item) return;
+    const isVeh = item.kind === 'vehicle';
+    const today = new Date().toISOString().slice(0, 10);
+    openModal(
+      `Catat Servis: ${item.name}`,
+      `<form id="logSvcForm">
+        ${isVeh ? `
+          <div class="form-row">
+            <div class="form-group"><label>KM Saat Ini</label><input name="current_km" type="number" min="0" class="form-input" value="${item.current_km || 0}" /></div>
+            <div class="form-group"><label>Target Servis Berikutnya (KM)</label><input name="next_service_km" type="number" min="0" class="form-input" value="${item.next_service_km || 0}" /></div>
+          </div>
+        ` : `
+          <div class="form-group"><label>Jadwal Perawatan Berikutnya</label><input name="next_service_date" type="date" class="form-input" value="${esc(item.next_service_date || '')}" /></div>
+        `}
+        <div class="form-row">
+          <div class="form-group"><label>Tanggal Servis</label><input name="last_service_date" type="date" class="form-input" value="${today}" /></div>
+          <div class="form-group"><label>Biaya Servis (Rp)</label><input name="last_cost" type="number" min="0" class="form-input" value="${Math.round(item.last_cost || 0)}" /></div>
+        </div>
+        <div class="form-group"><label>Catatan Servis</label><input name="notes" class="form-input" value="${esc(item.notes || '')}" placeholder="Misal: Ganti oli + filter udara" /></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:10px">Simpan Riwayat Servis</button>
+      </form>`
+    );
+    $('#logSvcForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const res = await api(`/couple/maintenance/${mid}/service`, {
+        method: 'POST',
+        body: JSON.stringify({
+          current_km: fd.get('current_km') !== null ? Number(fd.get('current_km')) : item.current_km,
+          next_service_km: fd.get('next_service_km') !== null ? Number(fd.get('next_service_km')) : item.next_service_km,
+          last_service_date: fd.get('last_service_date') || today,
+          next_service_date: fd.get('next_service_date') !== null ? fd.get('next_service_date') : item.next_service_date,
+          last_cost: Number(fd.get('last_cost') || 0),
+          notes: fd.get('notes') || '',
+        }),
+      });
+      state = res.state;
+      renderAll();
+      closeModal();
+      showToast('Riwayat servis diperbarui.');
+    });
+  }
+
+  function openAddMilestoneModal() {
+    const today = new Date().toISOString().slice(0, 10);
+    openModal(
+      'Tambah Momen ke Love Timeline',
+      `<form id="msForm">
+        <div class="form-group"><label>Judul Momen</label><input name="title" required class="form-input" placeholder="Misal: Hari Pernikahan, Pertama Ketemu, Rumah Pertama" /></div>
+        <div class="form-row">
+          <div class="form-group"><label>Tanggal</label><input name="milestone_date" type="date" required class="form-input" value="${today}" /></div>
+          <div class="form-group"><label>Kategori</label><select name="category" class="form-input"><option>Anniversary</option><option>Pernikahan</option><option>Liburan</option><option>Momen</option></select></div>
+        </div>
+        <div class="form-group"><label>Cerita Singkat</label><textarea name="story" rows="2" class="form-input" placeholder="Kenangan manis di hari itu..."></textarea></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:10px">Simpan Momen</button>
+      </form>`
+    );
+    $('#msForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const res = await api('/couple/milestones', {
+        method: 'POST',
+        body: JSON.stringify({
+          space_id: activeSpaceId,
+          title: fd.get('title'),
+          milestone_date: fd.get('milestone_date'),
+          category: fd.get('category') || 'Momen',
+          story: fd.get('story') || '',
+        }),
+      });
+      state = res.state;
+      renderAll();
+      closeModal();
+      showToast('Momen ditambahkan ke Love Timeline.');
+    });
+  }
+
+  function openAddJournalModal(promptText = '') {
+    openModal(
+      'Tulis Jurnal Berdua',
+      `<form id="journalForm">
+        ${promptText ? `<p class="muted" style="margin:0 0 10px;font-style:italic">Kartu Obrolan: “${esc(promptText)}”</p>` : ''}
+        <div class="form-group">
+          <label>Suasana Hati</label>
+          <select name="mood" class="form-input">
+            <option value="😊">😊 Senang &amp; Tenang</option>
+            <option value="❤️">❤️ Penuh Syukur</option>
+            <option value="🎉">🎉 Semangat / Merayakan</option>
+            <option value="💭">💭 Reflektif / Deep Talk</option>
+            <option value="🙏">🙏 Doa &amp; Harapan</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Catatan</label><textarea name="content" rows="4" required class="form-input" placeholder="Tulis cerita, rasa syukur, atau jawabanmu di sini..."></textarea></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:10px">Simpan Jurnal</button>
+      </form>`
+    );
+    $('#journalForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const res = await api('/couple/journals', {
+        method: 'POST',
+        body: JSON.stringify({
+          space_id: activeSpaceId,
+          mood: fd.get('mood') || '😊',
+          prompt: promptText,
+          content: fd.get('content'),
+        }),
+      });
+      state = res.state;
+      renderAll();
+      closeModal();
+      showToast('Jurnal berdua tersimpan.');
+    });
+  }
+
+  // Delegated Couple Super-App interactions
+  document.addEventListener('click', async (e) => {
+    if (e.target.closest('#btnAddGoal')) return openAddGoalModal();
+    if (e.target.closest('#btnAddEvent')) return openAddEventModal();
+    if (e.target.closest('#btnAddTodo')) return openAddTodoModal();
+    if (e.target.closest('#btnAddShopping')) return openAddShoppingModal();
+    if (e.target.closest('#btnAddVehicle')) return openAddMaintenanceModal('vehicle');
+    if (e.target.closest('#btnAddHomeCare')) return openAddMaintenanceModal('home');
+    if (e.target.closest('#btnAddMilestone')) return openAddMilestoneModal();
+    if (e.target.closest('#btnAddJournal')) return openAddJournalModal('');
+
+    if (e.target.closest('#btnShuffleCard') || e.target.closest('#btnNextCardInline')) {
+      convCardIdx += 1;
+      renderConversationCard();
+      return;
+    }
+
+    const catBtn = e.target.closest('[data-conv-cat]');
+    if (catBtn) {
+      convSelectedCat = catBtn.dataset.convCat || 'Semua';
+      convCardIdx = 0;
+      renderConversationCard();
+      return;
+    }
+
+    const ansBtn = e.target.closest('[data-answer-card]');
+    if (ansBtn) return openAddJournalModal(ansBtn.dataset.answerCard || '');
+
+    const topupBtn = e.target.closest('[data-goal-topup]');
+    if (topupBtn) return openTopupGoalModal(topupBtn.dataset.goalTopup);
+
+    const svcBtn = e.target.closest('[data-maint-service]');
+    if (svcBtn) return openLogServiceModal(svcBtn.dataset.maintService);
+
+    const todoBtn = e.target.closest('[data-todo-toggle]');
+    if (todoBtn) {
+      const res = await api(`/couple/todos/${todoBtn.dataset.todoToggle}/toggle`, { method: 'POST', body: '{}' });
+      state = res.state;
+      renderAll();
+      return;
+    }
+
+    const shopBtn = e.target.closest('[data-shop-toggle]');
+    if (shopBtn) {
+      const res = await api(`/couple/shopping/${shopBtn.dataset.shopToggle}/toggle`, { method: 'POST', body: '{}' });
+      state = res.state;
+      renderAll();
+      return;
+    }
+
+    const delCouple = e.target.closest('[data-couple-del]');
+    if (delCouple) {
+      const [kind, id] = String(delCouple.dataset.coupleDel || '').split(':');
+      if (!kind || !id) return;
+      const res = await api(`/couple/${kind}/${id}`, { method: 'DELETE' });
+      state = res.state;
+      renderAll();
+      showToast('Data dihapus.');
+      return;
+    }
+  });
 
   async function initApp() {
     const magicWa = urlParams.get('wa');
