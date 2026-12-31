@@ -1,11 +1,14 @@
 (() => {
   const urlParams = new URLSearchParams(window.location.search);
+  let sessionToken = localStorage.getItem('nottaid_session_token') || '';
   let activePhone = urlParams.get('wa') || localStorage.getItem('nottaid_phone') || '';
   if (activePhone) localStorage.setItem('nottaid_phone', activePhone);
   let state = null;
   const savedSpaceRaw = urlParams.get('space') || localStorage.getItem('nottaid_space_id') || '';
   let activeSpaceId = /^\d+$/.test(savedSpaceRaw) ? Number(savedSpaceRaw) : null;
   let activeView = 'dashboard';
+  let pendingOtpPhone = '';
+  let otpCooldownTimer = null;
 
   const VIEW_META = {
     dashboard: ['Beranda & Arus Kas', 'Ringkasan arus kas, rem belanja harian, dan sorotan AI.'],
@@ -68,13 +71,125 @@
     : './api';
 
   async function api(path, opts = {}) {
+    const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
+    if (sessionToken) headers.Authorization = `Bearer ${sessionToken}`;
     const res = await fetch(`${API_BASE}${path}`, {
-      headers: { 'Content-Type': 'application/json' },
       ...opts,
+      headers,
     });
     const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'Terjadi kesalahan');
+    if (res.status === 401 && data.auth_required) {
+      sessionToken = '';
+      localStorage.removeItem('nottaid_session_token');
+      showAuthGate(false);
+    }
+    if (!res.ok) {
+      const err = new Error(data.error || 'Terjadi kesalahan');
+      err.status = res.status;
+      err.data = data;
+      throw err;
+    }
     return data;
+  }
+
+  function setAuthStatus(msg = '', isOk = false) {
+    const box = $('#authErrorBox');
+    if (!box) return;
+    if (!msg) {
+      box.classList.add('hidden');
+      box.textContent = '';
+      return;
+    }
+    box.textContent = msg;
+    box.className = `auth-status${isOk ? ' ok' : ''}`;
+  }
+
+  function startOtpCooldown(seconds = 30) {
+    const btn = $('#authResendBtn');
+    if (!btn) return;
+    clearInterval(otpCooldownTimer);
+    let left = Math.max(1, Number(seconds) || 30);
+    btn.disabled = true;
+    btn.textContent = `Kirim ulang (${left} dtk)`;
+    otpCooldownTimer = setInterval(() => {
+      left -= 1;
+      if (left <= 0) {
+        clearInterval(otpCooldownTimer);
+        btn.disabled = false;
+        btn.textContent = 'Kirim ulang OTP';
+      } else {
+        btn.textContent = `Kirim ulang (${left} dtk)`;
+      }
+    }, 1000);
+  }
+
+  function showAuthGate(allowCancel = false) {
+    const gate = $('#authGate');
+    if (!gate) return;
+    gate.classList.remove('hidden');
+    $('#authPhoneForm')?.classList.remove('hidden');
+    $('#authCodeForm')?.classList.add('hidden');
+    $('#authGatewayHelp')?.classList.add('hidden');
+    setAuthStatus('');
+    const phoneInput = $('#authPhoneInput');
+    if (phoneInput && !phoneInput.value && activePhone) {
+      phoneInput.value = activePhone;
+    }
+    const cancelBtn = $('#authCancelSwitchBtn');
+    if (cancelBtn) {
+      cancelBtn.classList.toggle('hidden', !(allowCancel && sessionToken));
+    }
+  }
+
+  function hideAuthGate() {
+    $('#authGate')?.classList.add('hidden');
+    clearInterval(otpCooldownTimer);
+    setAuthStatus('');
+    $('#authGatewayHelp')?.classList.add('hidden');
+  }
+
+  async function requestOtpForPhone(rawPhone) {
+    const btn = $('#authSendOtpBtn');
+    const resendBtn = $('#authResendBtn');
+    setAuthStatus('');
+    $('#authGatewayHelp')?.classList.add('hidden');
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = 'Mengirim OTP...';
+    }
+    if (resendBtn) resendBtn.disabled = true;
+    try {
+      const res = await api('/auth/otp/request', {
+        method: 'POST',
+        body: JSON.stringify({ phone: rawPhone }),
+      });
+      pendingOtpPhone = res.phone || rawPhone;
+      $('#authSentPhoneText').textContent = res.phone_masked || `+${pendingOtpPhone}`;
+      $('#authPhoneForm')?.classList.add('hidden');
+      $('#authCodeForm')?.classList.remove('hidden');
+      const otpInput = $('#authOtpInput');
+      if (otpInput) {
+        otpInput.value = '';
+        setTimeout(() => otpInput.focus(), 60);
+      }
+      setAuthStatus(res.message || 'Kode OTP 6 digit sudah dikirim ke WhatsApp kamu.', true);
+      startOtpCooldown(res.cooldown || 30);
+    } catch (err) {
+      setAuthStatus(err.message || 'Gagal mengirim OTP.');
+      if (err.status === 503 || err.data?.gateway_connected === false) {
+        $('#authGatewayHelp')?.classList.remove('hidden');
+      }
+      if (err.data?.retry_after) {
+        startOtpCooldown(err.data.retry_after);
+      } else if (resendBtn) {
+        resendBtn.disabled = false;
+      }
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = 'Kirim Kode OTP via WhatsApp';
+      }
+    }
   }
 
   function switchView(view) {
@@ -1260,63 +1375,8 @@
   }
 
   function openSwitchAccountModal() {
-    const isOwner = activePhone === '6282323647474';
-    openModal(
-      'Masuk / Ganti Nomor WhatsApp',
-      `<form id="waLoginForm">
-        <div class="form-group">
-          <label>Nomor WhatsApp</label>
-          <input name="phone" required class="form-input" placeholder="082323647474" value="${esc(activePhone)}" />
-        </div>
-        <div class="form-group">
-          <label>Nama Panggilan (opsional, untuk pengguna baru)</label>
-          <input name="name" class="form-input" placeholder="Contoh: Kevin" />
-        </div>
-        <p class="muted mb-sm">Jika nomor belum terdaftar, Notta otomatis membuatkan ruang keuangan & kantong awal.</p>
-        <button type="submit" class="btn btn-primary" style="width:100%">Masuk & Sinkronkan</button>
-        ${
-          !isOwner
-            ? `<button type="button" id="btnBackToOwner" class="btn btn-ghost" style="width:100%;margin-top:8px">↩️ Kembali ke Akun Utama (Kevin · 082323647474)</button>`
-            : ''
-        }
-      </form>`
-    );
-    $('#btnBackToOwner')?.addEventListener('click', async () => {
-      try {
-        const res = await api('/auth/wa', {
-          method: 'POST',
-          body: JSON.stringify({ phone: '082323647474' }),
-        });
-        state = res.state;
-        activePhone = state.account.phone;
-        activeSpaceId = state.active_space.id;
-        localStorage.setItem('nottaid_phone', activePhone);
-        renderAll();
-        closeModal();
-        showToast('Kembali ke akun utama Kevin (+6282323647474).');
-      } catch (err) {
-        showToast(err.message);
-      }
-    });
-    $('#waLoginForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      try {
-        const res = await api('/auth/wa', {
-          method: 'POST',
-          body: JSON.stringify({ phone: fd.get('phone'), name: fd.get('name') }),
-        });
-        state = res.state;
-        activePhone = state.account.phone;
-        activeSpaceId = state.active_space.id;
-        localStorage.setItem('nottaid_phone', activePhone);
-        renderAll();
-        closeModal();
-        showToast(res.is_new ? 'Akun WA baru otomatis dibuat & disinkronkan!' : 'Berhasil masuk ke akun WA.');
-      } catch (err) {
-        showToast(err.message);
-      }
-    });
+    closeModal();
+    showAuthGate(Boolean(sessionToken));
   }
 
   function openCreateSpaceModal() {
@@ -1416,6 +1476,7 @@
           <h4>${esc(accName)}</h4>
           <p>+${esc(accPhone)}</p>
           <div class="profile-meta-row">
+            <span class="badge badge-mint">OTP WA Aktif</span>
             <span class="badge badge-mint">${esc(spaceName)}</span>
             ${inviteCode ? `<span class="badge badge-cyan">Kode: ${esc(inviteCode)}</span>` : ''}
           </div>
@@ -1488,11 +1549,33 @@
           </span>
           <span class="profile-chevron">›</span>
         </a>
+
+        <button id="pmLogout" type="button" class="profile-menu-btn danger">
+          <span class="profile-menu-left">
+            <span class="profile-menu-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></span>
+            <span class="profile-menu-text">
+              <strong>Keluar dari Akun</strong>
+              <small>Kunci sesi di perangkat ini, masuk lagi pakai OTP WA</small>
+            </span>
+          </span>
+          <span class="profile-chevron">›</span>
+        </button>
       </div>`
     );
 
     $('#pmCreateSpace')?.addEventListener('click', openCreateSpaceModal);
     $('#pmSwitchWa')?.addEventListener('click', openSwitchAccountModal);
+    $('#pmLogout')?.addEventListener('click', async () => {
+      try {
+        await api('/auth/logout', { method: 'POST', body: '{}' });
+      } catch {}
+      sessionToken = '';
+      state = null;
+      localStorage.removeItem('nottaid_session_token');
+      closeModal();
+      showAuthGate(false);
+      showToast('Berhasil keluar. Silakan login pakai OTP WA.');
+    });
     $('#pmJoinSpace')?.addEventListener('click', openJoinSpaceModal);
     $('#pmNotify')?.addEventListener('click', openPushNotifyModal);
   }
@@ -1836,18 +1919,134 @@
     });
   })();
 
+  // Wire OTP WhatsApp Login Gate
+  $('#authPhoneForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const phoneVal = ($('#authPhoneInput')?.value || '').trim();
+    if (!phoneVal) return;
+    await requestOtpForPhone(phoneVal);
+  });
+
+  $('#authBackPhoneBtn')?.addEventListener('click', () => {
+    clearInterval(otpCooldownTimer);
+    $('#authCodeForm')?.classList.add('hidden');
+    $('#authPhoneForm')?.classList.remove('hidden');
+    setAuthStatus('');
+    $('#authPhoneInput')?.focus();
+  });
+
+  $('#authResendBtn')?.addEventListener('click', async () => {
+    if (!pendingOtpPhone) return;
+    await requestOtpForPhone(pendingOtpPhone);
+  });
+
+  $('#authOpenQrBtn')?.addEventListener('click', async () => {
+    if (qrPollTimer) clearInterval(qrPollTimer);
+    await renderWaQrModal();
+    qrPollTimer = setInterval(async () => {
+      const modal = $('#modalOverlay');
+      if (!modal || modal.classList.contains('hidden')) {
+        clearInterval(qrPollTimer);
+        qrPollTimer = null;
+        return;
+      }
+      await renderWaQrModal();
+    }, 4000);
+  });
+
+  $('#authCancelSwitchBtn')?.addEventListener('click', () => {
+    hideAuthGate();
+  });
+
+  $('#authCodeForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const code = ($('#authOtpInput')?.value || '').replace(/\D+/g, '');
+    if (code.length !== 6) {
+      setAuthStatus('Masukkan 6 digit kode OTP dari WhatsApp.');
+      return;
+    }
+    const btn = $('#authVerifyOtpBtn');
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = 'Memverifikasi...';
+    }
+    setAuthStatus('');
+    try {
+      const res = await api('/auth/otp/verify', {
+        method: 'POST',
+        body: JSON.stringify({ phone: pendingOtpPhone, code }),
+      });
+      sessionToken = res.session_token;
+      localStorage.setItem('nottaid_session_token', sessionToken);
+      state = res.state;
+      activePhone = state.account.phone;
+      activeSpaceId = state.active_space.id;
+      localStorage.setItem('nottaid_phone', activePhone);
+      localStorage.setItem('nottaid_space_id', String(activeSpaceId));
+      hideAuthGate();
+      renderAll();
+      showToast(`Selamat datang, ${state.account.name}! Sesi login OTP aktif.`);
+    } catch (err) {
+      setAuthStatus(err.message || 'Kode OTP tidak valid.');
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = 'Verifikasi & Masuk';
+      }
+    }
+  });
+
   // Live auto-sync every 5 seconds so incoming WhatsApp messages align automatically
   setInterval(() => {
-    if (!document.hidden && activeSpaceId && !document.querySelector('.tx-swipe-wrap.swiping')) {
+    if (sessionToken && !document.hidden && activeSpaceId && !document.querySelector('.tx-swipe-wrap.swiping')) {
       loadState(activeSpaceId, true).catch(() => {});
     }
   }, 5000);
 
-  loadState()
-    .then(() => {
+  async function initApp() {
+    const magicWa = urlParams.get('wa');
+    const magicToken = urlParams.get('token');
+    if (magicWa && magicToken) {
+      try {
+        const res = await api('/auth/magic', {
+          method: 'POST',
+          body: JSON.stringify({ phone: magicWa, token: magicToken }),
+        });
+        sessionToken = res.session_token;
+        localStorage.setItem('nottaid_session_token', sessionToken);
+        state = res.state;
+        activePhone = state.account.phone;
+        activeSpaceId = state.active_space.id;
+        localStorage.setItem('nottaid_phone', activePhone);
+        localStorage.setItem('nottaid_space_id', String(activeSpaceId));
+        hideAuthGate();
+        renderAll();
+        try {
+          const cleanUrl = new URL(window.location.href);
+          cleanUrl.searchParams.delete('token');
+          window.history.replaceState({}, '', cleanUrl.toString());
+        } catch {}
+        return;
+      } catch {}
+    }
+
+    if (!sessionToken) {
+      showAuthGate(false);
+      return;
+    }
+
+    try {
+      await loadState();
+      hideAuthGate();
       if (urlParams.get('quick') === '1') {
         openQuickAddModal();
       }
-    })
-    .catch((err) => showToast(`Gagal memuat: ${err.message}`));
+    } catch (err) {
+      if (err.status !== 401) {
+        showToast(`Gagal memuat: ${err.message}`);
+      }
+    }
+  }
+
+  initApp();
 })();

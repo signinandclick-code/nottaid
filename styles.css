@@ -1990,3 +1990,185 @@ html, body {
     transform: none !important;
   }
 }
+
+/* OTP WhatsApp Login Gate */
+.modal-overlay {
+  z-index: 1200;
+}
+.auth-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  background: linear-gradient(180deg, #F8FAFC 0%, #EEF6F2 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(20px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+}
+.auth-gate.hidden {
+  display: none;
+}
+.auth-card {
+  width: 100%;
+  max-width: 400px;
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 26px;
+  padding: 28px 22px 24px;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
+  text-align: center;
+}
+.auth-logo {
+  width: 68px;
+  height: 68px;
+  border-radius: 20px;
+  object-fit: cover;
+  box-shadow: 0 12px 28px rgba(0, 170, 91, 0.18);
+  margin: 0 auto 14px;
+  display: block;
+}
+.auth-title {
+  margin: 0;
+  font-size: 1.32rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: #0F172A;
+}
+.auth-sub {
+  margin: 8px auto 20px;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: #64748B;
+  max-width: 300px;
+  text-wrap: balance;
+}
+.auth-form {
+  text-align: left;
+}
+.auth-form.hidden {
+  display: none;
+}
+.auth-phone-input {
+  font-size: 1rem !important;
+  font-weight: 600;
+  padding: 13px 14px !important;
+}
+.auth-otp-input {
+  text-align: center;
+  font-size: 1.65rem !important;
+  font-weight: 800;
+  letter-spacing: 0.35em;
+  padding: 13px 10px 13px 18px !important;
+  font-variant-numeric: tabular-nums;
+}
+.auth-submit-btn {
+  width: 100%;
+  justify-content: center;
+  padding: 13px 16px;
+  font-size: 0.94rem;
+  border-radius: 14px;
+  margin-top: 6px;
+}
+.auth-hint {
+  margin: 12px 0 0;
+  font-size: 0.77rem;
+  color: #64748B;
+  text-align: center;
+  line-height: 1.45;
+}
+.auth-sent-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #F1F5F9;
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #0F172A;
+}
+.auth-link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #008A48;
+  font-weight: 700;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.auth-link-btn:disabled {
+  color: #94A3B8;
+  cursor: not-allowed;
+}
+.auth-resend-row {
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.auth-status {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: left;
+  background: #FEF2F2;
+  color: #B91C1C;
+  border: 1px solid #FECACA;
+}
+.auth-status.ok {
+  background: #ECFDF5;
+  color: #047857;
+  border-color: #A7F3D0;
+}
+.auth-status.hidden {
+  display: none;
+}
+.auth-gw-box {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #FFFBEB;
+  border: 1px solid #FDE68A;
+  text-align: left;
+}
+.auth-gw-box.hidden {
+  display: none;
+}
+.auth-gw-box p {
+  margin: 0 0 10px;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: #92400E;
+}
+.auth-qr-btn {
+  width: 100%;
+  justify-content: center;
+  border-radius: 11px;
+  background: #FFFFFF;
+}
+.auth-cancel-btn {
+  margin-top: 14px;
+  background: none;
+  border: none;
+  color: #64748B;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.auth-cancel-btn.hidden {
+  display: none;
+}
+.profile-menu-btn.danger .profile-menu-ico {
+  background: #FEF2F2;
+  color: #DC2626;
+}
+.profile-menu-btn.danger strong {
+  color: #DC2626;
+}
