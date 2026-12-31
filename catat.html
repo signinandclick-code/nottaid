@@ -508,7 +508,8 @@
           input.value = '';
           const items = res.items || [];
           if (items.length === 1) {
-            showResult(`✅ Tercatat: ${items[0].description} ${fmtRp(items[0].amount)} → ${items[0].pocket}`);
+            const dTag = items[0].date ? ` (${items[0].date})` : '';
+            showResult(`✅ Tercatat${dTag}: ${items[0].description} ${fmtRp(items[0].amount)} → ${items[0].pocket}`);
           } else {
             showResult(`✅ ${items.length} transaksi tercatat otomatis!`);
           }
