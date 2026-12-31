@@ -445,27 +445,31 @@
   <div id="authGate" class="auth-gate hidden" role="dialog" aria-modal="true">
     <div class="auth-card">
       <img src="./logo-nottaid.png" alt="Logo Notta" class="auth-logo" />
-      <h2>Masuk ke Notta</h2>
-      <p class="sub">Verifikasi nomor WhatsApp pakai kode OTP 6 digit supaya catatan keuanganmu aman.</p>
+      <h2 id="authTitle">Masuk ke Notta</h2>
+      <p id="authSub" class="sub">Amankan catatan keuanganmu pakai Nomor WA &amp; PIN 6 digit.</p>
       <form id="authPhoneForm">
         <input id="authPhoneInput" class="auth-input" type="tel" inputmode="tel" autocomplete="tel" required placeholder="Nomor WA (contoh: 082323647474)" />
-        <button id="authSendBtn" class="submit-btn" type="submit">Kirim Kode OTP via WhatsApp</button>
+        <button id="authNextBtn" class="submit-btn" type="submit">Lanjut</button>
       </form>
-      <form id="authCodeForm" class="hidden">
+      <form id="authPinLoginForm" class="hidden">
         <div class="auth-pill">
-          <span id="authPhoneLabel">+62</span>
-          <button id="authChangePhone" type="button" class="auth-link">Ganti nomor</button>
+          <span id="authLoginPhoneLabel">+62</span>
+          <button id="authLoginChangePhone" type="button" class="auth-link">Ganti nomor</button>
         </div>
-        <input id="authOtpInput" class="auth-input otp" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required placeholder="••••••" />
-        <button id="authVerifyBtn" class="submit-btn" type="submit">Verifikasi &amp; Masuk</button>
-        <div style="margin-top:12px">
-          <button id="authResendBtn" type="button" class="auth-link" disabled>Kirim ulang (30 dtk)</button>
+        <input id="authPinLoginInput" class="auth-input otp" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" required placeholder="••••••" />
+        <button id="authPinLoginBtn" class="submit-btn" type="submit">Masuk</button>
+      </form>
+      <form id="authPinSetupForm" class="hidden">
+        <div class="auth-pill">
+          <span id="authSetupPhoneLabel">+62</span>
+          <button id="authSetupChangePhone" type="button" class="auth-link">Ganti nomor</button>
         </div>
+        <input id="authSetupNameInput" class="auth-input hidden" type="text" maxlength="60" placeholder="Nama panggilan (contoh: Kevin)" />
+        <input id="authPinNewInput" class="auth-input otp" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" required placeholder="Buat PIN" />
+        <input id="authPinConfirmInput" class="auth-input otp" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" required placeholder="Ulangi PIN" />
+        <button id="authPinSetupBtn" class="submit-btn" type="submit">Simpan PIN &amp; Masuk</button>
       </form>
       <div id="authMsg" class="auth-msg"></div>
-      <div id="authDashLinkWrap" class="hidden" style="margin-top:12px">
-        <a href="./" class="auth-link" style="text-decoration:none">Buka Dashboard untuk Scan QR Bot WA →</a>
-      </div>
     </div>
   </div>
 
@@ -557,35 +561,22 @@
         el.textContent = msg;
         el.className = 'auth-msg' + (msg ? ' show' : '') + (isOk ? ' ok' : '');
       }
+      function resetToPhone() {
+        $('#authTitle').textContent = 'Masuk ke Notta';
+        $('#authSub').textContent = 'Amankan catatan keuanganmu pakai Nomor WA & PIN 6 digit.';
+        $('#authPhoneForm')?.classList.remove('hidden');
+        $('#authPinLoginForm')?.classList.add('hidden');
+        $('#authPinSetupForm')?.classList.add('hidden');
+        setAuthMsg('');
+      }
       function showAuthGate() {
         $('#authGate')?.classList.remove('hidden');
-        $('#authPhoneForm')?.classList.remove('hidden');
-        $('#authCodeForm')?.classList.add('hidden');
-        $('#authDashLinkWrap')?.classList.add('hidden');
-        setAuthMsg('');
+        resetToPhone();
         if (phone && !$('#authPhoneInput').value) $('#authPhoneInput').value = phone;
       }
       function hideAuthGate() {
         $('#authGate')?.classList.add('hidden');
-        clearInterval(resendTimer);
         setAuthMsg('');
-      }
-      function startCooldown(sec = 30) {
-        const rb = $('#authResendBtn');
-        clearInterval(resendTimer);
-        let left = Math.max(1, Number(sec) || 30);
-        rb.disabled = true;
-        rb.textContent = `Kirim ulang (${left} dtk)`;
-        resendTimer = setInterval(() => {
-          left -= 1;
-          if (left <= 0) {
-            clearInterval(resendTimer);
-            rb.disabled = false;
-            rb.textContent = 'Kirim ulang OTP';
-          } else {
-            rb.textContent = `Kirim ulang (${left} dtk)`;
-          }
-        }, 1000);
       }
 
       async function api(path, opts = {}) {
@@ -696,66 +687,63 @@
         }
       });
 
-      async function requestOtp(rawPhone) {
-        const sb = $('#authSendBtn');
-        sb.disabled = true;
-        sb.textContent = 'Mengirim OTP...';
-        setAuthMsg('');
-        $('#authDashLinkWrap')?.classList.add('hidden');
-        try {
-          const res = await api('/auth/otp/request', {
-            method: 'POST',
-            body: JSON.stringify({ phone: rawPhone }),
-          });
-          pendingPhone = res.phone || rawPhone;
-          $('#authPhoneLabel').textContent = res.phone_masked || `+${pendingPhone}`;
-          $('#authPhoneForm').classList.add('hidden');
-          $('#authCodeForm').classList.remove('hidden');
-          $('#authOtpInput').value = '';
-          setTimeout(() => $('#authOtpInput').focus(), 60);
-          setAuthMsg(res.message || 'Kode OTP 6 digit sudah dikirim ke WhatsApp kamu.', true);
-          startCooldown(res.cooldown || 30);
-        } catch (err) {
-          setAuthMsg(err.message || 'Gagal mengirim OTP.');
-          if (err.status === 503 || err.data?.gateway_connected === false) {
-            $('#authDashLinkWrap')?.classList.remove('hidden');
-          }
-          if (err.data?.retry_after) startCooldown(err.data.retry_after);
-        } finally {
-          sb.disabled = false;
-          sb.textContent = 'Kirim Kode OTP via WhatsApp';
-        }
-      }
-
-      $('#authPhoneForm').addEventListener('submit', (e) => {
+      $('#authPhoneForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const val = ($('#authPhoneInput').value || '').trim();
-        if (val) requestOtp(val);
-      });
-      $('#authChangePhone').addEventListener('click', () => {
-        clearInterval(resendTimer);
-        $('#authCodeForm').classList.add('hidden');
-        $('#authPhoneForm').classList.remove('hidden');
-        setAuthMsg('');
-      });
-      $('#authResendBtn').addEventListener('click', () => {
-        if (pendingPhone) requestOtp(pendingPhone);
-      });
-      $('#authCodeForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const code = ($('#authOtpInput').value || '').replace(/\D+/g, '');
-        if (code.length !== 6) {
-          setAuthMsg('Masukkan 6 digit kode OTP dari WhatsApp.');
-          return;
-        }
-        const vb = $('#authVerifyBtn');
-        vb.disabled = true;
-        vb.textContent = 'Memverifikasi...';
+        if (!val) return;
+        const nb = $('#authNextBtn');
+        nb.disabled = true;
+        nb.textContent = 'Memeriksa...';
         setAuthMsg('');
         try {
-          const res = await api('/auth/otp/verify', {
+          const res = await api('/auth/check', {
             method: 'POST',
-            body: JSON.stringify({ phone: pendingPhone, code }),
+            body: JSON.stringify({ phone: val }),
+          });
+          pendingPhone = res.phone || val;
+          $('#authPhoneForm').classList.add('hidden');
+          if (res.has_pin) {
+            $('#authTitle').textContent = res.name ? `Halo, ${res.name}` : 'Masukkan PIN';
+            $('#authSub').textContent = 'Masukkan PIN 6 digit untuk mulai mencatat.';
+            $('#authLoginPhoneLabel').textContent = res.phone_masked || `+${pendingPhone}`;
+            $('#authPinLoginForm').classList.remove('hidden');
+            $('#authPinLoginInput').value = '';
+            setTimeout(() => $('#authPinLoginInput').focus(), 60);
+          } else {
+            $('#authTitle').textContent = res.exists ? `Amankan Profil ${res.name || 'Kamu'}` : 'Buat Akun Notta';
+            $('#authSub').textContent = res.exists
+              ? 'Buat PIN 6 digit sekali saja supaya progress lamamu aman.'
+              : 'Isi nama & buat PIN 6 digit untuk akun barumu.';
+            $('#authSetupPhoneLabel').textContent = res.phone_masked || `+${pendingPhone}`;
+            $('#authSetupNameInput').classList.toggle('hidden', Boolean(res.exists));
+            $('#authPinSetupForm').classList.remove('hidden');
+            $('#authPinNewInput').value = '';
+            $('#authPinConfirmInput').value = '';
+            setTimeout(() => (!res.exists ? $('#authSetupNameInput') : $('#authPinNewInput')).focus(), 60);
+          }
+        } catch (err) {
+          setAuthMsg(err.message || 'Gagal memeriksa nomor WA.');
+        } finally {
+          nb.disabled = false;
+          nb.textContent = 'Lanjut';
+        }
+      });
+
+      $('#authLoginChangePhone').addEventListener('click', resetToPhone);
+      $('#authSetupChangePhone').addEventListener('click', resetToPhone);
+
+      $('#authPinLoginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const pin = ($('#authPinLoginInput').value || '').replace(/\D+/g, '');
+        if (pin.length !== 6) return setAuthMsg('Masukkan 6 digit PIN kamu.');
+        const lb = $('#authPinLoginBtn');
+        lb.disabled = true;
+        lb.textContent = 'Memeriksa PIN...';
+        setAuthMsg('');
+        try {
+          const res = await api('/auth/pin/login', {
+            method: 'POST',
+            body: JSON.stringify({ phone: pendingPhone, pin }),
           });
           sessionToken = res.session_token;
           localStorage.setItem('nottaid_session_token', sessionToken);
@@ -763,10 +751,39 @@
           render(res.state);
           input.focus();
         } catch (err) {
-          setAuthMsg(err.message || 'Kode OTP tidak valid.');
+          setAuthMsg(err.message || 'PIN tidak sesuai.');
         } finally {
-          vb.disabled = false;
-          vb.textContent = 'Verifikasi & Masuk';
+          lb.disabled = false;
+          lb.textContent = 'Masuk';
+        }
+      });
+
+      $('#authPinSetupForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const pin = ($('#authPinNewInput').value || '').replace(/\D+/g, '');
+        const conf = ($('#authPinConfirmInput').value || '').replace(/\D+/g, '');
+        const name = ($('#authSetupNameInput').value || '').trim();
+        if (pin.length !== 6) return setAuthMsg('PIN harus tepat 6 digit angka.');
+        if (pin !== conf) return setAuthMsg('Ulangi PIN belum sama.');
+        const sb = $('#authPinSetupBtn');
+        sb.disabled = true;
+        sb.textContent = 'Menyimpan PIN...';
+        setAuthMsg('');
+        try {
+          const res = await api('/auth/pin/setup', {
+            method: 'POST',
+            body: JSON.stringify({ phone: pendingPhone, pin, name }),
+          });
+          sessionToken = res.session_token;
+          localStorage.setItem('nottaid_session_token', sessionToken);
+          hideAuthGate();
+          render(res.state);
+          input.focus();
+        } catch (err) {
+          setAuthMsg(err.message || 'Gagal menyimpan PIN.');
+        } finally {
+          sb.disabled = false;
+          sb.textContent = 'Simpan PIN & Masuk';
         }
       });
 

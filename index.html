@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=35" />
+  <link rel="stylesheet" href="./styles.css?v=36" />
 </head>
 <body>
   <div id="appSplash" class="splash-screen playing" role="presentation">
@@ -25,44 +25,55 @@
     <div class="splash-bar" aria-hidden="true"><span class="splash-bar-fill"></span></div>
   </div>
 
-  <!-- OTP WhatsApp Login Gate -->
+  <!-- PIN Login Gate -->
   <div id="authGate" class="auth-gate hidden" role="dialog" aria-modal="true" aria-labelledby="authGateTitle">
     <div class="auth-card">
       <img src="./logo-nottaid.png" alt="Logo Notta" class="auth-logo" />
       <h2 id="authGateTitle" class="auth-title">Masuk ke Notta</h2>
-      <p class="auth-sub">Verifikasi nomor WhatsApp pakai kode OTP 6 digit supaya data keuanganmu aman &amp; tersinkron.</p>
+      <p id="authGateSub" class="auth-sub">Amankan catatan keuanganmu pakai Nomor WA &amp; PIN 6 digit.</p>
 
       <form id="authPhoneForm" class="auth-form">
         <div class="form-group">
           <label for="authPhoneInput">Nomor WhatsApp</label>
           <input id="authPhoneInput" name="phone" type="tel" inputmode="tel" autocomplete="tel" required class="form-input auth-phone-input" placeholder="Contoh: 082323647474" />
         </div>
-        <button id="authSendOtpBtn" type="submit" class="btn btn-primary auth-submit-btn">Kirim Kode OTP via WhatsApp</button>
+        <button id="authNextBtn" type="submit" class="btn btn-primary auth-submit-btn">Lanjut</button>
         <p class="auth-hint">Profil &amp; catatan lama otomatis terhubung ke nomor WA yang sama.</p>
       </form>
 
-      <form id="authCodeForm" class="auth-form hidden">
+      <form id="authPinLoginForm" class="auth-form hidden">
         <div class="auth-sent-pill">
-          <span id="authSentPhoneText">+62 823-****-7474</span>
-          <button id="authBackPhoneBtn" type="button" class="auth-link-btn">Ganti nomor</button>
+          <span id="authLoginPhoneText">+62</span>
+          <button id="authLoginBackBtn" type="button" class="auth-link-btn">Ganti nomor</button>
         </div>
         <div class="form-group">
-          <label for="authOtpInput">Kode OTP 6 Digit</label>
-          <input id="authOtpInput" name="code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required class="form-input auth-otp-input" placeholder="••••••" />
+          <label for="authPinLoginInput">Masukkan PIN 6 Digit</label>
+          <input id="authPinLoginInput" name="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="current-password" required class="form-input auth-otp-input" placeholder="••••••" />
         </div>
-        <button id="authVerifyOtpBtn" type="submit" class="btn btn-primary auth-submit-btn">Verifikasi &amp; Masuk</button>
-        <div class="auth-resend-row">
-          <span class="auth-hint" style="margin:0">Belum terima kode?</span>
-          <button id="authResendBtn" type="button" class="auth-link-btn" disabled>Kirim ulang (30 dtk)</button>
+        <button id="authPinLoginBtn" type="submit" class="btn btn-primary auth-submit-btn">Masuk</button>
+      </form>
+
+      <form id="authPinSetupForm" class="auth-form hidden">
+        <div class="auth-sent-pill">
+          <span id="authSetupPhoneText">+62</span>
+          <button id="authSetupBackBtn" type="button" class="auth-link-btn">Ganti nomor</button>
         </div>
+        <div id="authSetupNameGroup" class="form-group hidden">
+          <label for="authSetupNameInput">Nama Panggilan</label>
+          <input id="authSetupNameInput" name="name" type="text" maxlength="60" class="form-input auth-phone-input" placeholder="Contoh: Kevin" />
+        </div>
+        <div class="form-group">
+          <label for="authPinNewInput">Buat PIN 6 Digit</label>
+          <input id="authPinNewInput" name="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password" required class="form-input auth-otp-input" placeholder="••••••" />
+        </div>
+        <div class="form-group">
+          <label for="authPinConfirmInput">Ulangi PIN 6 Digit</label>
+          <input id="authPinConfirmInput" name="pin_confirm" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password" required class="form-input auth-otp-input" placeholder="••••••" />
+        </div>
+        <button id="authPinSetupBtn" type="submit" class="btn btn-primary auth-submit-btn">Simpan PIN &amp; Masuk</button>
       </form>
 
       <div id="authErrorBox" class="auth-status hidden"></div>
-
-      <div id="authGatewayHelp" class="auth-gw-box hidden">
-        <p><strong>Bot WhatsApp belum tersambung.</strong> Scan QR sekali dari HP bot supaya kode OTP bisa langsung terkirim ke WhatsApp.</p>
-        <button id="authOpenQrBtn" type="button" class="btn btn-ghost auth-qr-btn">Sambungkan Bot WA (Scan QR)</button>
-      </div>
 
       <button id="authCancelSwitchBtn" type="button" class="auth-cancel-btn hidden">Batal, kembali ke akun aktif</button>
     </div>
@@ -590,6 +601,6 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="./app.js?v=35"></script>
+  <script src="./app.js?v=36"></script>
 </body>
 </html>
