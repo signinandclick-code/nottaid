@@ -1006,7 +1006,50 @@ html, body {
   .quick-grid { grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 12px 8px; }
   .quick-ico { width: 46px; height: 46px; border-radius: 15px; }
   .grid-2, .wa-layout, .pockets-grid, .compare-features { grid-template-columns: 1fr; }
-  html, body { touch-action: manipulation; }
+  html, body { touch-action: manipulation; overflow-x: hidden; width: 100%; }
+  .app-shell, .main-area, .view, .card { min-width: 0; max-width: 100%; overflow-x: hidden; }
+  .compare-hero h2 { font-size: 1.2rem; }
+  .table-wrap { overflow-x: visible; }
+  .compare-table, .compare-table tbody { display: block; width: 100%; }
+  .compare-table thead { display: none; }
+  .compare-table tbody tr {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .compare-table tbody tr:last-child { border-bottom: none; padding-bottom: 0; }
+  .compare-table td {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: none;
+    font-size: 0.84rem;
+    line-height: 1.45;
+  }
+  .compare-table td:nth-child(1) { font-size: 0.92rem; color: var(--text); }
+  .compare-table td:nth-child(2) {
+    background: var(--mint-soft);
+    color: var(--text);
+    padding: 8px 10px;
+    border-radius: 10px;
+  }
+  .compare-table td:nth-child(2)::before {
+    content: "Notta: ";
+    font-weight: 800;
+    color: #008A48;
+  }
+  .compare-table td:nth-child(3) {
+    background: var(--surface-2);
+    color: var(--mist);
+    padding: 8px 10px;
+    border-radius: 10px;
+  }
+  .compare-table td:nth-child(3)::before {
+    content: "Aplikasi Biasa: ";
+    font-weight: 700;
+  }
   input, select, textarea { font-size: 16px !important; }
   .pockets-head { display: flex; flex-direction: column; align-items: stretch; gap: 10px; margin-bottom: 12px; }
   .pockets-head h2 { margin: 0 0 2px; font-size: 1.05rem; }
