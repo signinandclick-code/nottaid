@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=43" />
+  <link rel="stylesheet" href="./styles.css?v=44" />
 </head>
 <body>
   <div id="appSplash" class="splash-screen playing" role="presentation">
@@ -113,7 +113,7 @@
           <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none"><path class="ico-fill" d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4.5 16.5a1.8 1.8 0 0 0 2.5 2.5l4.8-4.8a4 4 0 0 0 5.4-5.4l-2.3 2.3-2.5-2.5 2.3-2.3Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg></span><span>Rumah &amp; Servis</span>
         </button>
         <button class="nav-btn" data-view="berdua">
-          <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none"><path class="ico-fill" d="M12 20s-7-4.5-7-10a4.2 4.2 0 0 1 7-3.1A4.2 4.2 0 0 1 19 10c0 5.5-7 10-7 10Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg></span><span>Berdua</span>
+          <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none"><path class="ico-fill" d="M12 20s-7-4.5-7-10a4.2 4.2 0 0 1 7-3.1A4.2 4.2 0 0 1 19 10c0 5.5-7 10-7 10Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg></span><span>Kita</span>
         </button>
       </nav>
 
@@ -198,9 +198,9 @@
             <span class="quick-ico ico-teal"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2.5" fill="rgba(255,255,255,0.22)"/><path d="M12 17.5h.01"/><path d="M3.5 9.5c1.2 1.2 1.2 3.8 0 5"/><path d="M20.5 9.5c-1.2 1.2-1.2 3.8 0 5"/></svg></span>
             <span class="quick-lbl">Back Tap</span>
           </button>
-          <button class="quick-tile" type="button" data-quick-action="goals">
-            <span class="quick-ico ico-blue"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8" fill="rgba(255,255,255,0.18)"/><circle cx="12" cy="12" r="4.2"/><circle cx="12" cy="12" r="1.2" fill="#fff"/></svg></span>
-            <span class="quick-lbl">Target Goal</span>
+          <button class="quick-tile" type="button" data-quick-action="invest">
+            <span class="quick-ico ico-blue"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l5.5-5.5 3.8 3.5L20 8" /><path d="M15 8h5v5" /><circle cx="9.5" cy="11.5" r="1.5" fill="#fff"/></svg></span>
+            <span class="quick-lbl">Investasi</span>
           </button>
           <button class="quick-tile" type="button" data-quick-action="shopping">
             <span class="quick-ico ico-orange"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1.1 11a2 2 0 0 1-2 1.8H9.1a2 2 0 0 1-2-1.8L6 8Z" fill="rgba(255,255,255,0.22)"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg></span>
@@ -208,11 +208,11 @@
           </button>
           <button class="quick-tile" type="button" data-goto="maintenance">
             <span class="quick-ico ico-violet"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4.5 16.5a1.8 1.8 0 0 0 2.5 2.5l4.8-4.8a4 4 0 0 0 5.4-5.4l-2.3 2.3-2.5-2.5 2.3-2.3Z" fill="rgba(255,255,255,0.22)"/></svg></span>
-            <span class="quick-lbl">Rumah &amp; Servis</span>
+            <span class="quick-lbl">Rumah</span>
           </button>
           <button class="quick-tile" type="button" data-goto="berdua">
             <span class="quick-ico ico-rose"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.5-7-10a4.2 4.2 0 0 1 7-3.1A4.2 4.2 0 0 1 19 10c0 5.5-7 10-7 10Z" fill="rgba(255,255,255,0.24)"/></svg></span>
-            <span class="quick-lbl">Berdua</span>
+            <span class="quick-lbl">Kita</span>
           </button>
         </div>
 
@@ -293,50 +293,89 @@
         </article>
 
         <!-- Ringkasan Cepat Pasangan di Beranda -->
-        <article class="card mt-md">
+        <article class="card card-tinted-rose mt-md">
           <div class="card-head">
             <div>
-              <h2>Ringkasan Rumah &amp; Berdua</h2>
-              <p class="muted">Agenda terdekat, tugas aktif, dan target bersama sekilas.</p>
+              <h2>Ringkasan Rumah &amp; Kita</h2>
+              <p class="muted">Agenda terdekat, tugas aktif, investasi, dan sapaan terbaru.</p>
             </div>
-            <button class="btn btn-soft btn-sm" type="button" data-goto="schedule">Buka Jadwal →</button>
+            <button class="btn btn-soft btn-sm" type="button" data-goto="berdua">Buka Kita →</button>
           </div>
           <div id="homeCoupleSummary" class="couple-mini-grid"></div>
         </article>
       </section>
 
-      <!-- VIEW 2: HOUSEHOLD, POCKETS & GOALS -->
+      <!-- VIEW 2: KEUANGAN, INVESTASI & GOAL -->
       <section id="view-household" class="view">
-        <div class="pockets-head">
-          <div>
-            <h2>Kantong Anggaran</h2>
-            <p class="muted">Pisahkan dana ke tiap pos supaya sisa anggaran selalu aman.</p>
+        <div class="view-banner theme-finance">
+          <div class="vb-left">
+            <span class="vb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="6.5" width="17" height="12.5" rx="3" fill="rgba(255,255,255,0.2)"/><rect x="14.5" y="11" width="6" height="3.8" rx="1.5" fill="#fff"/></svg></span>
+            <div>
+              <h2>Keuangan &amp; Aset</h2>
+              <p>Kantong anggaran, portofolio investasi, target goal, patungan &amp; tagihan rutin.</p>
+            </div>
           </div>
-          <div class="pockets-actions">
-            <button id="btnJoinSpace" class="btn btn-soft btn-sm">Gabung Ruang</button>
-            <button id="btnAddPocket" class="btn btn-primary btn-sm">+ Tambah Kantong</button>
+          <div class="vb-actions">
+            <button id="btnJoinSpace" class="btn btn-glass btn-sm" type="button">Gabung Ruang</button>
           </div>
         </div>
-        <div id="inviteCodeBar" class="split-banner" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px"></div>
-        <div id="pocketsGrid" class="pockets-grid"></div>
 
-        <!-- TARGET / GOAL BERSAMA -->
-        <article class="card mt-lg">
-          <div class="card-head">
+        <div class="subnav-pills theme-finance" data-subnav="finance" role="tablist">
+          <button class="subnav-pill active" type="button" data-subpanel="pockets"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="6.5" width="17" height="12.5" rx="3"/><path d="M15 11.2h5.5v3.2H15a1.6 1.6 0 0 1 0-3.2Z"/></svg>Kantong</button>
+          <button class="subnav-pill" type="button" data-subpanel="invest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l5.5-5.5 3.8 3.5L20 8"/><path d="M15 8h5v5"/></svg>Investasi</button>
+          <button class="subnav-pill" type="button" data-subpanel="goals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>Target Goal</button>
+          <button class="subnav-pill" type="button" data-subpanel="split"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Patungan</button>
+          <button class="subnav-pill" type="button" data-subpanel="bills"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Tagihan</button>
+        </div>
+
+        <!-- Subpanel 1: Kantong -->
+        <div class="subpanel active" data-subnav-group="finance" data-panel-id="pockets">
+          <div class="pockets-head">
             <div>
-              <h2>Target &amp; Goal Bersama</h2>
-              <p class="muted">Dana darurat, liburan, rumah, atau rencana masa depan berdua.</p>
+              <h3>Kantong Anggaran</h3>
+              <p class="muted">Pisahkan dana ke tiap pos supaya sisa anggaran selalu aman.</p>
             </div>
-            <button id="btnAddGoal" class="btn btn-primary btn-sm" type="button">+ Target Baru</button>
+            <button id="btnAddPocket" class="btn btn-primary btn-sm" type="button">+ Tambah Kantong</button>
           </div>
-          <div id="goalsGrid" class="goals-grid"></div>
-        </article>
+          <div id="inviteCodeBar" class="split-banner" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px"></div>
+          <div id="pocketsGrid" class="pockets-grid"></div>
+        </div>
 
-        <div class="grid-2 mt-lg">
+        <!-- Subpanel 2: Investasi -->
+        <div class="subpanel" data-subnav-group="finance" data-panel-id="invest">
+          <article class="card card-tinted-indigo">
+            <div class="card-head">
+              <div>
+                <h3>Portofolio Investasi</h3>
+                <p class="muted">Alokasi reksa dana, emas, saham &amp; SBN dalam satu lingkaran.</p>
+              </div>
+              <button id="btnAddInvest" class="btn btn-primary btn-sm" type="button">+ Aset Baru</button>
+            </div>
+            <div id="investSummaryBox" class="invest-summary-wrap"></div>
+          </article>
+          <div id="investList" class="invest-grid mt-md"></div>
+        </div>
+
+        <!-- Subpanel 3: Target Goal -->
+        <div class="subpanel" data-subnav-group="finance" data-panel-id="goals">
+          <article class="card card-tinted-teal">
+            <div class="card-head">
+              <div>
+                <h3>Target &amp; Goal Bersama</h3>
+                <p class="muted">Dana darurat, liburan, rumah, atau rencana masa depan berdua.</p>
+              </div>
+              <button id="btnAddGoal" class="btn btn-primary btn-sm" type="button">+ Target Baru</button>
+            </div>
+            <div id="goalsGrid" class="goals-grid"></div>
+          </article>
+        </div>
+
+        <!-- Subpanel 4: Patungan -->
+        <div class="subpanel" data-subnav-group="finance" data-panel-id="split">
           <article class="card">
             <div class="card-head">
               <div>
-                <h2>Patungan & Saldo Rumah Tangga</h2>
+                <h3>Patungan &amp; Saldo Rumah Tangga</h3>
                 <p class="muted">Hitung otomatis siapa bayar duluan dan siapa perlu transfer balik.</p>
               </div>
               <span id="splitCountBadge" class="badge badge-cyan">0 transaksi bersama</span>
@@ -345,143 +384,244 @@
             <div id="splitMembersList" class="split-members"></div>
             <div id="splitActionRow" class="mt-sm"></div>
           </article>
+        </div>
 
+        <!-- Subpanel 5: Tagihan Rutin -->
+        <div class="subpanel" data-subnav-group="finance" data-panel-id="bills">
           <article class="card">
             <div class="card-head">
               <div>
-                <h2>Tagihan Rutin Bulanan</h2>
+                <h3>Tagihan Rutin Bulanan</h3>
                 <p class="muted">Listrik, internet, sewa, dan langganan agar tidak terlewat.</p>
               </div>
-              <button id="btnAddRecurring" class="btn btn-soft btn-sm">+ Tagihan</button>
+              <button id="btnAddRecurring" class="btn btn-soft btn-sm" type="button">+ Tagihan</button>
             </div>
             <div id="recurringList" class="recurring-list"></div>
           </article>
         </div>
       </section>
 
-      <!-- VIEW 3: JADWAL, TO-DO & BELANJA (Pengganti WA) -->
+      <!-- VIEW 3: JADWAL, KALENDER INTERAKTIF, TO-DO & BELANJA -->
       <section id="view-schedule" class="view">
-        <div class="pockets-head">
-          <div>
-            <h2>Jadwal &amp; Urusan Bersama</h2>
-            <p class="muted">Agenda keluarga, budget acara, tugas rumah, dan daftar belanja tersinkron berdua.</p>
+        <div class="view-banner theme-schedule">
+          <div class="vb-left">
+            <span class="vb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="4" y="5.5" width="16" height="14.5" rx="3" fill="rgba(255,255,255,0.2)"/><path d="M8 3.5v4M16 3.5v4M4 10h16"/></svg></span>
+            <div>
+              <h2>Jadwal &amp; Urusan Bersama</h2>
+              <p>Ketuk tanggal di kalender, bagi tugas rumah, dan simpan daftar belanja.</p>
+            </div>
           </div>
-          <div class="pockets-actions">
-            <button id="btnAddEvent" class="btn btn-primary btn-sm" type="button">+ Agenda</button>
+          <div class="vb-actions">
+            <button id="btnAddEvent" class="btn btn-glass btn-sm" type="button">+ Agenda</button>
           </div>
         </div>
 
-        <article class="card">
-          <div class="card-head">
-            <div>
-              <h2>Kalender &amp; Budget Acara</h2>
-              <p class="muted">Jadwal penting, acara keluarga, liburan, dan estimasi biayanya.</p>
-            </div>
-          </div>
-          <div id="eventsList" class="couple-list"></div>
-        </article>
+        <div class="subnav-pills theme-schedule" data-subnav="schedule" role="tablist">
+          <button class="subnav-pill active" type="button" data-subpanel="calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M8 3.5v4M16 3.5v4M4 10h16"/></svg>Kalender</button>
+          <button class="subnav-pill" type="button" data-subpanel="todos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>To-Do</button>
+          <button class="subnav-pill" type="button" data-subpanel="shopping"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1.1 11a2 2 0 0 1-2 1.8H9.1a2 2 0 0 1-2-1.8L6 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>Belanja</button>
+        </div>
 
-        <div class="grid-2 mt-md">
+        <!-- Subpanel 1: Kalender Interaktif & Agenda -->
+        <div class="subpanel active" data-subnav-group="schedule" data-panel-id="calendar">
+          <div class="grid-2">
+            <article class="card card-tinted-indigo">
+              <div id="interactiveCalendar" class="cal-box"></div>
+            </article>
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h3 id="calEventsHeading">Agenda &amp; Budget Acara</h3>
+                  <p id="calEventsSub" class="muted">Ketuk tanggal di kalender untuk saring atau tambah acara.</p>
+                </div>
+                <button id="btnClearCalFilter" class="btn btn-soft btn-sm hidden" type="button">Semua</button>
+              </div>
+              <div id="eventsList" class="couple-list"></div>
+            </article>
+          </div>
+        </div>
+
+        <!-- Subpanel 2: Tugas & To-Do -->
+        <div class="subpanel" data-subnav-group="schedule" data-panel-id="todos">
           <article class="card">
             <div class="card-head">
               <div>
-                <h2>Tugas &amp; To-Do Keluarga</h2>
+                <h3>Tugas &amp; To-Do Keluarga</h3>
                 <p class="muted">Bagi tugas rumah biar tidak ada yang lupa.</p>
               </div>
-              <button id="btnAddTodo" class="btn btn-soft btn-sm" type="button">+ Tugas</button>
+              <button id="btnAddTodo" class="btn btn-primary btn-sm" type="button">+ Tugas</button>
             </div>
             <div id="todosList" class="couple-list"></div>
           </article>
+        </div>
 
+        <!-- Subpanel 3: Daftar Belanja -->
+        <div class="subpanel" data-subnav-group="schedule" data-panel-id="shopping">
           <article class="card">
             <div class="card-head">
               <div>
-                <h2>Daftar Belanja &amp; Link Penting</h2>
+                <h3>Daftar Belanja &amp; Link Penting</h3>
                 <p class="muted">Belanja bulanan, kebutuhan rumah, atau link produk incaran.</p>
               </div>
-              <button id="btnAddShopping" class="btn btn-soft btn-sm" type="button">+ Item</button>
+              <button id="btnAddShopping" class="btn btn-primary btn-sm" type="button">+ Item</button>
             </div>
             <div id="shoppingList" class="couple-list"></div>
           </article>
         </div>
       </section>
 
-      <!-- VIEW 4: RUMAH & MAINTENANCE KENDARAAN (Pengganti AI) -->
+      <!-- VIEW 4: RUMAH & MAINTENANCE KENDARAAN -->
       <section id="view-maintenance" class="view">
-        <div class="pockets-head">
-          <div>
-            <h2>Rumah &amp; Kendaraan</h2>
-            <p class="muted">Pantau servis motor/mobil per kilometer, pajak STNK, dan perawatan rumah/elektronik.</p>
+        <div class="view-banner theme-home">
+          <div class="vb-left">
+            <span class="vb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4.5 16.5a1.8 1.8 0 0 0 2.5 2.5l4.8-4.8a4 4 0 0 0 5.4-5.4l-2.3 2.3-2.5-2.5 2.3-2.3Z" fill="rgba(255,255,255,0.22)"/></svg></span>
+            <div>
+              <h2>Rumah &amp; Kendaraan</h2>
+              <p>Pantau servis motor/mobil per KM, pajak STNK, dan perawatan rumah berkala.</p>
+            </div>
           </div>
-          <div class="pockets-actions">
-            <button id="btnAddVehicle" class="btn btn-primary btn-sm" type="button">+ Kendaraan</button>
-            <button id="btnAddHomeCare" class="btn btn-soft btn-sm" type="button">+ Rawat Rumah</button>
+          <div class="vb-actions">
+            <button id="btnAddVehicle" class="btn btn-glass btn-sm" type="button">+ Kendaraan</button>
+            <button id="btnAddHomeCare" class="btn btn-glass btn-sm" type="button">+ Rawat</button>
           </div>
         </div>
 
-        <article class="card">
-          <div class="card-head">
-            <div>
-              <h2>Servis Kendaraan &amp; Pajak STNK</h2>
-              <p class="muted">Lacak odometer KM, jadwal ganti oli/servis, dan jatuh tempo pajak.</p>
-            </div>
-          </div>
-          <div id="vehiclesList" class="maint-grid"></div>
-        </article>
-
-        <article class="card mt-md">
-          <div class="card-head">
-            <div>
-              <h2>Perawatan Rumah &amp; Elektronik</h2>
-              <p class="muted">Cuci AC, filter air, servis kulkas/mesin cuci, dan perawatan berkala.</p>
-            </div>
-          </div>
-          <div id="homeCareList" class="maint-grid"></div>
-        </article>
-      </section>
-
-      <!-- VIEW 5: BERDUA (Love Timeline, Conversation Cards, Jurnal & Refleksi) -->
-      <section id="view-berdua" class="view">
-        <div class="pockets-head">
-          <div>
-            <h2>Ruang Berdua</h2>
-            <p class="muted">Jaga obrolan tetap hangat, simpan momen penting, dan tulis jurnal bersama.</p>
-          </div>
+        <div class="subnav-pills theme-home" data-subnav="home" role="tablist">
+          <button class="subnav-pill active" type="button" data-subpanel="vehicles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 14l1.5-5A2 2 0 0 1 8.4 7.5h7.2a2 2 0 0 1 1.9 1.5L19 14"/><rect x="3" y="14" width="18" height="4.5" rx="1.5"/><circle cx="7" cy="18.5" r="1.5"/><circle cx="17" cy="18.5" r="1.5"/></svg>Kendaraan &amp; STNK</button>
+          <button class="subnav-pill" type="button" data-subpanel="homecare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19v-8.5Z"/><path d="M9.5 20.5v-5.5h5v5.5"/></svg>Perawatan Rumah</button>
         </div>
 
-        <article id="dailyReflectionCard" class="card reflection-card"></article>
-
-        <article class="card mt-md">
-          <div class="card-head">
-            <div>
-              <h2>Conversation Cards</h2>
-              <p class="muted">Kartu obrolan pasangan untuk deep talk, bahas keuangan, hingga nostalgia.</p>
+        <div class="subpanel active" data-subnav-group="home" data-panel-id="vehicles">
+          <article class="card card-tinted-amber">
+            <div class="card-head">
+              <div>
+                <h3>Servis Kendaraan &amp; Pajak STNK</h3>
+                <p class="muted">Lingkaran progres sisa kilometer servis &amp; pengingat jatuh tempo pajak.</p>
+              </div>
             </div>
-            <button id="btnShuffleCard" class="btn btn-soft btn-sm" type="button">🔀 Kocok Kartu</button>
-          </div>
-          <div id="convCatPills" class="conv-pills"></div>
-          <div id="convCardBox" class="conv-card-box"></div>
-        </article>
+            <div id="vehiclesList" class="maint-grid"></div>
+          </article>
+        </div>
 
-        <div class="grid-2 mt-md">
+        <div class="subpanel" data-subnav-group="home" data-panel-id="homecare">
           <article class="card">
             <div class="card-head">
               <div>
-                <h2>Love Timeline</h2>
+                <h3>Perawatan Rumah &amp; Elektronik</h3>
+                <p class="muted">Cuci AC, filter air, kuras toren, dan jadwal servis berkala.</p>
+              </div>
+            </div>
+            <div id="homeCareList" class="maint-grid"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- VIEW 5: KITA (Sapaan & Widget HP, Kartu Obrolan, Momen, Jurnal) -->
+      <section id="view-berdua" class="view">
+        <div class="view-banner theme-kita">
+          <div class="vb-left">
+            <span class="vb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.5-7-10a4.2 4.2 0 0 1 7-3.1A4.2 4.2 0 0 1 19 10c0 5.5-7 10-7 10Z" fill="rgba(255,255,255,0.24)"/></svg></span>
+            <div>
+              <h2>Ruang Kita</h2>
+              <p>Kirim sapaan langsung ke layar HP pasangan, kartu obrolan, momen &amp; jurnal.</p>
+            </div>
+          </div>
+          <div class="vb-actions">
+            <button id="btnOpenWidgetGuide" class="btn btn-glass btn-sm" type="button">Widget iPhone</button>
+          </div>
+        </div>
+
+        <div class="subnav-pills theme-kita" data-subnav="kita" role="tablist">
+          <button class="subnav-pill active" type="button" data-subpanel="notes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 11.5C4 7.36 7.58 4 12 4s8 3.36 8 7.5-3.58 7.5-8 7.5c-1.15 0-2.25-.22-3.25-.63L5 19.5l1.02-3.15C4.74 15.05 4 13.36 4 11.5Z"/></svg>Sapaan &amp; Widget</button>
+          <button class="subnav-pill" type="button" data-subpanel="cards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="5" y="4" width="14" height="16" rx="2.5"/><path d="M9 9h6M9 13h4"/></svg>Kartu Obrolan</button>
+          <button class="subnav-pill" type="button" data-subpanel="timeline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.5-7-10a4.2 4.2 0 0 1 7-3.1A4.2 4.2 0 0 1 19 10c0 5.5-7 10-7 10Z"/></svg>Momen</button>
+          <button class="subnav-pill" type="button" data-subpanel="journal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Jurnal</button>
+        </div>
+
+        <!-- Subpanel 1: Sapaan & Widget HP Pasangan -->
+        <div class="subpanel active" data-subnav-group="kita" data-panel-id="notes">
+          <div class="grid-2">
+            <div id="kitaWidgetPreview" class="kita-widget-stage"></div>
+            <article class="card card-tinted-rose">
+              <div class="card-head" style="margin-bottom:10px">
+                <div>
+                  <h3>Kirim Sapaan ke Pasangan</h3>
+                  <p class="muted">Langsung bunyikan lock screen &amp; perbarui widget HP pasangan.</p>
+                </div>
+              </div>
+              <form id="kitaNoteForm" class="kita-note-form">
+                <div class="kita-mood-row" id="kitaMoodPicker">
+                  <button type="button" class="mood-chip active" data-mood="❤️">❤️</button>
+                  <button type="button" class="mood-chip" data-mood="🥰">🥰</button>
+                  <button type="button" class="mood-chip" data-mood="☕">☕</button>
+                  <button type="button" class="mood-chip" data-mood="🤗">🤗</button>
+                  <button type="button" class="mood-chip" data-mood="🍽️">🍽️</button>
+                  <button type="button" class="mood-chip" data-mood="✨">✨</button>
+                </div>
+                <div class="kita-theme-row" id="kitaThemePicker">
+                  <button type="button" class="theme-dot dot-rose active" data-theme="rose" title="Rose"></button>
+                  <button type="button" class="theme-dot dot-sunset" data-theme="sunset" title="Sunset"></button>
+                  <button type="button" class="theme-dot dot-ocean" data-theme="ocean" title="Ocean"></button>
+                  <button type="button" class="theme-dot dot-lavender" data-theme="lavender" title="Lavender"></button>
+                </div>
+                <textarea id="kitaNoteInput" class="form-input" rows="2" maxlength="180" placeholder="Tulis pesan singkat... misal: Jangan lupa makan siang ya ❤️" required></textarea>
+                <div class="row-between mt-sm">
+                  <span class="muted" style="font-size:0.76rem">Otomatis push notif + update widget</span>
+                  <button class="btn btn-rose btn-sm" type="submit">Kirim Sapaan</button>
+                </div>
+              </form>
+            </article>
+          </div>
+          <article class="card mt-md">
+            <div class="card-head">
+              <div>
+                <h3>Riwayat Sapaan Kita</h3>
+                <p class="muted">Pesan hangat terbaru antara kamu dan pasangan.</p>
+              </div>
+            </div>
+            <div id="kitaNotesList" class="couple-list"></div>
+          </article>
+        </div>
+
+        <!-- Subpanel 2: Refleksi & Kartu Obrolan -->
+        <div class="subpanel" data-subnav-group="kita" data-panel-id="cards">
+          <article id="dailyReflectionCard" class="card reflection-card"></article>
+          <article class="card mt-md">
+            <div class="card-head">
+              <div>
+                <h3>Conversation Cards</h3>
+                <p class="muted">Kartu obrolan pasangan untuk deep talk, bahas keuangan, hingga nostalgia.</p>
+              </div>
+              <button id="btnShuffleCard" class="btn btn-soft btn-sm" type="button">Kocok Kartu</button>
+            </div>
+            <div id="convCatPills" class="conv-pills"></div>
+            <div id="convCardBox" class="conv-card-box"></div>
+          </article>
+        </div>
+
+        <!-- Subpanel 3: Love Timeline / Momen -->
+        <div class="subpanel" data-subnav-group="kita" data-panel-id="timeline">
+          <article class="card card-tinted-rose">
+            <div class="card-head">
+              <div>
+                <h3>Love Timeline &amp; Momen</h3>
                 <p class="muted">Hari jadi, momen spesial, dan hitung mundur acara penting.</p>
               </div>
-              <button id="btnAddMilestone" class="btn btn-soft btn-sm" type="button">+ Momen</button>
+              <button id="btnAddMilestone" class="btn btn-rose btn-sm" type="button">+ Momen</button>
             </div>
             <div id="milestonesList" class="couple-list"></div>
           </article>
+        </div>
 
+        <!-- Subpanel 4: Jurnal Kita -->
+        <div class="subpanel" data-subnav-group="kita" data-panel-id="journal">
           <article class="card">
             <div class="card-head">
               <div>
-                <h2>Jurnal Berdua</h2>
+                <h3>Jurnal Kita</h3>
                 <p class="muted">Catatan syukur, cerita harian, atau jawaban kartu obrolan.</p>
               </div>
-              <button id="btnAddJournal" class="btn btn-soft btn-sm" type="button">+ Tulis</button>
+              <button id="btnAddJournal" class="btn btn-rose btn-sm" type="button">+ Tulis</button>
             </div>
             <div id="journalsList" class="couple-list"></div>
           </article>
@@ -755,7 +895,7 @@
     <button class="mnav-btn" data-view="household"><span class="mnav-ico"><svg viewBox="0 0 24 24" fill="none"><rect class="ico-fill" x="3.5" y="6.5" width="17" height="12.5" rx="3" stroke="currentColor" stroke-width="1.9"/><path d="M15 11.2h5.5v3.2H15a1.6 1.6 0 0 1 0-3.2Z" stroke="currentColor" stroke-width="1.9"/></svg></span><small>Keuangan</small></button>
     <button class="mnav-btn" data-view="schedule"><span class="mnav-ico"><svg viewBox="0 0 24 24" fill="none"><rect class="ico-fill" x="4" y="5.5" width="16" height="14.5" rx="3" stroke="currentColor" stroke-width="1.9"/><path d="M8 3.5v4M16 3.5v4M4 10h16" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></span><small>Jadwal</small></button>
     <button class="mnav-btn" data-view="maintenance"><span class="mnav-ico"><svg viewBox="0 0 24 24" fill="none"><path class="ico-fill" d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4.5 16.5a1.8 1.8 0 0 0 2.5 2.5l4.8-4.8a4 4 0 0 0 5.4-5.4l-2.3 2.3-2.5-2.5 2.3-2.3Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg></span><small>Rumah</small></button>
-    <button class="mnav-btn" data-view="berdua"><span class="mnav-ico"><svg viewBox="0 0 24 24" fill="none"><path class="ico-fill" d="M12 20s-7-4.5-7-10a4.2 4.2 0 0 1 7-3.1A4.2 4.2 0 0 1 19 10c0 5.5-7 10-7 10Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg></span><small>Berdua</small></button>
+    <button class="mnav-btn" data-view="berdua"><span class="mnav-ico"><svg viewBox="0 0 24 24" fill="none"><path class="ico-fill" d="M12 20s-7-4.5-7-10a4.2 4.2 0 0 1 7-3.1A4.2 4.2 0 0 1 19 10c0 5.5-7 10-7 10Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg></span><small>Kita</small></button>
   </nav>
 
   <!-- Modal -->
@@ -771,6 +911,6 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="./app.js?v=43"></script>
+  <script src="./app.js?v=44"></script>
 </body>
 </html>

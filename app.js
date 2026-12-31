@@ -10,11 +10,12 @@
   let pendingAuthPhone = '';
 
   const VIEW_META = {
-    dashboard: ['Beranda & Arus Kas', 'Ringkasan arus kas, rem belanja harian, dan sorotan AI.'],
-    household: ['Kantong & Rumah Tangga', 'Anggaran amplop digital, patungan pasangan/keluarga, dan tagihan rutin.'],
-    whatsapp: ['Bot WhatsApp Notta', 'Catat pengeluaran lewat teks, struk, voice note, atau notifikasi bank.'],
-    ai: ['Asisten Keuangan AI', 'Tanyakan perubahan belanja, tren kategori, dan skenario tabungan.'],
-    compare: ['Tentang Notta', 'Smart Finance yang dikembangkan oleh <a href="https://instagram.com/napokev" target="_blank" rel="noopener noreferrer" class="napokev-link">Napokev</a>.'],
+    dashboard: ['Beranda & Arus Kas', 'Ringkasan arus kas, rem belanja harian, dan urusan kita.'],
+    household: ['Keuangan & Investasi', 'Kantong anggaran, portofolio investasi, target goal, patungan & tagihan.'],
+    schedule: ['Jadwal & Kalender', 'Kalender interaktif, budget acara, tugas rumah & daftar belanja.'],
+    maintenance: ['Rumah & Kendaraan', 'Pantau servis motor/mobil per KM, pajak STNK & perawatan rumah.'],
+    berdua: ['Ruang Kita', 'Sapaan ke widget HP pasangan, kartu obrolan, momen & jurnal kita.'],
+    compare: ['Tentang Notta', 'Super-App Pasangan oleh <a href="https://instagram.com/napokev" target="_blank" rel="noopener noreferrer" class="napokev-link">Napokev</a>.'],
   };
 
   const $ = (sel) => document.querySelector(sel);
@@ -2059,17 +2060,32 @@
       if (state) renderDashboard();
     }
   });
+  function switchSubpanel(group, panelId) {
+    const bar = document.querySelector(`.subnav-pills[data-subnav="${group}"]`);
+    if (bar) {
+      bar.querySelectorAll('.subnav-pill').forEach((p) => {
+        p.classList.toggle('active', p.dataset.subpanel === panelId);
+      });
+    }
+    document.querySelectorAll(`.subpanel[data-subnav-group="${group}"]`).forEach((el) => {
+      el.classList.toggle('active', el.dataset.panelId === panelId);
+    });
+  }
+
   $$('[data-quick-action]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const act = btn.dataset.quickAction;
       if (act === 'add') $('#btnOpenQuickAdd')?.click();
       else if (act === 'shortcut') openShortcutGuideModal();
-      else if (act === 'goals') {
+      else if (act === 'invest') {
         switchView('household');
-        setTimeout(() => $('#goalsGrid')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80);
+        switchSubpanel('finance', 'invest');
+      } else if (act === 'goals') {
+        switchView('household');
+        switchSubpanel('finance', 'goals');
       } else if (act === 'shopping') {
         switchView('schedule');
-        setTimeout(() => $('#shoppingList')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80);
+        switchSubpanel('schedule', 'shopping');
       } else if (act === 'qr') $('#btnWaConnectGuide')?.click();
       else if (act === 'brake') $('#btnEditBrake')?.click();
     });
@@ -2375,6 +2391,229 @@
     return `<span class="couple-pill love">${Math.abs(diff)} ${pastVerb}</span>`;
   }
 
+  let calViewYear = 2027;
+  let calViewMonth = 0; // 0 = Jan 2027 (or initialized dynamically from upcoming events)
+  let calSelectedDate = '';
+  let calInitialized = false;
+  let selectedKitaMood = '❤️';
+  let selectedKitaTheme = 'rose';
+
+  const INVEST_COLORS = {
+    'Reksa Dana': '#0D9488',
+    'Emas': '#F59E0B',
+    'Saham': '#2563EB',
+    'SBN / Deposito': '#7C3AED',
+    'Kripto': '#EC4899',
+    'Lainnya': '#64748B',
+  };
+
+  function renderProgressRing(pct, strokeColor = '#059669', labelText = null) {
+    const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
+    const r = 23;
+    const c = 2 * Math.PI * r;
+    const offset = c * (1 - clamped / 100);
+    return `
+      <div class="ring-wrap">
+        <svg class="ring-svg" viewBox="0 0 58 58">
+          <circle class="ring-bg" cx="29" cy="29" r="${r}"></circle>
+          <circle class="ring-fg" cx="29" cy="29" r="${r}" stroke="${strokeColor}" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}"></circle>
+        </svg>
+        <span class="ring-label">${esc(labelText !== null ? labelText : `${Math.round(clamped)}%`)}</span>
+      </div>`;
+  }
+
+  function renderInteractiveCalendar(events) {
+    const calEl = $('#interactiveCalendar');
+    if (!calEl) return;
+    const now = new Date();
+    const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    if (!calInitialized) {
+      const nextEv = events.find((e) => e.event_date >= todayStr) || events[0];
+      if (nextEv && /^\d{4}-\d{2}-\d{2}$/.test(nextEv.event_date)) {
+        const [yy, mm] = nextEv.event_date.split('-').map(Number);
+        calViewYear = yy;
+        calViewMonth = mm - 1;
+      } else {
+        calViewYear = now.getFullYear();
+        calViewMonth = now.getMonth();
+      }
+      calInitialized = true;
+    }
+
+    const monthNames = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+    const firstDay = new Date(calViewYear, calViewMonth, 1).getDay(); // 0=Sun
+    const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
+    const eventCountByDate = {};
+    events.forEach((ev) => {
+      if (ev.event_date) eventCountByDate[ev.event_date] = (eventCountByDate[ev.event_date] || 0) + 1;
+    });
+
+    let cells = '';
+    for (let i = 0; i < firstDay; i++) {
+      cells += '<span class="cal-day muted-day"></span>';
+    }
+    for (let d = 1; d <= daysInMonth; d++) {
+      const ds = `${calViewYear}-${String(calViewMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      const cnt = eventCountByDate[ds] || 0;
+      const isToday = ds === todayStr;
+      const isSel = ds === calSelectedDate;
+      const dots = cnt > 0 ? `<span class="cal-dot-row">${'<span class="cal-dot"></span>'.repeat(Math.min(3, cnt))}</span>` : '';
+      cells += `<button type="button" class="cal-day${isToday ? ' today' : ''}${isSel ? ' selected' : ''}${cnt ? ' has-event' : ''}" data-cal-date="${ds}">${d}${dots}</button>`;
+    }
+
+    calEl.innerHTML = `
+      <div class="cal-head">
+        <button type="button" class="cal-nav-btn" id="btnCalPrev" aria-label="Bulan sebelumnya">‹</button>
+        <span class="cal-month-title">${monthNames[calViewMonth]} ${calViewYear}</span>
+        <button type="button" class="cal-nav-btn" id="btnCalNext" aria-label="Bulan berikutnya">›</button>
+      </div>
+      <div class="cal-weekdays"><span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span></div>
+      <div class="cal-grid">${cells}</div>
+      ${calSelectedDate ? `<div class="row-between mt-sm"><span class="muted" style="font-size:0.78rem">Tanggal dipilih: <b>${esc(calSelectedDate)}</b></span><button type="button" class="btn btn-soft btn-sm" data-add-event-date="${esc(calSelectedDate)}">+ Agenda tgl ini</button></div>` : ''}
+    `;
+  }
+
+  function renderInvestments(investments) {
+    const sumEl = $('#investSummaryBox');
+    const listEl = $('#investList');
+    if (!sumEl || !listEl) return;
+
+    const totalVal = investments.reduce((s, x) => s + Number(x.current_value || 0), 0);
+    const totalPrin = investments.reduce((s, x) => s + Number(x.principal || 0), 0);
+    const totalGain = totalVal - totalPrin;
+    const gainPct = totalPrin > 0 ? (totalGain / totalPrin) * 100 : 0;
+
+    // Group by asset_type for Donut Chart
+    const byType = {};
+    investments.forEach((x) => {
+      const k = x.asset_type || 'Lainnya';
+      byType[k] = (byType[k] || 0) + Number(x.current_value || 0);
+    });
+    const entries = Object.entries(byType).sort((a, b) => b[1] - a[1]);
+    const r = 60;
+    const circ = 2 * Math.PI * r;
+    let accOffset = 0;
+    const segments = entries.map(([type, val]) => {
+      const frac = totalVal > 0 ? val / totalVal : 0;
+      const len = frac * circ;
+      const color = INVEST_COLORS[type] || '#64748B';
+      const seg = `<circle cx="84" cy="84" r="${r}" fill="none" stroke="${color}" stroke-width="22" stroke-dasharray="${len.toFixed(1)} ${(circ - len).toFixed(1)}" stroke-dashoffset="${(-accOffset).toFixed(1)}"></circle>`;
+      accOffset += len;
+      return seg;
+    }).join('');
+
+    const legendHtml = entries.map(([type, val]) => {
+      const pct = totalVal > 0 ? Math.round((val / totalVal) * 100) : 0;
+      const color = INVEST_COLORS[type] || '#64748B';
+      return `<span class="invest-leg-item"><i class="invest-leg-dot" style="background:${color}"></i>${esc(type)} <b>${pct}%</b></span>`;
+    }).join('');
+
+    sumEl.innerHTML = `
+      <div class="invest-donut-box">
+        <svg class="invest-donut-svg" viewBox="0 0 168 168">
+          <circle cx="84" cy="84" r="${r}" fill="none" stroke="#E2E8F0" stroke-width="22"></circle>
+          ${segments}
+        </svg>
+        <div class="invest-donut-center">
+          <small>${investments.length} Aset</small>
+          <strong>${totalVal > 0 ? `${Math.round(gainPct >= 0 ? gainPct : 0)}%` : '0%'}</strong>
+        </div>
+      </div>
+      <div class="invest-kpis">
+        <div>
+          <span class="muted" style="font-size:0.78rem">Total Nilai Portofolio</span>
+          <div class="invest-total-val num">${fmtRp(totalVal)}</div>
+        </div>
+        <div class="invest-gain-pill ${totalGain >= 0 ? 'pos' : 'neg'}">
+          ${totalGain >= 0 ? '▲' : '▼'} ${totalGain >= 0 ? '+' : ''}${fmtRp(totalGain)} (${totalGain >= 0 ? '+' : ''}${gainPct.toFixed(1)}%)
+        </div>
+        <div class="muted" style="font-size:0.78rem">Total modal disetor: <b>${fmtRp(totalPrin)}</b></div>
+        <div class="invest-legend">${legendHtml || '<span class="muted">Belum ada alokasi aset</span>'}</div>
+      </div>
+    `;
+
+    listEl.innerHTML = investments.length
+      ? investments.map((inv) => {
+          const color = INVEST_COLORS[inv.asset_type] || '#64748B';
+          const sharePct = totalVal > 0 ? Math.round((Number(inv.current_value || 0) / totalVal) * 100) : 0;
+          const g = Number(inv.gain || 0);
+          const gp = Number(inv.gain_pct || 0);
+          return `
+            <div class="invest-card">
+              <div class="invest-card-top">
+                <div>
+                  <span class="invest-type-pill" style="background:${color}">${esc(inv.asset_type)}</span>
+                  <div class="goal-title" style="margin-top:6px">${esc(inv.name)}</div>
+                  <div class="goal-sub">${esc(inv.platform || 'Portofolio')} ${inv.units ? '· ' + esc(inv.units) : ''}</div>
+                </div>
+                <button class="couple-del-btn" type="button" data-couple-del="investments:${inv.id}" title="Hapus aset">✕</button>
+              </div>
+              <div class="row-between">
+                <strong class="num" style="font-size:1.05rem">${fmtRp(inv.current_value)}</strong>
+                <span class="invest-gain-pill ${g >= 0 ? 'pos' : 'neg'}" style="padding:3px 8px;font-size:0.72rem">${g >= 0 ? '+' : ''}${gp.toFixed(1)}%</span>
+              </div>
+              <div class="invest-bar-track"><div class="invest-bar-fill" style="width:${Math.max(4, sharePct)}%;background:${color}"></div></div>
+              <div class="row-between muted" style="font-size:0.75rem">
+                <span>Modal ${fmtRp(inv.principal)}</span>
+                <span>Porsi ${sharePct}%</span>
+              </div>
+              ${inv.notes ? `<div class="goal-sub">${esc(inv.notes)}</div>` : ''}
+              <div class="maint-actions">
+                <button class="btn btn-soft btn-sm" type="button" data-invest-update="${inv.id}">Update Nilai / Top-up</button>
+              </div>
+            </div>`;
+        }).join('')
+      : '<p class="muted">Belum ada aset investasi. Ketuk <b>+ Aset Baru</b> untuk catat reksa dana, emas, saham, atau SBN.</p>';
+  }
+
+  function renderKitaNotes(notes) {
+    const prevEl = $('#kitaWidgetPreview');
+    const listEl = $('#kitaNotesList');
+    if (!prevEl || !listEl) return;
+
+    const latest = notes[0];
+    const theme = latest?.theme || 'rose';
+    const sender = latest?.sender_name || 'Pasangan';
+    const initial = sender.charAt(0).toUpperCase();
+    const mood = latest?.mood || '❤️';
+    const msg = latest?.message || 'Kirim sapaan pertamamu di sebelah — nanti langsung muncul di kartu ini, push notif HP, dan widget Home Screen pasangan.';
+    const ts = latest?.created_at ? latest.created_at.slice(0, 16).replace('T', ' ') : 'Siap terhubung';
+
+    prevEl.innerHTML = `
+      <div class="kita-widget-card theme-${esc(theme)}">
+        <div class="kw-top">
+          <div class="kw-sender">
+            <span class="kw-avatar">${esc(initial)}</span>
+            <div>
+              <div style="font-weight:800;font-size:0.9rem">${esc(sender)} ${esc(mood)}</div>
+              <div style="font-size:0.72rem;opacity:0.85">Pratinjau Widget HP Pasangan</div>
+            </div>
+          </div>
+          <span class="kw-badge">Notta Kita</span>
+        </div>
+        <div class="kw-msg">“${esc(msg)}”</div>
+        <div class="kw-foot">
+          <span>${esc(ts)}</span>
+          <button type="button" class="btn btn-glass btn-sm" id="btnOpenWidgetGuideInline" style="padding:4px 10px;font-size:0.74rem">Pasang Widget ↗</button>
+        </div>
+      </div>
+    `;
+
+    listEl.innerHTML = notes.length
+      ? notes.map((n) => `
+        <div class="couple-row">
+          <div class="couple-row-left">
+            <span class="mood-chip" style="pointer-events:none">${esc(n.mood || '❤️')}</span>
+            <div style="min-width:0">
+              <div class="couple-row-title">${esc(n.sender_name)} <span class="muted" style="font-weight:500;font-size:0.74rem">· ${esc((n.created_at || '').slice(0, 16))}</span></div>
+              <div class="couple-row-meta" style="color:var(--text);margin-top:2px">${esc(n.message)}</div>
+            </div>
+          </div>
+          <button class="couple-del-btn" type="button" data-couple-del="notes:${n.id}" title="Hapus sapaan">✕</button>
+        </div>`).join('')
+      : '<p class="muted">Belum ada sapaan terkirim.</p>';
+  }
+
   function renderCoupleModules() {
     const c = state?.couple || {};
     const goals = c.goals || [];
@@ -2384,6 +2623,8 @@
     const maint = c.maintenance || [];
     const milestones = c.milestones || [];
     const journals = c.journals || [];
+    const investments = c.investments || [];
+    const notes = c.notes || [];
     const reflection = c.daily_reflection || null;
 
     // 1. Ringkasan Cepat di Beranda
@@ -2395,7 +2636,8 @@
       }) || events[0];
       const openTodos = todos.filter((t) => !t.done).length;
       const openShop = shopping.filter((s) => !s.checked).length;
-      const topGoal = goals[0];
+      const totalInv = investments.reduce((s, x) => s + Number(x.current_value || 0), 0);
+      const lastNote = notes[0];
       homeBox.innerHTML = `
         <div class="couple-mini-card" data-goto="schedule">
           <span class="couple-mini-label">Agenda Terdekat</span>
@@ -2407,31 +2649,41 @@
           <span class="couple-mini-val">${openTodos} tugas · ${openShop} belanja</span>
           <span class="couple-mini-sub">${openTodos + openShop > 0 ? 'Menunggu diselesaikan berdua' : 'Semua beres!'}</span>
         </div>
-        <div class="couple-mini-card" data-goto="household">
-          <span class="couple-mini-label">Target Bersama</span>
-          <span class="couple-mini-val">${topGoal ? `${esc(topGoal.icon)} ${esc(topGoal.title)}` : 'Belum ada target'}</span>
-          <span class="couple-mini-sub">${topGoal ? `${topGoal.pct}% · ${fmtRp(topGoal.current_amount)} / ${fmtRp(topGoal.target_amount)}` : 'Ketuk untuk buat goal'}</span>
+        <div class="couple-mini-card" data-quick-action="invest">
+          <span class="couple-mini-label">Portofolio Investasi</span>
+          <span class="couple-mini-val">${fmtRp(totalInv)}</span>
+          <span class="couple-mini-sub">${investments.length} aset aktif terpantau</span>
+        </div>
+        <div class="couple-mini-card" data-goto="berdua">
+          <span class="couple-mini-label">Sapaan Kita</span>
+          <span class="couple-mini-val">${lastNote ? `${esc(lastNote.mood)} ${esc(lastNote.sender_name)}` : 'Belum ada sapaan'}</span>
+          <span class="couple-mini-sub">${lastNote ? esc(lastNote.message.slice(0, 52)) + (lastNote.message.length > 52 ? '…' : '') : 'Kirim pesan ke HP pasangan'}</span>
         </div>`;
     }
 
-    // 2. Goals Grid (Tab Keuangan)
+    // 2. Investments (Tab Keuangan -> Investasi)
+    renderInvestments(investments);
+
+    // 3. Goals Grid with Circular Progress Ring (Tab Keuangan -> Target Goal)
     const goalsEl = $('#goalsGrid');
     if (goalsEl) {
       goalsEl.innerHTML = goals.length
         ? goals.map((g) => `
           <div class="goal-card">
             <div class="goal-top">
-              <div>
-                <div class="goal-title"><span>${esc(g.icon || '🎯')}</span><span>${esc(g.title)}</span></div>
-                <div class="goal-sub">${g.target_date ? `Target ${esc(g.target_date)}` : 'Tanpa tenggat'} ${fmtCountdownPill(g.target_date, 'hari lewat')}</div>
+              <div class="ring-card-head">
+                ${renderProgressRing(g.pct, '#0D9488')}
+                <div>
+                  <div class="goal-title"><span>${esc(g.icon || '🎯')}</span><span>${esc(g.title)}</span></div>
+                  <div class="goal-sub">${g.target_date ? `Target ${esc(g.target_date)}` : 'Tanpa tenggat'} ${fmtCountdownPill(g.target_date, 'hari lewat')}</div>
+                </div>
               </div>
               <button class="couple-del-btn" type="button" data-couple-del="goals:${g.id}" title="Hapus target">✕</button>
             </div>
             <div class="goal-nums">
               <strong>${fmtRp(g.current_amount)}</strong>
-              <span class="muted">dari ${fmtRp(g.target_amount)} (${g.pct}%)</span>
+              <span class="muted">dari ${fmtRp(g.target_amount)}</span>
             </div>
-            <div class="goal-bar"><div class="goal-bar-fill" style="width:${Math.min(100, g.pct)}%"></div></div>
             <div class="goal-actions">
               <button class="btn btn-soft btn-sm" type="button" data-goal-topup="${g.id}">+ Setor Tabungan</button>
             </div>
@@ -2439,11 +2691,18 @@
         : '<p class="muted">Belum ada target bersama. Tambah target dana darurat, liburan, atau rumah impianmu.</p>';
     }
 
-    // 3. Events List (Tab Jadwal)
+    // 4. Interactive Calendar & Events List (Tab Jadwal -> Kalender)
+    renderInteractiveCalendar(events);
+    const filteredEvents = calSelectedDate ? events.filter((ev) => ev.event_date === calSelectedDate) : events;
+    const clearBtn = $('#btnClearCalFilter');
+    const calHeading = $('#calEventsHeading');
+    if (clearBtn) clearBtn.classList.toggle('hidden', !calSelectedDate);
+    if (calHeading) calHeading.textContent = calSelectedDate ? `Agenda ${calSelectedDate}` : 'Agenda & Budget Acara';
+
     const evtEl = $('#eventsList');
     if (evtEl) {
-      evtEl.innerHTML = events.length
-        ? events.map((ev) => `
+      evtEl.innerHTML = filteredEvents.length
+        ? filteredEvents.map((ev) => `
           <div class="couple-row">
             <div class="couple-row-left">
               <div style="min-width:0">
@@ -2525,12 +2784,17 @@
               : taxDiff <= 14
                 ? `<span class="couple-pill danger">Pajak STNK ${taxDiff <= 0 ? 'jatuh tempo!' : 'H-' + taxDiff}</span>`
                 : `<span class="couple-pill">Pajak STNK ${esc(v.tax_due_date)}</span>`;
+            const kmPct = v.next_service_km > 0 ? Math.min(100, Math.round((Number(v.current_km || 0) / Number(v.next_service_km)) * 100)) : 0;
+            const ringColor = kmLeft !== null && kmLeft <= 0 ? '#DC2626' : kmLeft !== null && kmLeft <= 500 ? '#EA580C' : '#0D9488';
             return `
               <div class="maint-card">
                 <div class="maint-top">
-                  <div>
-                    <div class="goal-title">🚗 ${esc(v.name)}</div>
-                    <div class="goal-sub">${v.plate_or_loc ? esc(v.plate_or_loc) : 'Kendaraan keluarga'}</div>
+                  <div class="ring-card-head">
+                    ${renderProgressRing(kmPct, ringColor, `${kmPct}%`)}
+                    <div>
+                      <div class="goal-title">${esc(v.name)}</div>
+                      <div class="goal-sub">${v.plate_or_loc ? esc(v.plate_or_loc) : 'Kendaraan keluarga'}</div>
+                    </div>
                   </div>
                   <button class="couple-del-btn" type="button" data-couple-del="maintenance:${v.id}" title="Hapus">✕</button>
                 </div>
@@ -2573,7 +2837,10 @@
         : '<p class="muted">Belum ada jadwal perawatan rumah (cuci AC, filter air, elektronik). Ketuk <b>+ Rawat Rumah</b>.</p>';
     }
 
-    // 7. Daily Reflection (Tab Berdua)
+    // 7. Kita Sapaan & Live Widget
+    renderKitaNotes(notes);
+
+    // 8. Daily Reflection (Tab Kita)
     const refEl = $('#dailyReflectionCard');
     if (refEl && reflection) {
       refEl.innerHTML = `
@@ -2982,8 +3249,182 @@
     });
   }
 
+  function openAddInvestModal() {
+    openModal(
+      'Tambah Aset Investasi',
+      `<form id="investForm" class="form-stack">
+        <div class="form-group"><label>Nama Aset</label><input name="name" required class="form-input" placeholder="Contoh: Sucorinvest Money Market / Emas LM" /></div>
+        <div class="form-row-2">
+          <div class="form-group"><label>Jenis Aset</label>
+            <select name="asset_type" class="form-input">
+              <option>Reksa Dana</option><option>Emas</option><option>Saham</option><option>SBN / Deposito</option><option>Kripto</option><option>Lainnya</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Platform</label><input name="platform" class="form-input" placeholder="Bibit / Stockbit / Pluang" /></div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group"><label>Modal Disetor (Rp)</label><input name="principal" type="number" min="0" required class="form-input" placeholder="10000000" /></div>
+          <div class="form-group"><label>Nilai Saat Ini (Rp)</label><input name="current_value" type="number" min="1" required class="form-input" placeholder="11200000" /></div>
+        </div>
+        <div class="form-group"><label>Jumlah Unit / Gram / Lot (opsional)</label><input name="units" class="form-input" placeholder="Contoh: 10 gram / 15 lot" /></div>
+        <div class="form-group"><label>Catatan</label><input name="notes" class="form-input" placeholder="Tujuan investasi..." /></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:10px">Simpan Aset</button>
+      </form>`
+    );
+    $('#investForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const res = await api('/couple/investments', {
+        method: 'POST',
+        body: JSON.stringify({
+          space_id: activeSpaceId,
+          name: fd.get('name'),
+          asset_type: fd.get('asset_type'),
+          platform: fd.get('platform'),
+          principal: Number(fd.get('principal') || 0),
+          current_value: Number(fd.get('current_value') || 0),
+          units: fd.get('units'),
+          notes: fd.get('notes'),
+        }),
+      });
+      state = res.state;
+      renderAll();
+      closeModal();
+      showToast('Aset investasi ditambahkan.');
+    });
+  }
+
+  function openUpdateInvestModal(invId) {
+    const inv = (state?.couple?.investments || []).find((x) => String(x.id) === String(invId));
+    if (!inv) return;
+    openModal(
+      `Update · ${inv.name}`,
+      `<form id="investUpdForm" class="form-stack">
+        <div class="form-group"><label>Tambah Setoran / Top-up (Rp, boleh 0)</label><input name="add_principal" type="number" value="0" class="form-input" /></div>
+        <div class="form-group"><label>Nilai Pasar Terbaru (Rp)</label><input name="current_value" type="number" min="0" required class="form-input" value="${inv.current_value}" /></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:10px">Simpan Perubahan</button>
+      </form>`
+    );
+    $('#investUpdForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const res = await api(`/couple/investments/${invId}/update`, {
+        method: 'POST',
+        body: JSON.stringify({
+          add_principal: Number(fd.get('add_principal') || 0),
+          current_value: Number(fd.get('current_value') || 0),
+        }),
+      });
+      state = res.state;
+      renderAll();
+      closeModal();
+      showToast('Nilai investasi diperbarui.');
+    });
+  }
+
+  function openWidgetGuideModal() {
+    const tok = state?.account?.access_token || 'TOKEN_KAMU';
+    const widgetUrl = `${API_BASE}/couple/widget?token=${encodeURIComponent(tok)}&space_id=${activeSpaceId}`;
+    const scriptCode = `// Notta Kita — iOS Home Screen Widget (Scriptable)\nconst URL = "${widgetUrl}";\nconst d = await new Request(URL).loadJSON();\nconst n = d.latest_note || { sender_name: "Notta Kita", mood: "❤️", message: "Belum ada sapaan hari ini." };\nconst w = new ListWidget();\nconst g = new LinearGradient();\ng.locations = [0, 1];\ng.colors = [new Color("#E11D48"), new Color("#EC4899")];\nw.backgroundGradient = g;\nw.setPadding(14, 16, 14, 16);\nconst h = w.addText((n.mood || "❤️") + " " + n.sender_name);\nh.font = Font.boldSystemFont(13); h.textColor = Color.white();\nw.addSpacer(6);\nconst m = w.addText(n.message);\nm.font = Font.semiboldSystemFont(15); m.textColor = Color.white(); m.minimumScaleFactor = 0.75;\nw.addSpacer(8);\nconst f = w.addText(d.space_name + " · " + (d.updated_at || ""));\nf.font = Font.systemFont(10); f.textColor = new Color("#FFFFFF", 0.8);\nScript.setWidget(w); Script.complete();`;
+    openModal(
+      'Pasang Widget di Layar HP Pasangan',
+      `<div class="form-stack">
+        <p class="muted" style="margin:0;font-size:0.84rem">Tiap kamu kirim sapaan di tab <b>Kita</b>, pasangan otomatis dapat <b>Push Notif Lock Screen</b>. Untuk memunculkan kotak <b>Widget Home Screen iPhone</b> ala Locket:</p>
+        <ol class="wa-qr-steps" style="margin:4px 0 8px">
+          <li>Install aplikasi gratis <b>Scriptable</b> di App Store (di iPhone pasangan).</li>
+          <li>Buka Scriptable → ketuk <b>+</b> → tempel kode skrip di bawah → simpan bernama <b>Notta Kita</b>.</li>
+          <li>Di Home Screen iPhone, tahan layar → <b>+ Widget → Scriptable → Medium/Small</b> → pilih skrip <b>Notta Kita</b>.</li>
+        </ol>
+        <button id="btnCopyWidgetScript" class="btn btn-rose" type="button" style="width:100%">Salin Kode Widget Scriptable</button>
+        <button id="btnCopyWidgetUrl" class="btn btn-soft btn-sm" type="button" style="width:100%">Salin URL Data Widget (JSON)</button>
+      </div>`
+    );
+    $('#btnCopyWidgetScript')?.addEventListener('click', () => {
+      navigator.clipboard?.writeText(scriptCode).then(() => showToast('Kode Scriptable disalin!'));
+    });
+    $('#btnCopyWidgetUrl')?.addEventListener('click', () => {
+      navigator.clipboard?.writeText(widgetUrl).then(() => showToast('URL Widget JSON disalin!'));
+    });
+  }
+
+  $('#kitaNoteForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const input = $('#kitaNoteInput');
+    const msg = (input?.value || '').trim();
+    if (!msg) return;
+    const res = await api('/couple/notes', {
+      method: 'POST',
+      body: JSON.stringify({
+        space_id: activeSpaceId,
+        message: msg,
+        mood: selectedKitaMood,
+        theme: selectedKitaTheme,
+      }),
+    });
+    state = res.state;
+    if (input) input.value = '';
+    renderAll();
+    showToast('Sapaan terkirim & push notif dikirim ke HP pasangan!');
+  });
+
   // Delegated Couple Super-App interactions
   document.addEventListener('click', async (e) => {
+    const subBtn = e.target.closest('.subnav-pill[data-subpanel]');
+    if (subBtn) {
+      const grp = subBtn.closest('.subnav-pills')?.dataset.subnav;
+      if (grp) switchSubpanel(grp, subBtn.dataset.subpanel);
+      return;
+    }
+    const moodBtn = e.target.closest('#kitaMoodPicker .mood-chip');
+    if (moodBtn) {
+      selectedKitaMood = moodBtn.dataset.mood || '❤️';
+      $$('#kitaMoodPicker .mood-chip').forEach((b) => b.classList.toggle('active', b === moodBtn));
+      return;
+    }
+    const themeBtn = e.target.closest('#kitaThemePicker .theme-dot');
+    if (themeBtn) {
+      selectedKitaTheme = themeBtn.dataset.theme || 'rose';
+      $$('#kitaThemePicker .theme-dot').forEach((b) => b.classList.toggle('active', b === themeBtn));
+      return;
+    }
+    if (e.target.closest('#btnCalPrev')) {
+      calViewMonth -= 1;
+      if (calViewMonth < 0) { calViewMonth = 11; calViewYear -= 1; }
+      renderCoupleModules();
+      return;
+    }
+    if (e.target.closest('#btnCalNext')) {
+      calViewMonth += 1;
+      if (calViewMonth > 11) { calViewMonth = 0; calViewYear += 1; }
+      renderCoupleModules();
+      return;
+    }
+    const calDayBtn = e.target.closest('[data-cal-date]');
+    if (calDayBtn) {
+      const ds = calDayBtn.dataset.calDate;
+      calSelectedDate = calSelectedDate === ds ? '' : ds;
+      renderCoupleModules();
+      return;
+    }
+    if (e.target.closest('#btnClearCalFilter')) {
+      calSelectedDate = '';
+      renderCoupleModules();
+      return;
+    }
+    const addEvDateBtn = e.target.closest('[data-add-event-date]');
+    if (addEvDateBtn) {
+      openAddEventModal();
+      setTimeout(() => {
+        const inp = document.querySelector('#eventForm input[name="event_date"]');
+        if (inp) inp.value = addEvDateBtn.dataset.addEventDate;
+      }, 30);
+      return;
+    }
+    if (e.target.closest('#btnAddInvest')) return openAddInvestModal();
+    const invUpdBtn = e.target.closest('[data-invest-update]');
+    if (invUpdBtn) return openUpdateInvestModal(invUpdBtn.dataset.investUpdate);
+    if (e.target.closest('#btnOpenWidgetGuide') || e.target.closest('#btnOpenWidgetGuideInline')) return openWidgetGuideModal();
+
     if (e.target.closest('#btnAddGoal')) return openAddGoalModal();
     if (e.target.closest('#btnAddEvent')) return openAddEventModal();
     if (e.target.closest('#btnAddTodo')) return openAddTodoModal();
