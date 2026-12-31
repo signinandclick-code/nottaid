@@ -2879,3 +2879,152 @@ html, body {
   font-size: 0.74rem; font-weight: 700; cursor: pointer;
 }
 .btn-member-remove:hover { background: #FFE4E6; }
+
+/* ===== Harga Pasar & Sembako (SP2KP) ===== */
+.market-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.market-prov-select {
+  flex: 1 1 190px;
+  min-height: 38px;
+  padding: 7px 12px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  background: #fff;
+}
+.market-sync-pill {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #0F766E;
+  background: #CCFBF1;
+  padding: 5px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.market-cat-pills {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+.market-cat-pills::-webkit-scrollbar { display: none; }
+.market-cat-chip {
+  border: 1px solid rgba(15, 118, 110, 0.18);
+  background: #fff;
+  color: var(--ink-2);
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+.market-cat-chip.active {
+  background: #0D9488;
+  color: #fff;
+  border-color: #0D9488;
+}
+.market-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 10px;
+}
+.market-card {
+  background: #fff;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 16px;
+  padding: 12px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+}
+.market-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.market-cat-tag {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.market-cat-tag.cat-sembako { background: #DCFCE7; color: #15803D; }
+.market-cat-tag.cat-lauk { background: #FEF3C7; color: #B45309; }
+.market-cat-tag.cat-bumbu { background: #FFE4E6; color: #BE123C; }
+.market-cat-tag.cat-sayur { background: #D1FAE5; color: #047857; }
+.market-trend {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.market-trend.up { background: #FFE4E6; color: #BE123C; }
+.market-trend.down { background: #DCFCE7; color: #15803D; }
+.market-trend.flat { background: #F1F5F9; color: #64748B; }
+.market-name {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.25;
+}
+.market-price-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 2px;
+}
+.market-price {
+  font-size: 1.04rem;
+  font-weight: 800;
+  color: #0F172A;
+}
+.market-unit {
+  font-size: 0.72rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+.market-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(15, 23, 42, 0.08);
+}
+.market-prev {
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+.btn-market-add {
+  border: 0;
+  background: #ECFDF5;
+  color: #047857;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.btn-market-add:hover { background: #D1FAE5; }
+@media (max-width: 640px) {
+  .market-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .market-card { padding: 10px 10px; border-radius: 14px; }
+  .market-name { font-size: 0.81rem; }
+  .market-price { font-size: 0.94rem; }
+  .market-prev { display: none; }
+}

@@ -2304,6 +2304,9 @@
     document.querySelectorAll(`.subpanel[data-subnav-group="${group}"]`).forEach((el) => {
       el.classList.toggle('active', el.dataset.panelId === panelId);
     });
+    if (group === 'schedule' && panelId === 'market') {
+      loadMarketPrices(false);
+    }
   }
 
   $$('[data-quick-action]').forEach((btn) => {
@@ -3717,7 +3720,159 @@
       showToast('Data dihapus.');
       return;
     }
+
+    if (e.target.closest('[data-goto-market]')) {
+      switchView('schedule');
+      switchSubpanel('schedule', 'market');
+      return;
+    }
+
+    const mCatBtn = e.target.closest('[data-market-cat]');
+    if (mCatBtn) {
+      marketSelectedCat = mCatBtn.dataset.marketCat || 'Semua';
+      $$('#marketCatPills .market-cat-chip').forEach((b) => b.classList.toggle('active', b === mCatBtn));
+      renderMarketPrices();
+      return;
+    }
+
+    if (e.target.closest('#btnRefreshMarket')) {
+      loadMarketPrices(true);
+      return;
+    }
+
+    const mAddBtn = e.target.closest('[data-market-add-shop]');
+    if (mAddBtn) {
+      const name = mAddBtn.dataset.marketName || 'Belanja';
+      const price = Number(mAddBtn.dataset.marketPrice || 0);
+      const unit = mAddBtn.dataset.marketUnit || 'kg';
+      try {
+        const res = await api('/couple/shopping', {
+          method: 'POST',
+          body: JSON.stringify({
+            space_id: activeSpaceId,
+            item: `${name} (1 ${unit})`,
+            est_price: price,
+            category: 'Dapur & Pasar',
+            link: 'https://sp2kp.kemendag.go.id/',
+          }),
+        });
+        state = res.state;
+        renderAll();
+        showToast(`${name} masuk ke Daftar Belanja.`);
+      } catch (err) {
+        showToast(err.message || 'Gagal menambah ke daftar belanja');
+      }
+      return;
+    }
   });
+
+  // ===== Harga Pasar & Sembako (SP2KP Kemendag) =====
+  let marketData = null;
+  let marketSelectedProv = localStorage.getItem('nottaid_market_prov') || '00';
+  let marketSelectedCat = 'Semua';
+
+  $('#marketProvSelect')?.addEventListener('change', (e) => {
+    marketSelectedProv = e.target.value || '00';
+    localStorage.setItem('nottaid_market_prov', marketSelectedProv);
+    loadMarketPrices(false);
+  });
+
+  async function loadMarketPrices(forceRefresh = false) {
+    const grid = $('#marketPricesGrid');
+    const btn = $('#btnRefreshMarket');
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = forceRefresh ? 'Menarik SP2KP...' : 'Memuat...';
+    }
+    if (!marketData && grid) {
+      grid.innerHTML = '<div class="empty-state">Mengambil harga terbaru dari SP2KP Kemendag...</div>';
+    }
+    try {
+      const res = forceRefresh
+        ? await api('/market-prices/refresh', { method: 'POST', body: JSON.stringify({ provinsi: marketSelectedProv }) })
+        : await api(`/market-prices?provinsi=${encodeURIComponent(marketSelectedProv)}`);
+      marketData = res;
+      if (res.provinsi) {
+        marketSelectedProv = res.provinsi;
+      }
+      renderMarketPrices();
+      if (forceRefresh) showToast('Harga pasar SP2KP diperbarui.');
+    } catch (err) {
+      if (grid) grid.innerHTML = `<div class="empty-state">Gagal memuat harga pasar: ${esc(err.message)}</div>`;
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = 'Perbarui';
+      }
+    }
+  }
+
+  function renderMarketPrices() {
+    const grid = $('#marketPricesGrid');
+    const sel = $('#marketProvSelect');
+    const sub = $('#marketMetaSub');
+    const pill = $('#marketSyncPill');
+    if (!grid || !marketData) return;
+
+    if (sel && Array.isArray(marketData.provinces) && marketData.provinces.length) {
+      const curHtml = marketData.provinces
+        .map((p) => `<option value="${esc(p.kode)}"${p.kode === marketSelectedProv ? ' selected' : ''}>${esc(p.nama)}</option>`)
+        .join('');
+      if (sel.dataset.renderedCount !== String(marketData.provinces.length)) {
+        sel.innerHTML = curHtml;
+        sel.dataset.renderedCount = String(marketData.provinces.length);
+      }
+      sel.value = marketSelectedProv;
+    }
+
+    if (sub) {
+      const dt = marketData.price_date ? `Data ${marketData.price_date}` : 'SP2KP Kemendag RI';
+      const upd = marketData.updated_at ? ` · Update ${marketData.updated_at}` : '';
+      sub.textContent = `SP2KP Kemendag · ${dt}${upd}`;
+    }
+    if (pill) {
+      pill.textContent = 'Auto 05.00 WIB · 0 Token';
+    }
+
+    const allItems = marketData.items || [];
+    const items = marketSelectedCat === 'Semua'
+      ? allItems
+      : allItems.filter((x) => x.category === marketSelectedCat);
+
+    if (!items.length) {
+      grid.innerHTML = '<div class="empty-state">Belum ada data harga pasar. Ketuk Perbarui untuk menarik dari SP2KP.</div>';
+      return;
+    }
+
+    grid.innerHTML = items.map((it) => {
+      const pct = Number(it.change_pct || 0);
+      let trendCls = 'flat';
+      let trendTxt = 'Stabil';
+      if (pct > 0.25) {
+        trendCls = 'up';
+        trendTxt = `▲ +${pct.toFixed(1)}%`;
+      } else if (pct < -0.25) {
+        trendCls = 'down';
+        trendTxt = `▼ ${pct.toFixed(1)}%`;
+      }
+      const catKey = String(it.category || 'sembako').toLowerCase();
+      return `<div class="market-card">
+        <div class="market-card-top">
+          <span class="market-cat-tag cat-${esc(catKey)}">${esc(it.category)}</span>
+          <span class="market-trend ${trendCls}">${trendTxt}</span>
+        </div>
+        <div class="market-name">${esc(it.name)}</div>
+        <div class="market-price-row">
+          <strong class="market-price num">${fmtRp(it.price)}</strong>
+          <span class="market-unit">/${esc(it.unit || 'kg')}</span>
+        </div>
+        <div class="market-card-foot">
+          <span class="market-prev">Lalu: ${fmtRp(it.prev_price)}</span>
+          <button type="button" class="btn-market-add" data-market-add-shop="1" data-market-name="${esc(it.name)}" data-market-price="${Math.round(it.price)}" data-market-unit="${esc(it.unit || 'kg')}">+ Belanja</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
 
   async function initApp() {
     const magicWa = urlParams.get('wa');
