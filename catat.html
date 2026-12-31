@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Catat Notta — Catat Pengeluaran Cepat</title>
+  <meta name="theme-color" content="#00AA5B" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Catat Notta" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest-catat.webmanifest" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F4F7FA;
+      --card: #FFFFFF;
+      --mint: #00AA5B;
+      --mint-dark: #008A48;
+      --mint-soft: #E6F8EE;
+      --text: #0F172A;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --danger: #EF4444;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap {
+      max-width: 460px;
+      margin: 0 auto;
+      padding: calc(18px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand img {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      object-fit: cover;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .brand small {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .dash-link {
+      text-decoration: none;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--mint-dark);
+      background: var(--mint-soft);
+      padding: 7px 12px;
+      border-radius: 999px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+    }
+    .today-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: linear-gradient(135deg, #00AA5B 0%, #008A48 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 13px 16px;
+    }
+    .today-bar small {
+      display: block;
+      font-size: 0.72rem;
+      opacity: 0.88;
+      font-weight: 600;
+    }
+    .today-bar strong {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .space-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .prompt-lbl {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 0 0 10px;
+    }
+    .smart-input {
+      width: 100%;
+      font-family: inherit;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text);
+      background: #F8FAFC;
+      border: 2px solid #CBD5E1;
+      border-radius: 16px;
+      padding: 16px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+    .smart-input:focus {
+      background: #fff;
+      border-color: var(--mint);
+      box-shadow: 0 0 0 4px rgba(0, 170, 91, 0.15);
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .chip {
+      border: 1px solid #DCE4EE;
+      background: #fff;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip:active { background: var(--mint-soft); border-color: var(--mint); }
+    .submit-btn {
+      width: 100%;
+      margin-top: 14px;
+      border: none;
+      border-radius: 16px;
+      padding: 15px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(135deg, var(--mint) 0%, var(--mint-dark) 100%);
+      cursor: pointer;
+      box-shadow: 0 10px 22px rgba(0, 170, 91, 0.28);
+    }
+    .submit-btn:disabled { opacity: 0.6; cursor: wait; }
+    .result-box {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      background: var(--mint-soft);
+      color: #065F46;
+      border: 1px solid #A7F3D0;
+    }
+    .result-box.err {
+      background: #FEF2F2;
+      color: #991B1B;
+      border-color: #FECACA;
+    }
+    .result-box.show { display: block; }
+    .recent-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .recent-head h2 {
+      margin: 0;
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+    .tx-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid #F1F5F9;
+    }
+    .tx-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .tx-left { min-width: 0; }
+    .tx-name {
+      font-size: 0.9rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tx-meta {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .tx-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .tx-amt {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .tx-amt.income { color: var(--mint-dark); }
+    .del-btn {
+      border: none;
+      background: #F1F5F9;
+      color: var(--muted);
+      border-radius: 8px;
+      width: 28px;
+      height: 28px;
+      cursor: pointer;
+      font-size: 0.78rem;
+    }
+    .del-btn:hover { background: #FEE2E2; color: var(--danger); }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <img src="./logo-nottaid.png" alt="NottaID" />
+        <div>
+          <h1>Catat Cepat</h1>
+          <small id="acctLabel">Otomatis pilih kategori</small>
+        </div>
+      </div>
+      <a class="dash-link" href="./">Dashboard →</a>
+    </header>
+
+    <section class="today-bar">
+      <div>
+        <small>Pengeluaran Hari Ini</small>
+        <strong id="todayTotal">Rp0</strong>
+      </div>
+      <span id="spaceLabel" class="space-pill">Memuat...</span>
+    </section>
+
+    <section class="card">
+      <p class="prompt-lbl">Ketik santai, kategori &amp; kantong langsung dipilih otomatis:</p>
+      <form id="quickForm">
+        <input
+          id="smartInput"
+          class="smart-input"
+          type="text"
+          required
+          autofocus
+          autocomplete="off"
+          enterkeyhint="done"
+          placeholder="Misal: makan 25k"
+        />
+        <div class="chips">
+          <button type="button" class="chip" data-fill="makan 25k">🍜 makan 25k</button>
+          <button type="button" class="chip" data-fill="kopi 20k">☕ kopi 20k</button>
+          <button type="button" class="chip" data-fill="bensin 35k">⛽ bensin 35k</button>
+          <button type="button" class="chip" data-fill="parkir 5k">🅿️ parkir 5k</button>
+        </div>
+        <button id="submitBtn" class="submit-btn" type="submit">Simpan Otomatis</button>
+      </form>
+      <div id="resultBox" class="result-box"></div>
+    </section>
+
+    <section class="card">
+      <div class="recent-head">
+        <h2>Terbaru Tercatat</h2>
+        <small id="brakeInfo" style="color:var(--muted);font-weight:600;font-size:0.75rem"></small>
+      </div>
+      <div id="recentList" style="font-size:0.84rem;color:var(--muted)">Memuat...</div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const qs = new URLSearchParams(window.location.search);
+      let phone = qs.get('wa') || localStorage.getItem('nottaid_phone') || '6282323647474';
+      localStorage.setItem('nottaid_phone', phone);
+      let spaceId = Number(qs.get('space_id') || localStorage.getItem('nottaid_space_id') || 0) || null;
+
+      const API_BASE = window.location.hostname.endsWith('github.io')
+        ? 'https://9router.tail15f841.ts.net:8443/nottaid/api'
+        : './api';
+
+      const $ = (s) => document.querySelector(s);
+      const input = $('#smartInput');
+      const btn = $('#submitBtn');
+      const resultBox = $('#resultBox');
+
+      function fmtRp(n) {
+        const v = Math.round(Number(n) || 0);
+        return (v < 0 ? '-' : '') + 'Rp' + Math.abs(v).toLocaleString('id-ID');
+      }
+      function esc(s) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+      function showResult(msg, isErr = false) {
+        resultBox.textContent = msg;
+        resultBox.className = 'result-box show' + (isErr ? ' err' : '');
+      }
+
+      async function api(path, opts = {}) {
+        const res = await fetch(API_BASE + path, {
+          headers: { 'Content-Type': 'application/json' },
+          ...opts,
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Gagal menghubungi server');
+        return data;
+      }
+
+      function render(st) {
+        if (!st) return;
+        spaceId = st.active_space?.id || spaceId || 1;
+        localStorage.setItem('nottaid_space_id', String(spaceId));
+        if (st.account?.phone) {
+          phone = st.account.phone;
+          localStorage.setItem('nottaid_phone', phone);
+          $('#acctLabel').textContent = `${st.account.name} · +${st.account.phone}`;
+        }
+        $('#spaceLabel').textContent = st.active_space?.name || 'Ruang Aktif';
+        $('#todayTotal').textContent = fmtRp(st.summary?.today_expense || 0);
+        $('#brakeInfo').textContent = `Batas ${fmtRp(st.summary?.daily_limit || 150000)}/hari`;
+
+        const txs = (st.transactions || []).slice(0, 5);
+        $('#recentList').innerHTML = txs.length
+          ? txs.map((tx) => `
+            <div class="tx-item">
+              <div class="tx-left">
+                <div class="tx-name">${esc(tx.pocket_icon)} ${esc(tx.description)}</div>
+                <div class="tx-meta">${esc(tx.pocket_name)} · ${esc(tx.date)} ${esc(tx.time)}</div>
+              </div>
+              <div class="tx-right">
+                <span class="tx-amt ${tx.type}">${tx.type === 'income' ? '+' : '-'}${fmtRp(tx.amount)}</span>
+                <button class="del-btn" type="button" title="Hapus" data-del="${tx.id}">✕</button>
+              </div>
+            </div>`).join('')
+          : 'Belum ada transaksi.';
+      }
+
+      async function bootstrap() {
+        const p = new URLSearchParams({ phone });
+        if (spaceId) p.set('space_id', String(spaceId));
+        const st = await api('/bootstrap?' + p.toString());
+        render(st);
+      }
+
+      document.querySelectorAll('[data-fill]').forEach((c) => {
+        c.addEventListener('click', () => {
+          input.value = c.dataset.fill;
+          input.focus();
+        });
+      });
+
+      $('#recentList').addEventListener('click', async (e) => {
+        const b = e.target.closest('[data-del]');
+        if (!b) return;
+        try {
+          const res = await api(`/transactions/${b.dataset.del}?phone=${encodeURIComponent(phone)}`, { method: 'DELETE' });
+          render(res.state);
+          showResult('Transaksi dihapus.');
+        } catch (err) {
+          showResult(err.message, true);
+        }
+      });
+
+      $('#quickForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const raw = input.value.trim();
+        if (!raw) return;
+        btn.disabled = true;
+        btn.textContent = 'Menyimpan...';
+        try {
+          const res = await api('/transactions/quick', {
+            method: 'POST',
+            body: JSON.stringify({ space_id: spaceId || 1, phone, text: raw }),
+          });
+          render(res.state);
+          input.value = '';
+          const items = res.items || [];
+          if (items.length === 1) {
+            showResult(`✅ Tercatat: ${items[0].description} ${fmtRp(items[0].amount)} → ${items[0].pocket}`);
+          } else {
+            showResult(`✅ ${items.length} transaksi tercatat otomatis!`);
+          }
+          input.focus();
+        } catch (err) {
+          showResult(err.message, true);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Simpan Otomatis';
+        }
+      });
+
+      bootstrap().catch((err) => showResult(err.message, true));
+      setTimeout(() => input.focus(), 120);
+    })();
+  </script>
+</body>
+</html>

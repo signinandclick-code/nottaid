@@ -1,0 +1,26 @@
+{
+  "name": "Catat Cepat — NottaID",
+  "short_name": "Catat Notta",
+  "description": "Langsung ketik pengeluaran seperti makan 25k, kategori & kantong dipilih otomatis.",
+  "start_url": "./catat.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F8FAFC",
+  "theme_color": "#00AA5B",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
