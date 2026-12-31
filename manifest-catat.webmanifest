@@ -1,6 +1,6 @@
 {
-  "name": "Catat Cepat — NottaID",
-  "short_name": "Catat Notta",
+  "name": "NottaID",
+  "short_name": "NottaID",
   "description": "Langsung ketik pengeluaran seperti makan 25k, kategori & kantong dipilih otomatis.",
   "start_url": "./catat.html",
   "scope": "./",

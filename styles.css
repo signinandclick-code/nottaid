@@ -618,6 +618,21 @@ html, body {
 }
 
 /* Pockets (Bank Jago Kantong Style) */
+.pockets-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.pockets-head h2 { margin: 0 0 4px; }
+.pockets-head .muted { margin: 0; }
+.pockets-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
 .pockets-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -991,6 +1006,13 @@ html, body {
   .quick-grid { grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 12px 8px; }
   .quick-ico { width: 46px; height: 46px; border-radius: 15px; }
   .grid-2, .wa-layout, .pockets-grid, .compare-features { grid-template-columns: 1fr; }
+  html, body { touch-action: manipulation; }
+  input, select, textarea { font-size: 16px !important; }
+  .pockets-head { display: flex; flex-direction: column; align-items: stretch; gap: 10px; margin-bottom: 12px; }
+  .pockets-head h2 { margin: 0 0 2px; font-size: 1.05rem; }
+  .pockets-head .muted { margin: 0; font-size: 0.82rem; }
+  .pockets-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+  .pockets-actions .btn { width: 100%; justify-content: center; padding: 10px 12px; font-size: 0.82rem; border-radius: 12px; }
   .mobile-nav {
     display: grid;
     grid-template-columns: repeat(5, 1fr);

@@ -2,12 +2,12 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Catat Notta — Catat Pengeluaran Cepat</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>NottaID — Catat Pengeluaran Cepat</title>
   <meta name="theme-color" content="#00AA5B" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Catat Notta" />
+  <meta name="apple-mobile-web-app-title" content="NottaID" />
   <meta name="mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="./manifest-catat.webmanifest" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
@@ -36,6 +36,7 @@
       background: var(--bg);
       color: var(--text);
       -webkit-font-smoothing: antialiased;
+      touch-action: manipulation;
     }
     .wrap {
       max-width: 460px;
@@ -257,8 +258,8 @@
       <div class="brand">
         <img src="./logo-nottaid.png" alt="NottaID" />
         <div>
-          <h1>Catat Cepat</h1>
-          <small id="acctLabel">Otomatis pilih kategori</small>
+          <h1 id="greetTitle">Hi, Kevin</h1>
+          <small id="acctLabel">welcome to Notta ID</small>
         </div>
       </div>
       <a class="dash-link" href="./">Dashboard →</a>
@@ -350,8 +351,10 @@
         if (st.account?.phone) {
           phone = st.account.phone;
           localStorage.setItem('nottaid_phone', phone);
-          $('#acctLabel').textContent = `${st.account.name} · +${st.account.phone}`;
         }
+        const firstName = (st.account?.name || 'Kevin').trim().split(/\s+/)[0] || 'Kevin';
+        $('#greetTitle').textContent = `Hi, ${firstName}`;
+        $('#acctLabel').textContent = 'welcome to Notta ID';
         $('#spaceLabel').textContent = st.active_space?.name || 'Ruang Aktif';
         $('#todayTotal').textContent = fmtRp(st.summary?.today_expense || 0);
         $('#brakeInfo').textContent = `Batas ${fmtRp(st.summary?.daily_limit || 150000)}/hari`;

@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>NottaID — Keuangan Rumah Tangga, Bot WhatsApp & Asisten AI</title>
   <meta name="theme-color" content="#00AA5B" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=14" />
+  <link rel="stylesheet" href="./styles.css?v=15" />
 </head>
 <body>
   <div class="app-shell">
@@ -216,13 +216,13 @@
 
       <!-- VIEW 2: HOUSEHOLD & POCKETS -->
       <section id="view-household" class="view">
-        <div class="card-head mb-sm">
+        <div class="pockets-head">
           <div>
             <h2>Kantong Anggaran</h2>
             <p class="muted">Pisahkan dana ke tiap pos supaya sisa anggaran selalu aman.</p>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button id="btnJoinSpace" class="btn btn-ghost btn-sm">🔗 Gabung Kode Ruang</button>
+          <div class="pockets-actions">
+            <button id="btnJoinSpace" class="btn btn-soft btn-sm">Gabung Ruang</button>
             <button id="btnAddPocket" class="btn btn-primary btn-sm">+ Tambah Kantong</button>
           </div>
         </div>
@@ -485,6 +485,6 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="./app.js?v=14"></script>
+  <script src="./app.js?v=15"></script>
 </body>
 </html>
