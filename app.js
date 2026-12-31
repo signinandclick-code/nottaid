@@ -678,7 +678,7 @@
         <div class="quick-smart-examples">
           <button type="button" class="wa-chip" data-quick-fill="makan 25k">makan 25k</button>
           <button type="button" class="wa-chip" data-quick-fill="bensin 35k">bensin 35k</button>
-          <button type="button" class="wa-chip" data-quick-fill="kopi 20k sama parkir 5k">kopi 20k + parkir 5k</button>
+          <button type="button" class="wa-chip" data-quick-fill="kopi 20k parkir 5k">kopi 20k parkir 5k</button>
         </div>
         <button id="quickSmartSubmit" type="submit" class="btn btn-primary" style="width:100%;margin-top:12px">Simpan Otomatis</button>
       </form>`
