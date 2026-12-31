@@ -23,6 +23,29 @@
     return `${sign}Rp${Math.abs(n).toLocaleString('id-ID')}`;
   }
 
+  function pocketSvg(name) {
+    const n = String(name || '').toLowerCase();
+    if (n.includes('makan') || n.includes('kopi') || n.includes('jajan')) {
+      return '<svg class="pocket-ico-svg" viewBox="0 0 24 24" fill="none" stroke="#EA580C" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10h11v4a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5v-4Z" fill="#FFEDD5"/><path d="M16 11h1.8a2.2 2.2 0 0 1 0 4.4H16M8 6.5v1.5M12 6.5v1.5"/></svg>';
+    }
+    if (n.includes('transport') || n.includes('bensin') || n.includes('ojol')) {
+      return '<svg class="pocket-ico-svg" viewBox="0 0 24 24" fill="none" stroke="#0284C7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 14.5 6.8 9a2 2 0 0 1 1.9-1.4h6.6a2 2 0 0 1 1.9 1.4l1.8 5.5v3.5h-2v-1.5H7V18H5v-3.5Z" fill="#E0F2FE"/><circle cx="8" cy="14" r="1" fill="#0284C7"/><circle cx="16" cy="14" r="1" fill="#0284C7"/></svg>';
+    }
+    if (n.includes('tagihan') || n.includes('utilitas') || n.includes('listrik')) {
+      return '<svg class="pocket-ico-svg" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3.5 6 13h5l-1 7.5 8-10h-5l0-7Z" fill="#EDE9FE"/></svg>';
+    }
+    if (n.includes('pokok') || n.includes('kebutuhan') || n.includes('belanja')) {
+      return '<svg class="pocket-ico-svg" viewBox="0 0 24 24" fill="none" stroke="#009B52" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 11a2 2 0 0 1-2 1.8H9A2 2 0 0 1 7 19L6 8Z" fill="#DCFCE7"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>';
+    }
+    if (n.includes('hiburan') || n.includes('hobi')) {
+      return '<svg class="pocket-ico-svg" viewBox="0 0 24 24" fill="none" stroke="#DB2777" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 14.1 9.4 20 11.5l-5.9 2.1L12 19.5l-2.1-5.9L4 11.5l5.9-2.1L12 3.5Z" fill="#FCE7F3"/></svg>';
+    }
+    if (n.includes('tabung') || n.includes('darurat')) {
+      return '<svg class="pocket-ico-svg" viewBox="0 0 24 24" fill="none" stroke="#0D9488" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 5 6.5v5.3c0 4.5 3 7.6 7 8.7 4-1.1 7-4.2 7-8.7V6.5l-7-3Z" fill="#CCFBF1"/><path d="m9.2 12 1.9 2 3.9-4"/></svg>';
+    }
+    return '<svg class="pocket-ico-svg" viewBox="0 0 24 24" fill="none" stroke="#009B52" stroke-width="1.9"><rect x="3.5" y="6.5" width="17" height="12.5" rx="3" fill="#DCFCE7"/><path d="M15 11.2h5.5v3.2H15a1.6 1.6 0 0 1 0-3.2Z"/></svg>';
+  }
+
   function esc(str) {
     return String(str || '')
       .replace(/&/g, '&amp;')
@@ -180,7 +203,7 @@
       const splitBadge = tx.split_type === 'equal' ? '<span class="badge badge-cyan">Patungan</span>' : '';
       return `
         <div class="tx-row">
-          <div class="tx-ico">${esc(tx.pocket_icon)}</div>
+          <div class="tx-ico">${pocketSvg(tx.pocket_name)}</div>
           <div>
             <div class="tx-title">${esc(tx.description)}</div>
             <div class="tx-meta">
@@ -192,7 +215,7 @@
             </div>
           </div>
           <div class="tx-amt num ${tx.type}">${sign}${fmtRp(tx.amount)}</div>
-          <button class="btn-icon" title="Hapus transaksi" data-del-tx="${tx.id}">🗑️</button>
+          <button class="btn-icon" title="Hapus transaksi" data-del-tx="${tx.id}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M7 7l1 12a1.5 1.5 0 0 0 1.5 1.4h5a1.5 1.5 0 0 0 1.5-1.4L17 7"/></svg></button>
         </div>`;
     }).join('') || '<p class="muted">Belum ada transaksi di ruang ini.</p>';
   }
@@ -254,7 +277,7 @@
         return `
           <article class="pocket-card">
             <div class="pocket-top">
-              <div class="pocket-name"><span>${esc(p.icon)}</span><span>${esc(p.name)}</span></div>
+              <div class="pocket-name"><span>${pocketSvg(p.name)}</span><span>${esc(p.name)}</span></div>
               <button class="link-btn" data-edit-pocket="${p.id}">Atur kuota</button>
             </div>
             <div class="progress-track">
@@ -469,9 +492,9 @@
           />
         </div>
         <div class="quick-smart-examples">
-          <button type="button" class="wa-chip" data-quick-fill="makan 25k">🍜 makan 25k</button>
-          <button type="button" class="wa-chip" data-quick-fill="bensin 35k">⛽ bensin 35k</button>
-          <button type="button" class="wa-chip" data-quick-fill="kopi 20k sama parkir 5k">☕ kopi 20k + parkir 5k</button>
+          <button type="button" class="wa-chip" data-quick-fill="makan 25k">makan 25k</button>
+          <button type="button" class="wa-chip" data-quick-fill="bensin 35k">bensin 35k</button>
+          <button type="button" class="wa-chip" data-quick-fill="kopi 20k sama parkir 5k">kopi 20k + parkir 5k</button>
         </div>
         <button id="quickSmartSubmit" type="submit" class="btn btn-primary" style="width:100%;margin-top:12px">Simpan Otomatis</button>
       </form>`
@@ -890,6 +913,8 @@
   $('#btnJoinSpace')?.addEventListener('click', openJoinSpaceModal);
   // Super-app quick action tiles & privacy balance toggle
   let hideBalance = false;
+  const EYE_OPEN_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/></svg>';
+  const EYE_OFF_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 10.6a2.8 2.8 0 0 0 3.8 3.8M9.9 5.2A9.8 9.8 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a16.5 16.5 0 0 1-3.1 4.1M6.3 6.3A16.5 16.5 0 0 0 2.5 12s3.5 6.5 9.5 6.5c1.5 0 2.9-.4 4.1-1"/></svg>';
   $('#btnTogglePrivacy')?.addEventListener('click', () => {
     hideBalance = !hideBalance;
     const netEl = $('#kpiNet');
@@ -897,9 +922,9 @@
     if (hideBalance) {
       if (netEl) netEl.textContent = 'Rp••••••••';
       if (expEl) expEl.textContent = 'Rp••••••';
-      $('#btnTogglePrivacy').textContent = '🙈';
+      $('#btnTogglePrivacy').innerHTML = EYE_OFF_SVG;
     } else {
-      $('#btnTogglePrivacy').textContent = '👁️';
+      $('#btnTogglePrivacy').innerHTML = EYE_OPEN_SVG;
       if (state) renderDashboard();
     }
   });

@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=9" />
+  <link rel="stylesheet" href="./styles.css?v=10" />
 </head>
 <body>
   <div class="app-shell">
@@ -41,20 +41,20 @@
 
       <nav class="nav-list" aria-label="Menu Utama">
         <button class="nav-btn active" data-view="dashboard">
-          <span class="nav-ico">🏠</span><span>Beranda</span>
+          <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none"><path class="ico-fill" d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-4v-5.2a1.3 1.3 0 0 0-1.3-1.3h-2.4a1.3 1.3 0 0 0-1.3 1.3v5.2h-4A1.5 1.5 0 0 1 4 19v-8.5Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg></span><span>Beranda</span>
         </button>
         <button class="nav-btn" data-view="household">
-          <span class="nav-ico">👛</span><span>Kantong & Patungan</span>
+          <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none"><rect class="ico-fill" x="3.5" y="6.5" width="17" height="12.5" rx="3" stroke="currentColor" stroke-width="1.9"/><path d="M15 11.2h5.5v3.2H15a1.6 1.6 0 0 1 0-3.2Z" stroke="currentColor" stroke-width="1.9"/></svg></span><span>Kantong &amp; Patungan</span>
         </button>
         <button class="nav-btn" data-view="whatsapp">
-          <span class="nav-ico">💬</span><span>Bot WhatsApp</span>
+          <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none"><path class="ico-fill" d="M4 11.5C4 7.36 7.58 4 12 4s8 3.36 8 7.5-3.58 7.5-8 7.5c-1.15 0-2.25-.22-3.25-.63L5 19.5l1.02-3.15C4.74 15.05 4 13.36 4 11.5Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="9.2" cy="11.5" r="1" fill="currentColor"/><circle cx="12" cy="11.5" r="1" fill="currentColor"/><circle cx="14.8" cy="11.5" r="1" fill="currentColor"/></svg></span><span>Bot WhatsApp</span>
           <span class="pill-live">Live</span>
         </button>
         <button class="nav-btn" data-view="ai">
-          <span class="nav-ico">✨</span><span>Asisten AI</span>
+          <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none"><path class="ico-fill" d="M12 3.5 14.1 9.4 20 11.5l-5.9 2.1L12 19.5l-2.1-5.9L4 11.5l5.9-2.1L12 3.5Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg></span><span>Asisten AI</span>
         </button>
         <button class="nav-btn" data-view="compare">
-          <span class="nav-ico">⚡</span><span>Kenapa NottaID</span>
+          <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none"><circle class="ico-fill" cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.9"/><path d="M12 11v5M12 8h.01" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg></span><span>Kenapa NottaID</span>
         </button>
       </nav>
 
@@ -87,9 +87,9 @@
         </div>
         <div class="topbar-actions">
           <select id="mobileSpaceSelect" class="space-select mobile-only" aria-label="Pilih Ruang"></select>
-          <button id="btnSwitchAccountMobile" class="btn btn-ghost btn-sm mobile-only" type="button">📱 WA</button>
-          <button id="btnInstallApp" class="btn btn-ghost btn-sm" type="button">📲 Pasang di HP</button>
-          <button id="btnOpenQuickAdd" class="btn btn-primary">+ Catat Cepat</button>
+          <button id="btnSwitchAccountMobile" class="btn btn-ghost btn-sm mobile-only" type="button"><svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5C4 7.36 7.58 4 12 4s8 3.36 8 7.5-3.58 7.5-8 7.5c-1.15 0-2.25-.22-3.25-.63L5 19.5l1.02-3.15C4.74 15.05 4 13.36 4 11.5Z"/></svg> WA</button>
+          <button id="btnInstallApp" class="btn btn-ghost btn-sm" type="button"><svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2.2"/><path d="M12 8v6m0 0-2.2-2.2M12 14l2.2-2.2"/></svg> Pasang di HP</button>
+          <button id="btnOpenQuickAdd" class="btn btn-primary"><svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg> Catat Cepat</button>
         </div>
       </header>
 
@@ -99,8 +99,8 @@
         <div class="hero-wallet">
           <div class="hero-wallet-main">
             <div class="hero-top-row">
-              <span class="hero-chip">💎 NottaID Wallet</span>
-              <button id="btnTogglePrivacy" class="hero-eye-btn" type="button" title="Sembunyikan/tampilkan saldo">👁️</button>
+              <span class="hero-chip"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="6.5" width="17" height="12.5" rx="3" fill="rgba(255,255,255,0.2)"/><rect x="14.5" y="11" width="6" height="3.8" rx="1.5" fill="#fff"/></svg> NottaID Wallet</span>
+              <button id="btnTogglePrivacy" class="hero-eye-btn" type="button" title="Sembunyikan/tampilkan saldo" aria-label="Sembunyikan atau tampilkan saldo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/></svg></button>
             </div>
             <span class="hero-label">Arus Kas Bersih Bulan Ini</span>
             <strong id="kpiNet" class="hero-balance num">Rp0</strong>
@@ -109,13 +109,13 @@
 
           <div class="hero-wallet-stats">
             <div class="hero-glass-stat">
-              <span class="hero-stat-label">💸 Total Pengeluaran</span>
+              <span class="hero-stat-label"><svg class="hero-stat-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5" fill="rgba(255,255,255,0.18)"/><path d="M9 15l6-6M10 9h5v5"/></svg> Total Pengeluaran</span>
               <strong id="kpiExpense" class="hero-stat-val num">Rp0</strong>
               <span id="kpiBurnSub" class="hero-stat-sub">Rata-rata harian</span>
             </div>
             <div class="hero-glass-stat">
               <div class="row-between">
-                <span class="hero-stat-label">🛡️ Skor Finansial</span>
+                <span class="hero-stat-label"><svg class="hero-stat-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 5 6.5v5.3c0 4.5 3 7.6 7 8.7 4-1.1 7-4.2 7-8.7V6.5l-7-3Z" fill="rgba(255,255,255,0.18)"/><path d="m9.2 12 1.9 2 3.9-4"/></svg> Skor Finansial</span>
                 <span id="kpiHealthBadge" class="hero-health-pill">Stabil</span>
               </div>
               <strong id="kpiHealth" class="hero-stat-val num">0</strong>
@@ -124,30 +124,30 @@
           </div>
         </div>
 
-        <!-- Super-App Quick Action Grid -->
+        <!-- Super-App Quick Action Grid (Custom Duotone SVGs - Opsi A) -->
         <div class="quick-grid mt-md">
           <button class="quick-tile" type="button" data-quick-action="add">
-            <span class="quick-ico ico-green">＋</span>
+            <span class="quick-ico ico-green"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
             <span class="quick-lbl">Catat Cepat</span>
           </button>
           <button class="quick-tile" type="button" data-goto="whatsapp">
-            <span class="quick-ico ico-wa">💬</span>
+            <span class="quick-ico ico-wa"><svg viewBox="0 0 24 24" fill="none"><path d="M4 11.5C4 7.36 7.58 4 12 4s8 3.36 8 7.5-3.58 7.5-8 7.5c-1.15 0-2.25-.22-3.25-.63L5 19.5l1.02-3.15C4.74 15.05 4 13.36 4 11.5Z" fill="rgba(255,255,255,0.22)" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="9.2" cy="11.5" r="1.2" fill="#fff"/><circle cx="12" cy="11.5" r="1.2" fill="#fff"/><circle cx="14.8" cy="11.5" r="1.2" fill="#fff"/></svg></span>
             <span class="quick-lbl">Bot WA</span>
           </button>
           <button class="quick-tile" type="button" data-quick-action="qr">
-            <span class="quick-ico ico-teal">📲</span>
+            <span class="quick-ico ico-teal"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><rect x="7.5" y="7.5" width="3.5" height="3.5" rx="0.8" fill="rgba(255,255,255,0.28)"/><rect x="13" y="7.5" width="3.5" height="3.5" rx="0.8" fill="rgba(255,255,255,0.28)"/><rect x="7.5" y="13" width="3.5" height="3.5" rx="0.8" fill="rgba(255,255,255,0.28)"/><path d="M13.5 13.5h3v3"/></svg></span>
             <span class="quick-lbl">Scan QR WA</span>
           </button>
           <button class="quick-tile" type="button" data-goto="household">
-            <span class="quick-ico ico-blue">👛</span>
+            <span class="quick-ico ico-blue"><svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="6.5" width="17" height="12.5" rx="3" fill="rgba(255,255,255,0.2)" stroke="#fff" stroke-width="2"/><path d="M6.5 6.5V5.8A2.3 2.3 0 0 1 8.8 3.5h7.4a1.8 1.8 0 0 1 1.8 1.8v1.2" stroke="#fff" stroke-width="2" stroke-linecap="round"/><rect x="14.5" y="11" width="6" height="3.8" rx="1.5" fill="#fff"/><circle cx="16.4" cy="12.9" r="0.8" fill="#0284C7"/></svg></span>
             <span class="quick-lbl">Kantong</span>
           </button>
           <button class="quick-tile" type="button" data-goto="ai">
-            <span class="quick-ico ico-violet">✨</span>
+            <span class="quick-ico ico-violet"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5 14.1 9.4 20 11.5l-5.9 2.1L12 19.5l-2.1-5.9L4 11.5l5.9-2.1L12 3.5Z" fill="rgba(255,255,255,0.26)" stroke="#fff" stroke-width="1.9" stroke-linejoin="round"/><path d="M18.5 4.5v3M17 6h3" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg></span>
             <span class="quick-lbl">Tanya AI</span>
           </button>
           <button class="quick-tile" type="button" data-quick-action="brake">
-            <span class="quick-ico ico-orange">🔥</span>
+            <span class="quick-ico ico-orange"><svg viewBox="0 0 24 24" fill="none"><path d="M4.5 16.5a8 8 0 1 1 15 0" fill="rgba(255,255,255,0.2)" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M12 15.5l4-4.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="15.5" r="2" fill="#fff"/></svg></span>
             <span class="quick-lbl">Rem Harian</span>
           </button>
         </div>
@@ -156,7 +156,7 @@
         <article class="card brake-card mt-md">
           <div class="row-between">
             <div class="brake-title-row">
-              <span class="brake-badge-ico">🚦</span>
+              <span class="brake-badge-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#EA580C" stroke-width="2.1" stroke-linecap="round"><path d="M4.5 16.5a8 8 0 1 1 15 0" fill="#FED7AA"/><path d="M12 15.5l3.5-4"/><circle cx="12" cy="15.5" r="1.6" fill="#EA580C"/></svg></span>
               <div>
                 <span class="kpi-label">Rem Belanja Hari Ini</span>
                 <div class="brake-nums">
@@ -456,17 +456,17 @@
 
   <!-- Floating Quick Add Button -->
   <button id="fabQuickAdd" class="fab-quick-add" type="button" aria-label="Catat Pengeluaran Cepat" title="Catat Cepat (misal: makan 25k)">
-    <span class="fab-plus">＋</span>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
     <span class="fab-label">Catat</span>
   </button>
 
-  <!-- Mobile Bottom Navigation -->
+  <!-- Mobile Bottom Navigation (Custom Duotone SVGs - Opsi A) -->
   <nav class="mobile-nav" aria-label="Navigasi Mobile">
-    <button class="mnav-btn active" data-view="dashboard"><span>🏠</span><small>Beranda</small></button>
-    <button class="mnav-btn" data-view="household"><span>👛</span><small>Kantong</small></button>
-    <button class="mnav-btn" data-view="whatsapp"><span>💬</span><small>WhatsApp</small></button>
-    <button class="mnav-btn" data-view="ai"><span>✨</span><small>AI</small></button>
-    <button class="mnav-btn" data-view="compare"><span>⚡</span><small>Info</small></button>
+    <button class="mnav-btn active" data-view="dashboard"><span class="mnav-ico"><svg viewBox="0 0 24 24" fill="none"><path class="ico-fill" d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-4v-5.2a1.3 1.3 0 0 0-1.3-1.3h-2.4a1.3 1.3 0 0 0-1.3 1.3v5.2h-4A1.5 1.5 0 0 1 4 19v-8.5Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg></span><small>Beranda</small></button>
+    <button class="mnav-btn" data-view="household"><span class="mnav-ico"><svg viewBox="0 0 24 24" fill="none"><rect class="ico-fill" x="3.5" y="6.5" width="17" height="12.5" rx="3" stroke="currentColor" stroke-width="1.9"/><path d="M15 11.2h5.5v3.2H15a1.6 1.6 0 0 1 0-3.2Z" stroke="currentColor" stroke-width="1.9"/></svg></span><small>Kantong</small></button>
+    <button class="mnav-btn" data-view="whatsapp"><span class="mnav-ico"><svg viewBox="0 0 24 24" fill="none"><path class="ico-fill" d="M4 11.5C4 7.36 7.58 4 12 4s8 3.36 8 7.5-3.58 7.5-8 7.5c-1.15 0-2.25-.22-3.25-.63L5 19.5l1.02-3.15C4.74 15.05 4 13.36 4 11.5Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="9.2" cy="11.5" r="1" fill="currentColor"/><circle cx="12" cy="11.5" r="1" fill="currentColor"/><circle cx="14.8" cy="11.5" r="1" fill="currentColor"/></svg></span><small>WhatsApp</small></button>
+    <button class="mnav-btn" data-view="ai"><span class="mnav-ico"><svg viewBox="0 0 24 24" fill="none"><path class="ico-fill" d="M12 3.5 14.1 9.4 20 11.5l-5.9 2.1L12 19.5l-2.1-5.9L4 11.5l5.9-2.1L12 3.5Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg></span><small>AI</small></button>
+    <button class="mnav-btn" data-view="compare"><span class="mnav-ico"><svg viewBox="0 0 24 24" fill="none"><circle class="ico-fill" cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.9"/><path d="M12 11v5M12 8h.01" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg></span><small>Info</small></button>
   </nav>
 
   <!-- Modal -->
@@ -482,6 +482,6 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="./app.js?v=9"></script>
+  <script src="./app.js?v=10"></script>
 </body>
 </html>

@@ -286,10 +286,10 @@
           placeholder="Misal: makan 25k"
         />
         <div class="chips">
-          <button type="button" class="chip" data-fill="makan 25k">🍜 makan 25k</button>
-          <button type="button" class="chip" data-fill="kopi 20k">☕ kopi 20k</button>
-          <button type="button" class="chip" data-fill="bensin 35k">⛽ bensin 35k</button>
-          <button type="button" class="chip" data-fill="parkir 5k">🅿️ parkir 5k</button>
+          <button type="button" class="chip" data-fill="makan 25k">makan 25k</button>
+          <button type="button" class="chip" data-fill="kopi 20k">kopi 20k</button>
+          <button type="button" class="chip" data-fill="bensin 35k">bensin 35k</button>
+          <button type="button" class="chip" data-fill="parkir 5k">parkir 5k</button>
         </div>
         <button id="submitBtn" class="submit-btn" type="submit">Simpan Otomatis</button>
       </form>
@@ -361,7 +361,7 @@
           ? txs.map((tx) => `
             <div class="tx-item">
               <div class="tx-left">
-                <div class="tx-name">${esc(tx.pocket_icon)} ${esc(tx.description)}</div>
+                <div class="tx-name">${esc(tx.description)}</div>
                 <div class="tx-meta">${esc(tx.pocket_name)} · ${esc(tx.date)} ${esc(tx.time)}</div>
               </div>
               <div class="tx-right">

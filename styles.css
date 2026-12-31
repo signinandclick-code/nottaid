@@ -161,7 +161,23 @@ html, body {
   color: #007A42;
   font-weight: 700;
 }
-.nav-ico { font-size: 1.08rem; }
+.nav-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+.nav-ico svg, .mnav-ico svg { width: 21px; height: 21px; display: block; }
+.nav-ico .ico-fill, .mnav-ico .ico-fill { fill: transparent; transition: fill 0.16s ease; }
+.nav-btn.active .ico-fill, .mnav-btn.active .ico-fill { fill: #BBF7D0; }
+.btn-svg { width: 15px; height: 15px; vertical-align: -2px; margin-right: 3px; flex-shrink: 0; }
+.hero-stat-label { display: inline-flex; align-items: center; gap: 5px; }
+.hero-stat-svg { width: 15px; height: 15px; flex-shrink: 0; }
+.quick-ico svg { width: 26px; height: 26px; display: block; }
+.brake-badge-ico { background: #FFEDD5 !important; }
+.tx-ico svg, .pocket-ico-svg { width: 20px; height: 20px; display: block; }
 .pill-live {
   margin-left: auto;
   font-size: 0.68rem;
@@ -922,7 +938,7 @@ html, body {
   .sidebar { display: none; }
   .mobile-brand { display: flex; }
   .mobile-only { display: inline-block; max-width: 170px; }
-  .main-area { padding: 14px 14px 92px; }
+  .main-area { padding: calc(16px + env(safe-area-inset-top)) 14px calc(92px + env(safe-area-inset-bottom)); }
   .hero-wallet { grid-template-columns: 1fr; padding: 20px; border-radius: 22px; }
   .hero-balance { font-size: 2rem; }
   .quick-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 12px 8px; }
@@ -948,14 +964,14 @@ html, body {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 2px;
-    font-size: 1.15rem;
-    padding: 4px 0;
+    gap: 3px;
+    padding: 6px 0;
     border-radius: 12px;
     cursor: pointer;
     font-family: inherit;
-    font-weight: 600;
+    font-weight: 700;
   }
+  .mnav-ico { display: inline-flex; align-items: center; justify-content: center; height: 22px; }
   .mnav-btn small { font-size: 0.68rem; }
-  .mnav-btn.active { color: var(--mint); background: var(--mint-soft); font-weight: 800; }
+  .mnav-btn.active { color: #009B52; background: var(--mint-soft); font-weight: 800; }
 }

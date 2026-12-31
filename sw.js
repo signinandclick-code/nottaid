@@ -1,11 +1,13 @@
-const CACHE_NAME = 'nottaid-shell-v9';
+const CACHE_NAME = 'nottaid-shell-v10';
 const SHELL_ASSETS = [
   './',
-  './styles.css?v=9',
-  './app.js?v=9',
+  './styles.css?v=10',
+  './app.js?v=10',
+  './catat.html',
   './logo-nottaid.png',
   './icon-192.png',
-  './manifest.webmanifest'
+  './manifest.webmanifest',
+  './manifest-catat.webmanifest'
 ];
 
 self.addEventListener('install', (event) => {
@@ -24,7 +26,6 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
-  // Always hit live network for API calls
   if (url.pathname.includes('/api/')) return;
   event.respondWith(
     fetch(event.request).catch(() => caches.match(event.request))
