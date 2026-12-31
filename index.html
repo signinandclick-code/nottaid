@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=48" />
+  <link rel="stylesheet" href="./styles.css?v=49" />
 </head>
 <body>
   <div id="appSplash" class="splash-screen playing" role="presentation">
@@ -189,31 +189,31 @@
           </div>
         </div>
 
-        <!-- Super-App Quick Action Grid -->
+        <!-- Super-App Quick Action Grid (6 Menu Andalan) -->
         <div class="quick-grid mt-md">
-          <button class="quick-tile" type="button" data-quick-action="add">
-            <span class="quick-ico ico-green"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
-            <span class="quick-lbl">Catat Cepat</span>
-          </button>
-          <button class="quick-tile" type="button" data-quick-action="shortcut">
-            <span class="quick-ico ico-teal"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2.5" fill="rgba(255,255,255,0.22)"/><path d="M12 17.5h.01"/><path d="M3.5 9.5c1.2 1.2 1.2 3.8 0 5"/><path d="M20.5 9.5c-1.2 1.2-1.2 3.8 0 5"/></svg></span>
-            <span class="quick-lbl">Back Tap</span>
-          </button>
           <button class="quick-tile" type="button" data-quick-action="invest">
-            <span class="quick-ico ico-blue"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l5.5-5.5 3.8 3.5L20 8" /><path d="M15 8h5v5" /><circle cx="9.5" cy="11.5" r="1.5" fill="#fff"/></svg></span>
+            <span class="quick-ico ico-invest"><svg viewBox="0 0 24 24" fill="none"><path d="M4 17.5 9.2 12l3.8 3.2L19.5 7.5" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 7.5h4.5V12" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 20h16" stroke="rgba(255,255,255,0.45)" stroke-width="1.8" stroke-linecap="round"/><circle cx="9.2" cy="12" r="2" fill="#fff"/></svg></span>
             <span class="quick-lbl">Investasi</span>
           </button>
-          <button class="quick-tile" type="button" data-quick-action="shopping">
-            <span class="quick-ico ico-orange"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1.1 11a2 2 0 0 1-2 1.8H9.1a2 2 0 0 1-2-1.8L6 8Z" fill="rgba(255,255,255,0.22)"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg></span>
-            <span class="quick-lbl">Belanja</span>
+          <button class="quick-tile" type="button" data-quick-action="goals">
+            <span class="quick-ico ico-goal"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" fill="rgba(255,255,255,0.18)" stroke="#fff" stroke-width="2"/><circle cx="12" cy="12" r="4.4" stroke="#fff" stroke-width="1.9"/><circle cx="12" cy="12" r="1.7" fill="#fff"/><path d="M16.5 7.5 20 4m0 0h-3m3 0v3" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="quick-lbl">Target Goal</span>
           </button>
-          <button class="quick-tile" type="button" data-goto="maintenance">
-            <span class="quick-ico ico-violet"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4.5 16.5a1.8 1.8 0 0 0 2.5 2.5l4.8-4.8a4 4 0 0 0 5.4-5.4l-2.3 2.3-2.5-2.5 2.3-2.3Z" fill="rgba(255,255,255,0.22)"/></svg></span>
-            <span class="quick-lbl">Rumah</span>
+          <button class="quick-tile" type="button" data-quick-action="market">
+            <span class="quick-ico ico-market"><svg viewBox="0 0 24 24" fill="none"><path d="M6.5 9h11l-1.1 9.5a2 2 0 0 1-2 1.8H9.6a2 2 0 0 1-2-1.8L6.5 9Z" fill="rgba(255,255,255,0.22)" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M9.5 9V7a2.5 2.5 0 0 1 5 0v2" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M10.2 14.2c1.2-1.6 3-1.8 4.2-1.4-.3 1.4-1.3 2.7-2.8 2.9-.6.1-1.1-.1-1.4-.5Z" fill="#fff"/></svg></span>
+            <span class="quick-lbl">Harga Pasar</span>
           </button>
-          <button class="quick-tile" type="button" data-goto="berdua">
-            <span class="quick-ico ico-rose"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.5-7-10a4.2 4.2 0 0 1 7-3.1A4.2 4.2 0 0 1 19 10c0 5.5-7 10-7 10Z" fill="rgba(255,255,255,0.24)"/></svg></span>
-            <span class="quick-lbl">Kita</span>
+          <button class="quick-tile" type="button" data-quick-action="calendar">
+            <span class="quick-ico ico-calendar"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="5.5" width="16" height="14.5" rx="3.2" fill="rgba(255,255,255,0.2)" stroke="#fff" stroke-width="2"/><path d="M8.5 3.5v3.5M15.5 3.5v3.5M4 10h16" stroke="#fff" stroke-width="2" stroke-linecap="round"/><rect x="8" y="13" width="3.2" height="3.2" rx="1" fill="#fff"/><circle cx="15.2" cy="14.6" r="1.4" fill="rgba(255,255,255,0.8)"/></svg></span>
+            <span class="quick-lbl">Kalender</span>
+          </button>
+          <button class="quick-tile" type="button" data-quick-action="homecare">
+            <span class="quick-ico ico-homecare"><svg viewBox="0 0 24 24" fill="none"><path d="M4.5 11 12 4.5 19.5 11v7.8a1.7 1.7 0 0 1-1.7 1.7H6.2a1.7 1.7 0 0 1-1.7-1.7V11Z" fill="rgba(255,255,255,0.22)" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M9.8 20.5v-5.2a1.2 1.2 0 0 1 1.2-1.2h2a1.2 1.2 0 0 1 1.2 1.2v5.2" stroke="#fff" stroke-width="2"/><path d="M18.5 4.2v2.4M17.3 5.4h2.4" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/></svg></span>
+            <span class="quick-lbl">Perawatan Rumah</span>
+          </button>
+          <button class="quick-tile" type="button" data-quick-action="journal">
+            <span class="quick-ico ico-journal"><svg viewBox="0 0 24 24" fill="none"><path d="M5.5 4.5h11A2.5 2.5 0 0 1 19 7v12.5H7a2 2 0 0 0-2 2V6.5a2 2 0 0 1 2-2Z" fill="rgba(255,255,255,0.22)" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M5 19.5a2 2 0 0 1 2-2h12" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M12.2 13.8s-2.6-1.6-2.6-3.3a1.5 1.5 0 0 1 2.6-1 1.5 1.5 0 0 1 2.6 1c0 1.7-2.6 3.3-2.6 3.3Z" fill="#fff"/></svg></span>
+            <span class="quick-lbl">Jurnal</span>
           </button>
         </div>
 
@@ -938,6 +938,6 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="./app.js?v=48"></script>
+  <script src="./app.js?v=49"></script>
 </body>
 </html>

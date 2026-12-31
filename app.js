@@ -1331,6 +1331,10 @@
       on_bill_due: true,
       on_daily_recap: true,
       daily_recap_time: '20:00',
+      on_agenda: true,
+      on_maintenance: true,
+      on_market: true,
+      on_couple_activity: true,
     };
     openModal(
       'Notifikasi Notta',
@@ -1372,6 +1376,46 @@
             <span>Jam kirim harian (WIB)</span>
             <input id="npDailyTime" type="time" class="time-pill-input" value="${esc(np.daily_recap_time || '20:00')}" />
           </div>
+          <label class="setting-row">
+            <span class="setting-info">
+              <strong>Info Harga Pasar Pagi</strong>
+              <small>Sorotan kenaikan/penurunan sembako SP2KP (06:30)</small>
+            </span>
+            <span class="ios-switch">
+              <input id="npMarket" type="checkbox" ${np.on_market !== false ? 'checked' : ''} />
+              <span class="ios-slider"></span>
+            </span>
+          </label>
+          <label class="setting-row">
+            <span class="setting-info">
+              <strong>Agenda Kalender &amp; Tugas</strong>
+              <small>Pengingat acara H-1/Hari-H &amp; tugas jatuh tempo (07:30)</small>
+            </span>
+            <span class="ios-switch">
+              <input id="npAgenda" type="checkbox" ${np.on_agenda !== false ? 'checked' : ''} />
+              <span class="ios-slider"></span>
+            </span>
+          </label>
+          <label class="setting-row">
+            <span class="setting-info">
+              <strong>Servis, STNK &amp; Rawat Rumah</strong>
+              <small>Pengingat pajak STNK, sisa KM servis &amp; cuci AC (08:00)</small>
+            </span>
+            <span class="ios-switch">
+              <input id="npMaint" type="checkbox" ${np.on_maintenance !== false ? 'checked' : ''} />
+              <span class="ios-slider"></span>
+            </span>
+          </label>
+          <label class="setting-row">
+            <span class="setting-info">
+              <strong>Aktivitas Pasangan &amp; Target Goal</strong>
+              <small>Sapaan Kita &amp; selebrasi saat Target Goal tercapai</small>
+            </span>
+            <span class="ios-switch">
+              <input id="npCouple" type="checkbox" ${np.on_couple_activity !== false ? 'checked' : ''} />
+              <span class="ios-slider"></span>
+            </span>
+          </label>
           <label class="setting-row">
             <span class="setting-info">
               <strong>Tagihan Rutin</strong>
@@ -1463,6 +1507,10 @@
             on_brake: Boolean($('#npBrake')?.checked),
             on_tx_auto: Boolean($('#npTxAuto')?.checked),
             on_tx_all: Boolean($('#npTxAll')?.checked),
+            on_market: Boolean($('#npMarket')?.checked),
+            on_agenda: Boolean($('#npAgenda')?.checked),
+            on_maintenance: Boolean($('#npMaint')?.checked),
+            on_couple_activity: Boolean($('#npCouple')?.checked),
           }),
         });
         if (res.state) state = res.state;
@@ -2320,6 +2368,18 @@
       } else if (act === 'goals') {
         switchView('household');
         switchSubpanel('finance', 'goals');
+      } else if (act === 'market') {
+        switchView('schedule');
+        switchSubpanel('schedule', 'market');
+      } else if (act === 'calendar') {
+        switchView('schedule');
+        switchSubpanel('schedule', 'calendar');
+      } else if (act === 'homecare') {
+        switchView('maintenance');
+        switchSubpanel('home', 'homecare');
+      } else if (act === 'journal') {
+        switchView('berdua');
+        switchSubpanel('kita', 'journal');
       } else if (act === 'shopping') {
         switchView('schedule');
         switchSubpanel('schedule', 'shopping');
