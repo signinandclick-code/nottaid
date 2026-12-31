@@ -322,6 +322,13 @@
     $('#kpiBrakeSub').textContent = `${s.daily_brake_pct}% dari batas ${fmtRp(s.daily_limit)}`;
     setProgress($('#kpiBrakeBar'), s.daily_brake_pct);
 
+    const scCard = $('#shortcutPromoCard');
+    if (scCard) {
+      const dismissed = localStorage.getItem('nottaid_hide_sc_promo') === '1';
+      const connected = Boolean(state?.shortcut?.connected);
+      scCard.classList.toggle('hidden', dismissed || connected);
+    }
+
     $('#sidebarBrakePct').textContent = `${s.daily_brake_pct}%`;
     $('#sidebarBrakeText').textContent = `${fmtRp(s.today_expense)} / ${fmtRp(s.daily_limit)}`;
     setProgress($('#sidebarBrakeBar'), s.daily_brake_pct);
@@ -983,6 +990,15 @@
     if (e.target === $('#modalOverlay')) closeModal();
   });
 
+  $('#btnOpenShortcutGuide')?.addEventListener('click', () => {
+    openShortcutGuideModal();
+  });
+
+  $('#btnDismissShortcutPromo')?.addEventListener('click', () => {
+    localStorage.setItem('nottaid_hide_sc_promo', '1');
+    $('#shortcutPromoCard')?.classList.add('hidden');
+  });
+
   $('#btnEditBrake').addEventListener('click', () => {
     openModal(
       'Atur Rem Belanja Harian',
@@ -1258,9 +1274,13 @@
       <div class="sheet-section">
         <div class="sheet-head">
           <h4 class="sheet-title">Back Tap iPhone (QRIS)</h4>
-          <span class="badge badge-cyan">Siap Pakai</span>
+          <span class="badge ${state?.shortcut?.connected ? 'badge-mint' : 'badge-cyan'}">${state?.shortcut?.connected ? `Aktif · ${state.shortcut.tx_count}x` : 'Siap Dipasang'}</span>
         </div>
-        <p class="sheet-sub">Ketuk belakang iPhone 2x setelah bayar untuk kirim struk otomatis ke Notta.</p>
+        <p class="sheet-sub">Ketuk belakang iPhone 2× setelah bayar untuk kirim struk otomatis ke akunmu.</p>
+        <div style="display:flex;gap:8px;margin-bottom:10px">
+          <a href="${esc(state?.shortcut?.icloud_url || 'https://www.icloud.com/shortcuts/20b3f591ce1645ad8ea3664668fec1b5')}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="flex:1;justify-content:center;text-decoration:none;border-radius:11px">Pasang Shortcut ↗</a>
+          <button id="btnOpenScGuideFromNotify" type="button" class="btn btn-soft btn-sm" style="border-radius:11px">Panduan 3 Langkah</button>
+        </div>
         <div class="copy-field">
           <label for="scWebhookUrl">URL Webhook</label>
           <div class="copy-row">
@@ -1269,7 +1289,7 @@
           </div>
         </div>
         <div class="copy-field">
-          <label for="scTokenVal">Token Rahasia</label>
+          <label for="scTokenVal">Token Pribadi</label>
           <div class="copy-row">
             <input id="scTokenVal" type="text" readonly class="copy-input" value="${esc(state?.shortcut?.token || '')}" />
             <button id="btnCopyScToken" type="button" class="btn btn-soft copy-btn">Salin</button>
@@ -1277,6 +1297,10 @@
         </div>
       </div>`
     );
+
+    $('#btnOpenScGuideFromNotify')?.addEventListener('click', () => {
+      openShortcutGuideModal();
+    });
 
     $('#btnSaveNotifyPrefs')?.addEventListener('click', async () => {
       const btn = $('#btnSaveNotifyPrefs');
@@ -1560,6 +1584,17 @@
           <span class="profile-chevron">›</span>
         </button>
 
+        <button id="pmShortcutGuide" type="button" class="profile-menu-btn">
+          <span class="profile-menu-left">
+            <span class="profile-menu-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 18h.01"/><path d="M2 9c1.5 1.5 1.5 4.5 0 6"/><path d="M22 9c-1.5 1.5-1.5 4.5 0 6"/></svg></span>
+            <span class="profile-menu-text">
+              <strong>Catat Otomatis (Back Tap iPhone)</strong>
+              <small>${state?.shortcut?.connected ? `Aktif · ${state.shortcut.tx_count} transaksi tercatat` : 'Pasang pintasan 2× ketuk belakang HP'}</small>
+            </span>
+          </span>
+          <span class="profile-chevron">›</span>
+        </button>
+
         <button id="pmNotify" type="button" class="profile-menu-btn">
           <span class="profile-menu-left">
             <span class="profile-menu-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span>
@@ -1621,7 +1656,94 @@
       showToast('Berhasil keluar. Silakan login pakai Nomor WA & PIN.');
     });
     $('#pmJoinSpace')?.addEventListener('click', openJoinSpaceModal);
+    $('#pmShortcutGuide')?.addEventListener('click', openShortcutGuideModal);
     $('#pmNotify')?.addEventListener('click', openPushNotifyModal);
+  }
+
+  function openShortcutGuideModal() {
+    const sc = state?.shortcut || {};
+    const icloudUrl = sc.icloud_url || 'https://www.icloud.com/shortcuts/20b3f591ce1645ad8ea3664668fec1b5';
+    const connected = Boolean(sc.connected);
+    const statusBadge = connected
+      ? `<span class="badge badge-mint">Aktif · ${sc.tx_count} transaksi</span>`
+      : `<span class="badge badge-cyan">Siap Dipasang · ~1 menit</span>`;
+
+    openModal(
+      'Catat Otomatis (Back Tap iPhone)',
+      `<div class="sheet-section" style="margin-bottom:0">
+        <div class="sheet-head">
+          <h4 class="sheet-title">Status Pintasan Akunmu</h4>
+          ${statusBadge}
+        </div>
+        <p class="sheet-sub">Cukup ketuk belakang iPhone 2× setelah bayar QRIS atau transfer — struk langsung terbaca dan tercatat ke ruang aktifmu.</p>
+
+        <div class="sc-step-list">
+          <div class="sc-step">
+            <span class="sc-step-num">1</span>
+            <div class="sc-step-body">
+              <strong>Pasang Pintasan Notta di iPhone</strong>
+              <p>Ketuk tombol di bawah, lalu pilih <b>Add Shortcut / Tambah Pintasan</b> di aplikasi Apple Shortcuts.</p>
+              <a href="${esc(icloudUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary sc-icloud-btn">Pasang Shortcut Notta ↗</a>
+            </div>
+          </div>
+
+          <div class="sc-step">
+            <span class="sc-step-num">2</span>
+            <div class="sc-step-body">
+              <strong>Tempel Token Pribadimu</strong>
+              <p>Buka pintasan yang baru dipasang (ketuk ikon <b>•••</b>), lalu ganti isi kolom <b>token</b> dengan Token Pribadimu agar catatan masuk ke akunmu sendiri.</p>
+              <div class="copy-row" style="margin-top:8px">
+                <input id="scGuideToken" type="text" readonly class="copy-input" value="${esc(sc.token || '')}" />
+                <button id="btnCopyGuideToken" type="button" class="btn btn-soft copy-btn">Salin</button>
+              </div>
+              <details class="sc-details">
+                <summary>Lihat URL Webhook (opsional)</summary>
+                <div class="copy-row" style="margin-top:6px">
+                  <input id="scGuideUrl" type="text" readonly class="copy-input" value="${esc(sc.webhook_url || '')}" />
+                  <button id="btnCopyGuideUrl" type="button" class="btn btn-soft copy-btn">Salin</button>
+                </div>
+              </details>
+            </div>
+          </div>
+
+          <div class="sc-step">
+            <span class="sc-step-num">3</span>
+            <div class="sc-step-body">
+              <strong>Hubungkan ke Back Tap (Ketuk Belakang)</strong>
+              <p>Buka <b>Pengaturan (Settings)</b> → <b>Aksesibilitas</b> → <b>Sentuh</b> → <b>Ketuk Bagian Belakang (Back Tap)</b> → <b>Ketuk Dua Kali</b> → pilih pintasan <b>Notta</b>.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="sc-android-tip">
+          <strong>Pakai Android?</strong> Gunakan mode <a href="./catat.html">Catat Cepat</a> lalu pilih <b>Tambahkan ke Layar Utama</b> untuk catat 1 ketuk tanpa aplikasi tambahan.
+        </div>
+      </div>`
+    );
+
+    $('#btnCopyGuideToken')?.addEventListener('click', async () => {
+      const val = $('#scGuideToken')?.value || '';
+      if (!val) return;
+      try {
+        await navigator.clipboard.writeText(val);
+        showToast('Token Pribadi disalin!');
+      } catch {
+        $('#scGuideToken')?.select();
+        showToast('Pilih dan salin Token di atas.');
+      }
+    });
+
+    $('#btnCopyGuideUrl')?.addEventListener('click', async () => {
+      const val = $('#scGuideUrl')?.value || '';
+      if (!val) return;
+      try {
+        await navigator.clipboard.writeText(val);
+        showToast('URL Webhook disalin!');
+      } catch {
+        $('#scGuideUrl')?.select();
+        showToast('Pilih dan salin URL di atas.');
+      }
+    });
   }
 
   let tesseractLoadPromise = null;

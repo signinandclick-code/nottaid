@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=36" />
+  <link rel="stylesheet" href="./styles.css?v=38" />
 </head>
 <body>
   <div id="appSplash" class="splash-screen playing" role="presentation">
@@ -234,6 +234,24 @@
           </div>
           <div class="progress-track mt-sm">
             <div id="kpiBrakeBar" class="progress-fill"></div>
+          </div>
+        </article>
+
+        <!-- Discovery Card: Catat Otomatis Back Tap iPhone -->
+        <article id="shortcutPromoCard" class="card shortcut-promo-card mt-md hidden">
+          <button id="btnDismissShortcutPromo" class="shortcut-promo-close" type="button" aria-label="Tutup banner">×</button>
+          <div class="shortcut-promo-body">
+            <div class="shortcut-promo-ico" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 18h.01"/><path d="M2 9c1.5 1.5 1.5 4.5 0 6"/><path d="M22 9c-1.5 1.5-1.5 4.5 0 6"/></svg>
+            </div>
+            <div class="shortcut-promo-text">
+              <span class="shortcut-promo-pill">FITUR OTOMATIS · IPHONE</span>
+              <h3>Catat 2× Ketuk Belakang HP</h3>
+              <p>Habis bayar QRIS atau transfer, ketuk belakang iPhone 2× — struk langsung tercatat otomatis ke akunmu.</p>
+              <div class="shortcut-promo-actions">
+                <button id="btnOpenShortcutGuide" class="btn btn-primary btn-sm" type="button">Pasang di iPhone →</button>
+              </div>
+            </div>
           </div>
         </article>
 
@@ -601,6 +619,6 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="./app.js?v=36"></script>
+  <script src="./app.js?v=38"></script>
 </body>
 </html>
