@@ -110,7 +110,9 @@
           : 'Simulator Chat WA · Tersambung ke SQLite (WA HP belum disambung)';
       }
       if (badgeEl) {
-        badgeEl.textContent = connected ? '✅ WA Asli Aktif' : '⚠️ Mode Simulator';
+        badgeEl.textContent = connected
+          ? (state.webhook.gateway_phone ? `✅ WA Asli (+${state.webhook.gateway_phone})` : '✅ WA Asli Aktif')
+          : (state.webhook.gateway_state === 'qr' ? '📲 Menunggu Scan QR' : '⚠️ Mode Simulator');
         badgeEl.className = `badge ${connected ? 'badge-mint' : 'badge-rose'}`;
       }
     }
@@ -895,18 +897,52 @@
       showToast('Magic link WA disalin!');
     }
   });
-  $('#btnWaConnectGuide')?.addEventListener('click', () => {
-    const webhookUrl = state?.webhook?.url || '';
-    const verifyToken = state?.webhook?.verify_token || '';
-    openModal(
-      'Cara Sambung ke Aplikasi WhatsApp Asli',
-      `<p class="muted mb-sm">Saat ini tab Bot WhatsApp berjalan dalam <strong>Mode Simulator Live</strong> (semua chat di kotak kiri langsung masuk database SQLite). Untuk menerima pesan dari <strong>WhatsApp asli di HP</strong>, pilih salah satu jalur:</p>
-      <ol class="clean-list" style="padding-left:18px;margin-bottom:12px">
-        <li><strong>Resmi (Meta WhatsApp Cloud API):</strong> Buat app di Meta for Developers dengan 1 nomor bisnis, tempel Webhook URL <code>${esc(webhookUrl)}</code> & Verify Token <code>${esc(verifyToken)}</code>, lalu isi <code>META_WA_TOKEN</code> + <code>META_WA_PHONE_ID</code> di server NottaID.</li>
-        <li><strong>Cepat / Tes (Gateway QR Baileys / WAHA / Fonnte):</strong> Scan QR 1 nomor WA cadangan, lalu arahkan webhook pesan masuk ke URL yang sama di atas.</li>
-      </ol>
-      <p class="muted">Begitu tersambung, status di kanan akan otomatis berubah menjadi <strong>✅ WA Asli Aktif</strong>.</p>`
-    );
+  let qrPollTimer = null;
+  async function renderWaQrModal() {
+    let gw = { connected: false, state: 'offline' };
+    try {
+      gw = await api('/whatsapp/gateway/status');
+    } catch {}
+    let bodyHtml = '';
+    if (gw.connected) {
+      bodyHtml = `
+        <div class="card" style="padding:14px;background:rgba(16,185,129,.12);border-color:rgba(16,185,129,.35);margin-bottom:12px">
+          <div style="font-weight:700;color:#10b981;margin-bottom:4px">✅ WhatsApp Gateway Aktif</div>
+          <div class="muted">Nomor bot tersambung: <strong>+${esc(gw.phone || '-')}</strong> (${esc(gw.name || 'NottaID Bot')})</div>
+        </div>
+        <p class="muted mb-sm">Semua pesan masuk ke nomor bot di atas otomatis tercatat ke database NottaID dan langsung dibalas otomatis.</p>
+        <button id="btnWaGatewayLogout" class="btn btn-ghost btn-sm" type="button">Putuskan & Ganti Nomor WA</button>
+      `;
+    } else if (gw.state === 'qr' && gw.qr_data_url) {
+      bodyHtml = `
+        <p class="muted mb-sm">Scan QR di bawah dari <strong>WhatsApp HP cadangan</strong> (menu <strong>Perangkat Tertaut → Tautkan Perangkat</strong>):</p>
+        <div style="text-align:center;margin:12px 0">
+          <img src="${gw.qr_data_url}" alt="QR WhatsApp NottaID" style="width:240px;height:240px;border-radius:14px;background:#fff;padding:8px;box-shadow:0 8px 24px rgba(0,0,0,.2)" />
+        </div>
+        <p class="muted" style="font-size:12px;text-align:center">QR otomatis diperbarui setiap beberapa detik. Begitu terhubung, status berubah menjadi <strong>✅ WA Asli</strong>.</p>
+      `;
+    } else {
+      bodyHtml = `<p class="muted">Gateway sedang menyiapkan kode QR (status: <code>${esc(gw.state || 'connecting')}</code>). Tunggu beberapa detik...</p>`;
+    }
+    openModal('Sambungkan WhatsApp Asli (Scan QR)', bodyHtml);
+    $('#btnWaGatewayLogout')?.addEventListener('click', async () => {
+      await api('/whatsapp/gateway/logout', { method: 'POST', body: '{}' });
+      showToast('Sesi WA diputus, menyiapkan QR baru...');
+      setTimeout(renderWaQrModal, 1500);
+    });
+  }
+  $('#btnWaConnectGuide')?.addEventListener('click', async () => {
+    if (qrPollTimer) clearInterval(qrPollTimer);
+    await renderWaQrModal();
+    qrPollTimer = setInterval(async () => {
+      const modal = $('#modalOverlay');
+      if (!modal || modal.classList.contains('hidden')) {
+        clearInterval(qrPollTimer);
+        qrPollTimer = null;
+        return;
+      }
+      await renderWaQrModal();
+    }, 4000);
   });
   $('#btnTestNewWaUser')?.addEventListener('click', async () => {
     try {
