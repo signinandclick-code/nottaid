@@ -399,9 +399,9 @@
             ${todayLine}
             ${meta.note ? `<div class="wa-bot-note">${esc(meta.note)}</div>` : ''}
             <div class="wa-actions">
-              <button class="wa-act-btn" data-goto="dashboard">📊 Lihat Grafik</button>
-              <button class="wa-act-btn" data-wa-cmd="sisa kantong">💼 Cek Kantong</button>
-              <button class="wa-act-btn" data-wa-cmd="batal">↩️ Batalkan Terakhir</button>
+              <button class="wa-act-btn" data-goto="dashboard">Lihat Grafik</button>
+              <button class="wa-act-btn" data-wa-cmd="sisa kantong">Cek Kantong</button>
+              <button class="wa-act-btn" data-wa-cmd="batal">Batalkan Terakhir</button>
             </div>
             <span class="wa-time">${esc(meta.time || '')}</span>
           </div>`;

@@ -487,7 +487,8 @@ html, body {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 10px 12px;
   margin-bottom: 14px;
 }
 .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -557,6 +558,8 @@ html, body {
   border-radius: 999px;
   font-size: 0.74rem;
   font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .badge-mint { background: var(--mint-soft); color: #007A42; }
 .badge-cyan { background: var(--cyan-soft); color: #0369A1; }
@@ -735,6 +738,7 @@ html, body {
   border-radius: 50%;
   background: #25D366;
   color: #FFFFFF;
+  flex-shrink: 0;
   font-weight: 800;
   display: flex;
   align-items: center;
@@ -809,7 +813,10 @@ html, body {
   overflow-x: auto;
   background: #F0F2F5;
   border-top: 1px solid #E2E8F0;
+  flex-shrink: 0;
+  scrollbar-width: none;
 }
+.wa-quick-bar::-webkit-scrollbar { display: none; }
 .wa-chip {
   display: inline-flex;
   align-items: center;
@@ -967,6 +974,7 @@ html, body {
   flex-direction: column;
   gap: 8px;
   border-top: 1px solid #E2E8F0;
+  flex-shrink: 0;
 }
 .wa-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .wa-select {
@@ -1211,8 +1219,9 @@ html, body {
   color: var(--mist);
 }
 .time-pill-input {
-  width: 108px;
-  padding: 5px 10px;
+  width: auto;
+  min-width: 118px;
+  padding: 6px 10px;
   border-radius: 10px;
   border: 1px solid #CBD5E1;
   background: #FFFFFF;
@@ -1600,7 +1609,8 @@ html, body {
     content: "Aplikasi Biasa: ";
     font-weight: 700;
   }
-  input:not([type="checkbox"]):not([type="radio"]), textarea { font-size: 16px !important; }
+  input:not([type="checkbox"]):not([type="radio"]):not([type="time"]):not(.copy-input), textarea { font-size: 16px !important; }
+  .brake-card .btn, .card-head .btn { white-space: nowrap; flex-shrink: 0; }
   .pockets-head { display: flex; flex-direction: column; align-items: stretch; gap: 10px; margin-bottom: 12px; }
   .pockets-head h2 { margin: 0 0 2px; font-size: 1.05rem; }
   .pockets-head .muted { margin: 0; font-size: 0.82rem; }
