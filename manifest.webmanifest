@@ -1,7 +1,7 @@
 {
-  "name": "Notta — Keuangan Rumah Tangga & Bot WhatsApp",
+  "name": "Notta — Urusan Rumah Kita",
   "short_name": "Notta",
-  "description": "Anggaran rumah tangga bersama, catat pengeluaran lewat WhatsApp, dan asisten AI keuangan.",
+  "description": "Super-app Urusan Rumah Kita: keuangan & kantong bersama, investasi live, harga pasar harian, jadwal, perawatan rumah, dan ruang pasangan.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

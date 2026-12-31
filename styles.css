@@ -1962,16 +1962,17 @@ html, body {
   pointer-events: none;
 }
 .splash-logo {
-  width: 84px;
-  height: 84px;
-  border-radius: 22px;
+  width: 112px;
+  height: 112px;
+  border-radius: 28px;
   object-fit: cover;
-  box-shadow: 0 16px 36px rgba(0, 170, 91, 0.22);
+  border: 3px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 18px 40px rgba(0, 170, 91, 0.24), 0 0 0 6px rgba(0, 170, 91, 0.08);
   opacity: 0;
   transform: scale(0.84) translateY(8px);
 }
 .splash-screen.playing .splash-logo {
-  animation: appSplashPop 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.06s forwards;
+  animation: appSplashPop 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.06s forwards, mascotFloat 2.4s ease-in-out 0.6s infinite;
 }
 .splash-title {
   margin: 18px 0 4px;
@@ -2604,7 +2605,89 @@ html, body {
 .vb-ico svg { width: 24px; height: 24px; }
 .view-banner h2 { margin: 0; font-size: 1.15rem; font-weight: 800; color: #fff; letter-spacing: -0.02em; }
 .view-banner p { margin: 2px 0 0; font-size: 0.8rem; color: rgba(255,255,255,0.88); }
-.vb-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.vb-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+/* ===== V51 KAPIBARA MASCOT INTEGRATION ===== */
+@keyframes mascotFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+.hero-mascot-mini {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  object-fit: cover;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+}
+.mascot-welcome-strip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #ECFDF5 0%, #F0FDFA 55%, #EFF6FF 100%);
+  border: 1px solid #D1FAE5;
+  box-shadow: 0 6px 16px -10px rgba(5, 150, 105, 0.25);
+}
+.mascot-strip-avatar {
+  width: 46px;
+  height: 46px;
+  border-radius: 15px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 2px solid #fff;
+  box-shadow: 0 6px 14px -4px rgba(5, 150, 105, 0.28);
+  animation: mascotFloat 3.4s ease-in-out infinite;
+}
+.mascot-strip-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.mascot-strip-body strong {
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: #065F46;
+  letter-spacing: -0.01em;
+}
+.mascot-strip-body span {
+  font-size: 0.76rem;
+  color: #334155;
+  line-height: 1.35;
+}
+.vb-mascot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.vb-mascot-bubble {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  backdrop-filter: blur(8px);
+  padding: 5px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.vb-mascot-img {
+  width: 46px;
+  height: 46px;
+  border-radius: 15px;
+  object-fit: cover;
+  border: 2px solid rgba(255, 255, 255, 0.88);
+  box-shadow: 0 8px 18px -6px rgba(15, 23, 42, 0.32);
+  animation: mascotFloat 3.2s ease-in-out infinite;
+}
+@media (max-width: 480px) {
+  .vb-mascot-bubble { display: none; }
+  .vb-mascot-img { width: 42px; height: 42px; border-radius: 13px; }
+  .view-banner { flex-wrap: nowrap; padding: 14px 15px; }
+  #view-berdua .view-banner { flex-wrap: wrap; }
+}
 .btn-glass {
   background: rgba(255, 255, 255, 0.2);
   color: #fff;
