@@ -671,9 +671,15 @@ html, body {
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
+  -webkit-touch-callout: none;
   cursor: grab;
 }
 .tx-row:active { cursor: grabbing; }
+.tx-row.holding {
+  transform: scale(0.985);
+  border-color: var(--mint);
+  background: #F4FDF8;
+}
 .tx-row.dragging { transition: none; }
 .tx-swipe-wrap.open .tx-row { transform: translate3d(-84px, 0, 0); }
 .tx-row:hover { background: #FFFFFF; border-color: #CBD5E1; }

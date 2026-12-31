@@ -353,15 +353,6 @@
     $('#dashboardInsights').innerHTML = insHtml || '<p class="muted">Belum ada sorotan baru.</p>';
     $('#aiFullInsights').innerHTML = insHtml || '<p class="muted">Belum ada sorotan baru.</p>';
 
-    const srcLabels = {
-      whatsapp_text: 'WA Teks',
-      whatsapp_receipt: 'WA Struk',
-      whatsapp_voice: 'WA Voice',
-      whatsapp_notif: 'WA Notif',
-      ios_shortcut: 'Back Tap',
-      camera_scan: 'Kamera',
-      web: 'Web',
-    };
     const MONTHS_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
     const fmtShortDate = (d) => {
       const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(d || ''));
@@ -394,7 +385,6 @@
                   <span>${esc(tx.pocket_name)}</span>
                   <span>·</span>
                   <span>${fmtShortDate(tx.date)} ${esc(tx.time)}</span>
-                  <span class="src-tag">${srcLabels[tx.source] || 'Web'}</span>
                   ${splitBadge}
                 </div>
               </div>
@@ -816,9 +806,109 @@
     });
   }
 
-  // Swipe-left-to-delete for Transaksi Terbaru (touch & mouse drag)
+  function openEditTxModal(txId) {
+    const tx = (state?.transactions || []).find((x) => String(x.id) === String(txId));
+    if (!tx) return;
+    const pocketOpts = (state?.pockets || [])
+      .map((p) => `<option value="${p.id}" ${Number(p.id) === Number(tx.pocket_id) ? 'selected' : ''}>${esc(p.name)}</option>`)
+      .join('');
+    openModal(
+      'Edit Transaksi',
+      `<form id="editTxForm">
+        <div class="form-group">
+          <label>Keterangan</label>
+          <input id="editTxDesc" name="description" type="text" required class="form-input" value="${esc(tx.description)}" placeholder="Misal: Makan siang, Kopi, Transfer" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Nominal (Rp)</label>
+            <input id="editTxAmt" name="amount" type="number" inputmode="numeric" min="1" step="1" required class="form-input" value="${Math.round(Number(tx.amount) || 0)}" />
+          </div>
+          <div class="form-group">
+            <label>Jenis</label>
+            <select name="type" class="form-input">
+              <option value="expense" ${tx.type === 'expense' ? 'selected' : ''}>Pengeluaran</option>
+              <option value="income" ${tx.type === 'income' ? 'selected' : ''}>Pemasukan</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Kategori / Kantong</label>
+          <select name="pocket_id" class="form-input">
+            ${pocketOpts || '<option value="">Umum</option>'}
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Tanggal</label>
+            <input name="date" type="date" class="form-input" value="${esc(tx.date || '')}" />
+          </div>
+          <div class="form-group">
+            <label>Jam</label>
+            <input name="time" type="time" class="form-input" value="${esc(tx.time || '')}" />
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <button type="button" id="editTxCancel" class="btn btn-soft" style="flex:1">Batal</button>
+          <button type="submit" id="editTxSubmit" class="btn btn-primary" style="flex:2">Simpan Perubahan</button>
+        </div>
+      </form>`
+    );
+
+    setTimeout(() => {
+      const descEl = $('#editTxDesc');
+      if (descEl) {
+        descEl.focus();
+        descEl.select();
+      }
+    }, 40);
+
+    $('#editTxCancel')?.addEventListener('click', closeModal);
+
+    $('#editTxForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const description = String(fd.get('description') || '').trim();
+      const amount = Number(fd.get('amount') || 0);
+      if (!description || !(amount > 0)) {
+        showToast('Isi keterangan dan nominal yang valid.');
+        return;
+      }
+      const btn = $('#editTxSubmit');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Menyimpan...';
+      }
+      try {
+        const res = await api(`/transactions/${tx.id}`, {
+          method: 'PUT',
+          body: JSON.stringify({
+            description,
+            amount,
+            type: String(fd.get('type') || tx.type),
+            pocket_id: fd.get('pocket_id') ? Number(fd.get('pocket_id')) : null,
+            date: String(fd.get('date') || tx.date),
+            time: String(fd.get('time') || tx.time),
+          }),
+        });
+        state = res.state;
+        renderAll();
+        closeModal();
+        showToast('Detail transaksi diperbarui.');
+      } catch (err) {
+        showToast(err.message);
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Simpan Perubahan';
+        }
+      }
+    });
+  }
+
+  // Swipe-left-to-delete & hold-tap-to-edit for Transaksi Terbaru (touch & mouse)
   (() => {
     const ACTION_W = 84;
+    const HOLD_MS = 420;
     let active = null;
     let suppressClickUntil = 0;
     const closeAllSwipes = (exceptWrap) => {
@@ -826,11 +916,19 @@
         if (w !== exceptWrap) w.classList.remove('open');
       });
     };
+    const clearHold = (ctx) => {
+      if (!ctx) return;
+      if (ctx.holdTimer) {
+        clearTimeout(ctx.holdTimer);
+        ctx.holdTimer = null;
+      }
+      ctx.row?.classList.remove('holding');
+    };
     const startDrag = (row, clientX, clientY) => {
       const wrap = row.closest('.tx-swipe-wrap');
       if (!wrap) return;
       const isOpen = wrap.classList.contains('open');
-      active = {
+      const ctx = {
         wrap,
         row,
         startX: clientX,
@@ -839,7 +937,26 @@
         lastX: isOpen ? -ACTION_W : 0,
         locked: null,
         moved: false,
+        held: false,
+        holdTimer: null,
       };
+      active = ctx;
+      if (!isOpen) {
+        row.classList.add('holding');
+        ctx.holdTimer = setTimeout(() => {
+          if (active !== ctx || ctx.locked || ctx.moved) return;
+          ctx.held = true;
+          ctx.holdTimer = null;
+          row.classList.remove('holding');
+          suppressClickUntil = Date.now() + 450;
+          if (navigator.vibrate) {
+            try { navigator.vibrate(18); } catch {}
+          }
+          const txId = wrap.dataset.txId;
+          active = null;
+          if (txId) openEditTxModal(txId);
+        }, HOLD_MS);
+      }
     };
     const moveDrag = (clientX, clientY, ev) => {
       if (!active) return;
@@ -847,6 +964,7 @@
       const dy = clientY - active.startY;
       if (!active.locked) {
         if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+        clearHold(active);
         if (Math.abs(dy) > Math.abs(dx)) {
           active.locked = 'v';
           return;
@@ -865,7 +983,9 @@
     };
     const endDrag = () => {
       if (!active) return;
-      const { wrap, row, locked, lastX } = active;
+      const ctx = active;
+      clearHold(ctx);
+      const { wrap, row, locked, lastX } = ctx;
       active = null;
       if (locked === 'h') {
         suppressClickUntil = Date.now() + 280;
@@ -880,6 +1000,10 @@
         }
       }
     };
+
+    document.addEventListener('contextmenu', (e) => {
+      if (e.target.closest('.tx-row')) e.preventDefault();
+    });
 
     document.addEventListener('touchstart', (e) => {
       const row = e.target.closest('.tx-row');
@@ -2191,7 +2315,7 @@
 
   // Live auto-sync every 5 seconds so incoming WhatsApp messages align automatically
   setInterval(() => {
-    if (sessionToken && !document.hidden && activeSpaceId && !document.querySelector('.tx-swipe-wrap.swiping')) {
+    if (sessionToken && !document.hidden && activeSpaceId && !document.querySelector('.tx-swipe-wrap.swiping, .tx-row.holding')) {
       loadState(activeSpaceId, true).catch(() => {});
     }
   }, 5000);
