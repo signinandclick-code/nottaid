@@ -214,20 +214,20 @@
         const hExp = Math.max(2, (d.expense / maxVal) * plotH);
         return `
           <g>
-            <rect x="${x}" y="${18 + plotH - hInc}" width="${bw}" height="${hInc}" rx="4" fill="#00E599" opacity="0.85">
+            <rect x="${x}" y="${18 + plotH - hInc}" width="${bw}" height="${hInc}" rx="6" fill="#00AA5B" opacity="0.92">
               <title>${d.label} Pemasukan: ${fmtRp(d.income)}</title>
             </rect>
-            <rect x="${x + bw + 4}" y="${18 + plotH - hExp}" width="${bw}" height="${hExp}" rx="4" fill="#38BDF8" opacity="0.9">
+            <rect x="${x + bw + 4}" y="${18 + plotH - hExp}" width="${bw}" height="${hExp}" rx="6" fill="#F97316" opacity="0.9">
               <title>${d.label} Pengeluaran: ${fmtRp(d.expense)}</title>
             </rect>
-            <text x="${x + bw}" y="${h - 8}" text-anchor="middle" fill="#94A3B8" font-size="11">${esc(d.label)}</text>
+            <text x="${x + bw}" y="${h - 8}" text-anchor="middle" fill="#64748B" font-size="11" font-weight="600">${esc(d.label)}</text>
           </g>`;
       })
       .join('');
 
     $('#cashflowChart').innerHTML = `
       <svg viewBox="0 0 ${w} ${h}" width="100%" height="205" role="img" aria-label="Grafik arus kas 7 hari">
-        <line x1="${padL}" y1="${18 + plotH}" x2="${w - padL}" y2="${18 + plotH}" stroke="rgba(226,232,240,0.12)" />
+        <line x1="${padL}" y1="${18 + plotH}" x2="${w - padL}" y2="${18 + plotH}" stroke="#E2E8F0" />
         ${bars}
       </svg>`;
   }
@@ -876,6 +876,30 @@
   $('#btnSwitchAccount')?.addEventListener('click', openSwitchAccountModal);
   $('#btnSwitchAccountMobile')?.addEventListener('click', openSwitchAccountModal);
   $('#btnJoinSpace')?.addEventListener('click', openJoinSpaceModal);
+  // Super-app quick action tiles & privacy balance toggle
+  let hideBalance = false;
+  $('#btnTogglePrivacy')?.addEventListener('click', () => {
+    hideBalance = !hideBalance;
+    const netEl = $('#kpiNet');
+    const expEl = $('#kpiExpense');
+    if (hideBalance) {
+      if (netEl) netEl.textContent = 'Rp••••••••';
+      if (expEl) expEl.textContent = 'Rp••••••';
+      $('#btnTogglePrivacy').textContent = '🙈';
+    } else {
+      $('#btnTogglePrivacy').textContent = '👁️';
+      if (state) renderDashboard();
+    }
+  });
+  $$('[data-quick-action]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const act = btn.dataset.quickAction;
+      if (act === 'add') $('#btnOpenQuickAdd')?.click();
+      else if (act === 'qr') $('#btnWaConnectGuide')?.click();
+      else if (act === 'brake') $('#btnEditBrake')?.click();
+    });
+  });
+
   $('#btnCopyMagicLink')?.addEventListener('click', async () => {
     const link = state?.account?.magic_link || window.location.href;
     try {
