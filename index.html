@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=19" />
+  <link rel="stylesheet" href="./styles.css?v=20" />
 </head>
 <body>
   <div class="app-shell">
@@ -76,6 +76,9 @@
     <main class="main-area">
       <header class="topbar">
         <div class="topbar-left">
+          <button id="btnOpenProfile" class="btn-profile-avatar" type="button" title="Profil &amp; Akun" aria-label="Profil dan Akun">
+            <span id="profileAvatarInitial">K</span>
+          </button>
           <div class="mobile-brand">
             <img src="./logo-nottaid.png" alt="Notta" class="brand-logo-sm" />
             <div class="mobile-space-wrap">
@@ -90,7 +93,6 @@
         </div>
         <div class="topbar-actions">
           <button id="btnPushNotify" class="btn-circle" type="button" title="Notifikasi HP" aria-label="Notifikasi HP"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></button>
-          <button id="btnSwitchAccountMobile" class="btn-circle mobile-only-flex" type="button" title="Akun &amp; Nomor WA" aria-label="Akun dan Nomor WA"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5a7 7 0 0 1 14 0"/></svg></button>
           <button id="btnInstallApp" class="btn btn-ghost btn-sm desktop-only" type="button"><svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2.2"/><path d="M12 8v6m0 0-2.2-2.2M12 14l2.2-2.2"/></svg> Pasang di HP</button>
           <button id="btnOpenQuickAdd" class="btn btn-primary desktop-only"><svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg> Catat Cepat</button>
         </div>
@@ -271,10 +273,10 @@
             <div id="waChatBody" class="wa-body"></div>
 
             <div class="wa-quick-bar">
-              <button class="wa-chip" data-wa-sample="tadi siang makan padang 25rb sama beli bensin 35rb ya">🍜 Makan 25rb + Bensin 35rb</button>
-              <button class="wa-chip" data-wa-sample="BCA: Transaksi QRIS berhasil Rp48.500 di Kopi Kenangan" data-wa-type="notif">🏦 Simulasi Notif BCA</button>
-              <button class="wa-chip" data-wa-sample="Belanja Superindo beras 95rb sama susu 42rb" data-wa-type="receipt">🧾 Simulasi Struk</button>
-              <button class="wa-chip" data-wa-sample="sisa kantong bulan ini berapa?">📊 Cek Sisa Kantong</button>
+              <button class="wa-chip" data-wa-sample="tadi siang makan padang 25rb sama beli bensin 35rb ya"><svg class="wa-chip-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16a8 8 0 0 1-16 0Z"/><path d="M8 19h8M12 7V4"/></svg>Makan 25rb + Bensin 35rb</button>
+              <button class="wa-chip" data-wa-sample="BCA: Transaksi QRIS berhasil Rp48.500 di Kopi Kenangan" data-wa-type="notif"><svg class="wa-chip-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h18M5 10v8M9 10v8M15 10v8M19 10v8M3 18h18M12 4 3 8v2h18V8l-9-4Z"/></svg>Simulasi Notif BCA</button>
+              <button class="wa-chip" data-wa-sample="Belanja Superindo beras 95rb sama susu 42rb" data-wa-type="receipt"><svg class="wa-chip-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Simulasi Struk</button>
+              <button class="wa-chip" data-wa-sample="sisa kantong bulan ini berapa?"><svg class="wa-chip-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16M7 16v-5M12 16V8M17 16v-3"/></svg>Cek Sisa Kantong</button>
             </div>
 
             <form id="waForm" class="wa-composer">
@@ -289,9 +291,11 @@
                   <input type="checkbox" id="waSplitEqual" />
                   <span>Patungan</span>
                 </label>
-                <button type="button" id="btnVoiceRecord" class="btn-icon" title="Rekam Voice Note (Mic)">🎙️</button>
-                <label class="btn-icon" title="Unggah Foto Struk">
-                  📷
+                <button type="button" id="btnVoiceRecord" class="btn-icon wa-tool-btn" title="Rekam Voice Note (Mic)" aria-label="Rekam Voice Note">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg>
+                </button>
+                <label class="btn-icon wa-tool-btn" title="Unggah Foto Struk" aria-label="Unggah Foto Struk">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Z"/><circle cx="12" cy="13" r="3.5"/></svg>
                   <input type="file" id="waReceiptFile" accept="image/*" hidden />
                 </label>
               </div>
@@ -303,22 +307,42 @@
           </div>
 
           <aside class="wa-side-info">
-            <article class="card">
-              <div class="row-between">
-                <h3>Koneksi WhatsApp Asli</h3>
-                <span id="waGatewayBadge" class="badge badge-rose">⚠️ Mode Simulator</span>
+            <article class="card wa-conn-card">
+              <div class="wa-conn-head">
+                <div class="wa-conn-title-row">
+                  <span class="wa-conn-ico">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5C4 7.36 7.58 4 12 4s8 3.36 8 7.5-3.58 7.5-8 7.5c-1.15 0-2.25-.22-3.25-.63L5 19.5l1.02-3.15C4.74 15.05 4 13.36 4 11.5Z"/></svg>
+                  </span>
+                  <h3>Koneksi WhatsApp Asli</h3>
+                </div>
+                <span id="waGatewayBadge" class="badge badge-amber wa-status-pill">Mode Simulator</span>
               </div>
               <p class="muted mt-xs">Scan QR dari WA cadangan supaya setiap chat dari HP langsung masuk ke Notta dan dibalas otomatis.</p>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
-                <button id="btnWaConnectGuide" class="btn btn-primary btn-sm" type="button">📲 Scan QR WA Asli</button>
-                <button id="btnCopyMagicLink" class="btn btn-ghost btn-sm" type="button">🔗 Salin Magic Link</button>
-                <button id="btnTestNewWaUser" class="btn btn-soft btn-sm" type="button">🧪 Tes User Baru</button>
+              <div class="wa-conn-actions">
+                <button id="btnWaConnectGuide" class="btn btn-primary wa-btn-full" type="button">
+                  <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM20 14v3M14 20h6M20 20h.01"/></svg>
+                  Scan QR WA Asli
+                </button>
+                <div class="wa-conn-grid">
+                  <button id="btnCopyMagicLink" class="btn btn-soft btn-sm" type="button">
+                    <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l2-2a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-2 2a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                    Magic Link
+                  </button>
+                  <button id="btnTestNewWaUser" class="btn btn-ghost btn-sm" type="button">
+                    <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>
+                    Tes User Baru
+                  </button>
+                </div>
               </div>
-              <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border)">
-                <small class="micro-label">Webhook URL</small>
-                <code id="webhookUrlBox" class="code-block" style="word-break:break-all"></code>
-                <small class="micro-label">Meta Verify Token</small>
-                <code id="webhookTokenBox" class="code-block"></code>
+              <div class="wa-webhook-meta">
+                <div class="wa-meta-item">
+                  <small class="micro-label">Webhook URL</small>
+                  <code id="webhookUrlBox" class="code-block wa-code-line"></code>
+                </div>
+                <div class="wa-meta-item">
+                  <small class="micro-label">Meta Verify Token</small>
+                  <code id="webhookTokenBox" class="code-block wa-code-line"></code>
+                </div>
               </div>
             </article>
 
@@ -457,11 +481,17 @@
     </main>
   </div>
 
-  <!-- Floating Quick Add Button -->
-  <button id="fabQuickAdd" class="fab-quick-add" type="button" aria-label="Catat Pengeluaran Cepat" title="Catat Cepat (misal: makan 25k)">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-    <span class="fab-label">Catat</span>
-  </button>
+  <!-- Floating Quick Action Dock (Kamera Scan Struk + Catat Cepat) -->
+  <div class="fab-dock">
+    <button id="fabScanReceipt" class="fab-scan-btn" type="button" aria-label="Scan Struk dari Kamera" title="Scan Struk / Bukti Transfer">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Z"/><circle cx="12" cy="13" r="3.5"/></svg>
+    </button>
+    <input type="file" id="fabReceiptInput" accept="image/*" hidden />
+    <button id="fabQuickAdd" class="fab-quick-add" type="button" aria-label="Catat Pengeluaran Cepat" title="Catat Cepat (misal: makan 25k)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      <span class="fab-label">Catat</span>
+    </button>
+  </div>
 
   <!-- Mobile Bottom Navigation (Custom Duotone SVGs - Opsi A) -->
   <nav class="mobile-nav" aria-label="Navigasi Mobile">
@@ -485,6 +515,6 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="./app.js?v=19"></script>
+  <script src="./app.js?v=20"></script>
 </body>
 </html>

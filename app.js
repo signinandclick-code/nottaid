@@ -118,6 +118,11 @@
     if (state.account) {
       const badge = $('#accountBadge');
       if (badge) badge.textContent = `📱 ${state.account.name} (+${state.account.phone})`;
+      const initialEl = $('#profileAvatarInitial');
+      if (initialEl) {
+        const ch = String(state.account.name || 'K').trim().charAt(0).toUpperCase() || 'K';
+        initialEl.textContent = ch;
+      }
     }
     if (state.webhook) {
       const u = $('#webhookUrlBox');
@@ -134,9 +139,9 @@
       }
       if (badgeEl) {
         badgeEl.textContent = connected
-          ? (state.webhook.gateway_phone ? `✅ WA Asli (+${state.webhook.gateway_phone})` : '✅ WA Asli Aktif')
-          : (state.webhook.gateway_state === 'qr' ? '📲 Menunggu Scan QR' : '⚠️ Mode Simulator');
-        badgeEl.className = `badge ${connected ? 'badge-mint' : 'badge-rose'}`;
+          ? (state.webhook.gateway_phone ? `WA Asli (+${state.webhook.gateway_phone})` : 'WA Asli Aktif')
+          : (state.webhook.gateway_state === 'qr' ? 'Menunggu Scan QR' : 'Mode Simulator');
+        badgeEl.className = `badge wa-status-pill ${connected ? 'badge-mint' : 'badge-amber'}`;
       }
     }
     const opts = state.spaces
@@ -860,60 +865,107 @@
       daily_recap_time: '20:00',
     };
     openModal(
-      'Notifikasi Aplikasi Notta',
-      `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
-        <span class="muted">Status perangkat</span>
-        ${activeBadge}
+      'Notifikasi Notta',
+      `<div class="sheet-section">
+        <div class="sheet-head">
+          <h4 class="sheet-title">Status Perangkat</h4>
+          ${activeBadge}
+        </div>
+        ${iosHint}
+        <div class="notif-btn-stack">
+          ${
+            sub
+              ? `<button id="btnSendTestPush" type="button" class="btn btn-primary">Kirim Tes Notifikasi</button>
+                 <div class="notif-btn-grid">
+                   <button id="btnEnablePushNow" type="button" class="btn btn-soft">Perbarui</button>
+                   <button id="btnDisablePushNow" type="button" class="btn btn-ghost">Matikan</button>
+                 </div>`
+              : `<button id="btnEnablePushNow" type="button" class="btn btn-primary" ${!supported && !isIOS ? 'disabled' : ''}>Aktifkan Notifikasi Sekarang</button>`
+          }
+        </div>
       </div>
-      ${iosHint}
-      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">
-        <button id="btnEnablePushNow" type="button" class="btn btn-primary" style="width:100%" ${!supported && !isIOS ? 'disabled' : ''}>${sub ? 'Perbarui Langganan Notifikasi' : 'Aktifkan Notifikasi Sekarang'}</button>
-        ${sub ? '<button id="btnSendTestPush" type="button" class="btn btn-soft" style="width:100%">Kirim Tes Notifikasi ke HP Ini</button>' : ''}
-        ${sub ? '<button id="btnDisablePushNow" type="button" class="btn btn-ghost" style="width:100%">Matikan Notifikasi di Perangkat Ini</button>' : ''}
-      </div>
-      <div style="border-top:1px solid var(--border);padding-top:12px;margin-bottom:14px">
-        <strong style="display:block;font-size:0.9rem;margin-bottom:8px">Kapan Notifikasi Muncul</strong>
-        <div style="display:flex;flex-direction:column;gap:8px;font-size:0.84rem">
-          <label style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-            <span>Rekap & Pengingat Harian</span>
-            <span style="display:flex;align-items:center;gap:6px">
-              <input id="npDailyTime" type="time" value="${esc(np.daily_recap_time || '20:00')}" style="padding:4px 6px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:0.8rem" />
+
+      <div class="sheet-section">
+        <div class="sheet-head">
+          <h4 class="sheet-title">Jadwal &amp; Jenis Notifikasi</h4>
+        </div>
+        <div class="setting-list">
+          <label class="setting-row">
+            <span class="setting-info">
+              <strong>Rekap &amp; Pengingat Harian</strong>
+              <small>Ringkasan belanja harian di jam pilihan</small>
+            </span>
+            <span class="ios-switch">
               <input id="npDailyRecap" type="checkbox" ${np.on_daily_recap ? 'checked' : ''} />
+              <span class="ios-slider"></span>
             </span>
           </label>
-          <label style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-            <span>Tagihan Rutin (H-3 &amp; Hari-H)</span>
-            <input id="npBillDue" type="checkbox" ${np.on_bill_due ? 'checked' : ''} />
+          <div class="time-pill-row">
+            <span>Jam kirim harian (WIB)</span>
+            <input id="npDailyTime" type="time" class="time-pill-input" value="${esc(np.daily_recap_time || '20:00')}" />
+          </div>
+          <label class="setting-row">
+            <span class="setting-info">
+              <strong>Tagihan Rutin</strong>
+              <small>Pengingat otomatis H-3 &amp; Hari-H (09:00)</small>
+            </span>
+            <span class="ios-switch">
+              <input id="npBillDue" type="checkbox" ${np.on_bill_due ? 'checked' : ''} />
+              <span class="ios-slider"></span>
+            </span>
           </label>
-          <label style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-            <span>Rem Belanja Harian (75% &amp; 100%)</span>
-            <input id="npBrake" type="checkbox" ${np.on_brake ? 'checked' : ''} />
+          <label class="setting-row">
+            <span class="setting-info">
+              <strong>Rem Belanja Harian</strong>
+              <small>Bunyi saat pemakaian tembus 75% &amp; 100%</small>
+            </span>
+            <span class="ios-switch">
+              <input id="npBrake" type="checkbox" ${np.on_brake ? 'checked' : ''} />
+              <span class="ios-slider"></span>
+            </span>
           </label>
-          <label style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-            <span>Transaksi Masuk (WA &amp; Back Tap)</span>
-            <input id="npTxAuto" type="checkbox" ${np.on_tx_auto ? 'checked' : ''} />
+          <label class="setting-row">
+            <span class="setting-info">
+              <strong>Transaksi Otomatis</strong>
+              <small>Konfirmasi masuk dari WhatsApp &amp; Back Tap</small>
+            </span>
+            <span class="ios-switch">
+              <input id="npTxAuto" type="checkbox" ${np.on_tx_auto ? 'checked' : ''} />
+              <span class="ios-slider"></span>
+            </span>
           </label>
-          <label style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-            <span>Semua Catat Cepat / Manual</span>
-            <input id="npTxAll" type="checkbox" ${np.on_tx_all ? 'checked' : ''} />
+          <label class="setting-row">
+            <span class="setting-info">
+              <strong>Semua Catat Manual</strong>
+              <small>Muncul tiap kali catat cepat di aplikasi</small>
+            </span>
+            <span class="ios-switch">
+              <input id="npTxAll" type="checkbox" ${np.on_tx_all ? 'checked' : ''} />
+              <span class="ios-slider"></span>
+            </span>
           </label>
-          <button id="btnSaveNotifyPrefs" type="button" class="btn btn-soft" style="width:100%;margin-top:4px">Simpan Jadwal &amp; Opsi Notif</button>
         </div>
+        <button id="btnSaveNotifyPrefs" type="button" class="btn btn-primary" style="width:100%;justify-content:center;border-radius:12px">Simpan Pengaturan</button>
       </div>
-      <div style="border-top:1px solid var(--border);padding-top:14px">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
-          <strong style="font-size:0.9rem">Catat Otomatis Back Tap iPhone (QRIS)</strong>
+
+      <div class="sheet-section">
+        <div class="sheet-head">
+          <h4 class="sheet-title">Back Tap iPhone (QRIS)</h4>
           <span class="badge badge-cyan">Siap Pakai</span>
         </div>
-        <p class="muted" style="margin:0 0 10px;font-size:0.8rem">Ketuk belakang iPhone 2x setelah bayar QRIS untuk kirim teks struk ke Notta.</p>
-        <div style="display:flex;flex-direction:column;gap:8px">
-          <div style="display:flex;gap:6px;align-items:center">
-            <input id="scWebhookUrl" type="text" readonly value="${esc(state?.shortcut?.webhook_url || '')}" style="flex:1;font-size:0.76rem;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text)" />
-            <button id="btnCopyScUrl" type="button" class="btn btn-soft" style="padding:8px 12px;font-size:0.78rem">Salin URL</button>
+        <p class="sheet-sub">Ketuk belakang iPhone 2x setelah bayar untuk kirim struk otomatis ke Notta.</p>
+        <div class="copy-field">
+          <label for="scWebhookUrl">URL Webhook</label>
+          <div class="copy-row">
+            <input id="scWebhookUrl" type="text" readonly class="copy-input" value="${esc(state?.shortcut?.webhook_url || '')}" />
+            <button id="btnCopyScUrl" type="button" class="btn btn-soft copy-btn">Salin</button>
           </div>
-          <div style="display:flex;gap:6px;align-items:center">
-            <input id="scTokenVal" type="text" readonly value="${esc(state?.shortcut?.token || '')}" style="flex:1;font-size:0.76rem;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text)" />
-            <button id="btnCopyScToken" type="button" class="btn btn-soft" style="padding:8px 12px;font-size:0.78rem">Salin Token</button>
+        </div>
+        <div class="copy-field">
+          <label for="scTokenVal">Token Rahasia</label>
+          <div class="copy-row">
+            <input id="scTokenVal" type="text" readonly class="copy-input" value="${esc(state?.shortcut?.token || '')}" />
+            <button id="btnCopyScToken" type="button" class="btn btn-soft copy-btn">Salin</button>
           </div>
         </div>
       </div>`
@@ -943,7 +995,7 @@
         showToast(err.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Simpan Jadwal & Opsi Notif';
+        btn.textContent = 'Simpan Pengaturan';
       }
     });
 
@@ -1138,8 +1190,240 @@
     });
   }
 
+  function openProfileModal() {
+    const accName = state?.account?.name || 'Kevin';
+    const accPhone = state?.account?.phone || activePhone || '';
+    const initial = String(accName).trim().charAt(0).toUpperCase() || 'K';
+    const spaceName = state?.active_space?.name || 'Ruang Utama';
+    const inviteCode = state?.active_space?.invite_code || '';
+    const membersHtml = (state?.members || [])
+      .map((m) => `<span class="member-chip"><i class="member-dot" style="background:${m.avatar_color}"></i>${esc(m.name)}</span>`)
+      .join('');
+
+    openModal(
+      'Profil & Akun',
+      `<div class="profile-hero">
+        <div class="profile-hero-avatar">${esc(initial)}</div>
+        <div class="profile-hero-info">
+          <h4>${esc(accName)}</h4>
+          <p>+${esc(accPhone)}</p>
+          <div class="profile-meta-row">
+            <span class="badge badge-mint">${esc(spaceName)}</span>
+            ${inviteCode ? `<span class="badge badge-cyan">Kode: ${esc(inviteCode)}</span>` : ''}
+          </div>
+        </div>
+      </div>
+
+      ${
+        membersHtml
+          ? `<div class="sheet-section">
+              <div class="sheet-head" style="margin-bottom:8px">
+                <h4 class="sheet-title">Anggota Ruang</h4>
+              </div>
+              <div class="member-chips" style="margin:0">${membersHtml}</div>
+            </div>`
+          : ''
+      }
+
+      <div class="profile-menu">
+        <button id="pmSwitchWa" type="button" class="profile-menu-btn">
+          <span class="profile-menu-left">
+            <span class="profile-menu-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5a7 7 0 0 1 14 0"/></svg></span>
+            <span class="profile-menu-text">
+              <strong>Ganti / Masuk Nomor WA</strong>
+              <small>Pindah akun atau sinkronkan nomor lain</small>
+            </span>
+          </span>
+          <span class="profile-chevron">›</span>
+        </button>
+
+        <button id="pmJoinSpace" type="button" class="profile-menu-btn">
+          <span class="profile-menu-left">
+            <span class="profile-menu-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg></span>
+            <span class="profile-menu-text">
+              <strong>Gabung Ruang Rumah Tangga</strong>
+              <small>Masukkan kode undangan 6 digit</small>
+            </span>
+          </span>
+          <span class="profile-chevron">›</span>
+        </button>
+
+        <button id="pmNotify" type="button" class="profile-menu-btn">
+          <span class="profile-menu-left">
+            <span class="profile-menu-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span>
+            <span class="profile-menu-text">
+              <strong>Notifikasi &amp; Back Tap QRIS</strong>
+              <small>Atur jam pengingat &amp; salin token iPhone</small>
+            </span>
+          </span>
+          <span class="profile-chevron">›</span>
+        </button>
+
+        <a href="./catat.html" class="profile-menu-btn" style="text-decoration:none">
+          <span class="profile-menu-left">
+            <span class="profile-menu-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></span>
+            <span class="profile-menu-text">
+              <strong>Mode Catat Cepat</strong>
+              <small>Buka tampilan ringkas khusus catat 1 ketuk</small>
+            </span>
+          </span>
+          <span class="profile-chevron">›</span>
+        </a>
+      </div>`
+    );
+
+    $('#pmSwitchWa')?.addEventListener('click', openSwitchAccountModal);
+    $('#pmJoinSpace')?.addEventListener('click', openJoinSpaceModal);
+    $('#pmNotify')?.addEventListener('click', openPushNotifyModal);
+  }
+
+  let tesseractLoadPromise = null;
+  function loadTesseract() {
+    if (window.Tesseract) return Promise.resolve(window.Tesseract);
+    if (!tesseractLoadPromise) {
+      tesseractLoadPromise = new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+        s.onload = () => resolve(window.Tesseract);
+        s.onerror = () => reject(new Error('Gagal memuat mesin pembaca struk (OCR).'));
+        document.head.appendChild(s);
+      });
+    }
+    return tesseractLoadPromise;
+  }
+
+  async function openScanReceiptModal(file) {
+    if (!file || !state) return;
+    const previewUrl = URL.createObjectURL(file);
+    const pocketOpts = (state.pockets || [])
+      .map((p) => `<option value="${p.id}">${esc(p.name)}</option>`)
+      .join('');
+
+    openModal(
+      'Scan Struk & Bukti Transfer',
+      `<div class="scan-preview-wrap">
+        <img src="${previewUrl}" alt="Foto Struk" class="scan-preview-thumb" />
+        <div class="scan-status-col">
+          <strong id="scanStatusTitle">Membaca struk...</strong>
+          <small id="scanStatusSub">Menyiapkan pembaca teks (OCR) di HP kamu</small>
+        </div>
+      </div>
+      <form id="scanReceiptForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Jenis</label>
+            <select id="scanType" name="type" class="form-input">
+              <option value="expense">Uang Keluar</option>
+              <option value="income">Uang Masuk</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Nominal (Rp)</label>
+            <input id="scanAmount" name="amount" type="number" min="1" required class="form-input" placeholder="0" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Keterangan / Merchant</label>
+          <input id="scanDesc" name="description" required class="form-input" placeholder="Contoh: Kopi Kenangan" />
+        </div>
+        <div class="form-group">
+          <label>Kantong</label>
+          <select id="scanPocket" name="pocket_id" class="form-input">${pocketOpts}</select>
+        </div>
+        <div class="notif-btn-grid" style="margin-top:6px">
+          <button id="btnRescanPhoto" type="button" class="btn btn-soft">Foto Ulang</button>
+          <button id="btnSaveScanTx" type="submit" class="btn btn-primary">Simpan</button>
+        </div>
+      </form>`
+    );
+
+    $('#btnRescanPhoto')?.addEventListener('click', () => {
+      $('#fabReceiptInput')?.click();
+    });
+
+    $('#scanReceiptForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const saveBtn = $('#btnSaveScanTx');
+      if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = 'Menyimpan...'; }
+      try {
+        const res = await api('/transactions', {
+          method: 'POST',
+          body: JSON.stringify({
+            space_id: activeSpaceId || 1,
+            type: fd.get('type'),
+            amount: Number(fd.get('amount') || 0),
+            description: fd.get('description'),
+            pocket_id: Number(fd.get('pocket_id') || 0) || undefined,
+            source: 'camera_scan',
+          }),
+        });
+        if (res.state) state = res.state;
+        renderAll();
+        closeModal();
+        const label = fd.get('type') === 'income' ? 'Uang masuk' : 'Uang keluar';
+        showToast(`${label} dari struk berhasil dicatat!`);
+      } catch (err) {
+        showToast(err.message);
+        if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'Simpan'; }
+      }
+    });
+
+    // Run OCR in background and auto-fill the form
+    const statusTitle = $('#scanStatusTitle');
+    const statusSub = $('#scanStatusSub');
+    try {
+      const Tesseract = await loadTesseract();
+      const result = await Tesseract.recognize(file, 'eng', {
+        logger: (m) => {
+          if (m.status === 'recognizing text' && statusSub) {
+            const pct = Math.round((m.progress || 0) * 100);
+            statusSub.textContent = `Membaca teks struk... ${pct}%`;
+          }
+        },
+      });
+      const ocrText = (result?.data?.text || '').trim();
+      if (!ocrText) {
+        if (statusTitle) statusTitle.textContent = 'Teks belum terbaca jelas';
+        if (statusSub) statusSub.textContent = 'Silakan isi nominal & keterangan secara manual di bawah.';
+        return;
+      }
+      const parsed = await api('/receipt/parse', {
+        method: 'POST',
+        body: JSON.stringify({ space_id: activeSpaceId || 1, text: ocrText }),
+      });
+      if (parsed.ok && parsed.item) {
+        const it = parsed.item;
+        if ($('#scanType')) $('#scanType').value = it.type === 'income' ? 'income' : 'expense';
+        if ($('#scanAmount')) $('#scanAmount').value = Math.round(Number(it.amount || 0));
+        if ($('#scanDesc')) $('#scanDesc').value = it.description || '';
+        if ($('#scanPocket') && it.pocket_id) $('#scanPocket').value = String(it.pocket_id);
+        if (statusTitle) statusTitle.textContent = it.type === 'income' ? 'Terbaca: Uang Masuk' : 'Terbaca: Uang Keluar';
+        if (statusSub) statusSub.textContent = 'Cek hasil di bawah lalu tekan Simpan.';
+      } else {
+        if (statusTitle) statusTitle.textContent = 'Nominal belum terbaca otomatis';
+        if (statusSub) statusSub.textContent = 'Foto agak buram — silakan lengkapi manual di bawah.';
+      }
+    } catch (err) {
+      if (statusTitle) statusTitle.textContent = 'Gagal membaca otomatis';
+      if (statusSub) statusSub.textContent = 'Silakan isi manual di bawah lalu tekan Simpan.';
+    }
+  }
+
+  $('#fabScanReceipt')?.addEventListener('click', () => {
+    const inp = $('#fabReceiptInput');
+    if (inp) {
+      inp.value = '';
+      inp.click();
+    }
+  });
+  $('#fabReceiptInput')?.addEventListener('change', (e) => {
+    const file = e.target.files?.[0];
+    if (file) openScanReceiptModal(file);
+  });
+
+  $('#btnOpenProfile')?.addEventListener('click', openProfileModal);
   $('#btnSwitchAccount')?.addEventListener('click', openSwitchAccountModal);
-  $('#btnSwitchAccountMobile')?.addEventListener('click', openSwitchAccountModal);
   $('#btnJoinSpace')?.addEventListener('click', openJoinSpaceModal);
   // Super-app quick action tiles & privacy balance toggle
   let hideBalance = false;
@@ -1197,23 +1481,41 @@
     let bodyHtml = '';
     if (gw.connected) {
       bodyHtml = `
-        <div class="card" style="padding:14px;background:rgba(16,185,129,.12);border-color:rgba(16,185,129,.35);margin-bottom:12px">
-          <div style="font-weight:700;color:#10b981;margin-bottom:4px">✅ WhatsApp Gateway Aktif</div>
-          <div class="muted">Nomor bot tersambung: <strong>+${esc(gw.phone || '-')}</strong> (${esc(gw.name || 'Notta Bot')})</div>
+        <div class="sheet-section" style="background:var(--mint-soft);border-color:#A7F3D0">
+          <div class="sheet-head" style="margin-bottom:4px">
+            <h4 class="sheet-title" style="color:#007A42">WhatsApp Gateway Aktif</h4>
+            <span class="badge badge-mint wa-status-pill">Terhubung</span>
+          </div>
+          <p class="sheet-sub" style="margin:0;color:#065F46">Nomor bot: <strong>+${esc(gw.phone || '-')}</strong> (${esc(gw.name || 'Notta Bot')})</p>
         </div>
-        <p class="muted mb-sm">Semua pesan masuk ke nomor bot di atas otomatis tercatat ke database Notta dan langsung dibalas otomatis.</p>
-        <button id="btnWaGatewayLogout" class="btn btn-ghost btn-sm" type="button">Putuskan & Ganti Nomor WA</button>
+        <p class="sheet-sub">Semua pesan masuk ke nomor bot di atas otomatis tercatat ke Notta dan langsung dibalas.</p>
+        <button id="btnWaGatewayLogout" class="btn btn-ghost" style="width:100%;justify-content:center;border-radius:12px" type="button">Putuskan &amp; Ganti Nomor WA</button>
       `;
     } else if (gw.state === 'qr' && gw.qr_data_url) {
       bodyHtml = `
-        <p class="muted mb-sm">Scan QR di bawah dari <strong>WhatsApp HP cadangan</strong> (menu <strong>Perangkat Tertaut → Tautkan Perangkat</strong>):</p>
-        <div style="text-align:center;margin:12px 0">
-          <img src="${gw.qr_data_url}" alt="QR WhatsApp Notta" style="width:240px;height:240px;border-radius:14px;background:#fff;padding:8px;box-shadow:0 8px 24px rgba(0,0,0,.2)" />
+        <div class="wa-qr-frame">
+          <img src="${gw.qr_data_url}" alt="QR WhatsApp Notta" class="wa-qr-img" />
+          <span class="badge badge-amber wa-status-pill">QR diperbarui otomatis</span>
         </div>
-        <p class="muted" style="font-size:12px;text-align:center">QR otomatis diperbarui setiap beberapa detik. Begitu terhubung, status berubah menjadi <strong>✅ WA Asli</strong>.</p>
+        <div class="sheet-section">
+          <h4 class="sheet-title" style="margin-bottom:8px">Cara Sambungkan</h4>
+          <ol class="wa-qr-steps">
+            <li>Buka <strong>WhatsApp</strong> di HP cadangan</li>
+            <li>Masuk ke <strong>Perangkat Tertaut → Tautkan Perangkat</strong></li>
+            <li>Arahkan kamera ke kode QR di atas</li>
+          </ol>
+        </div>
       `;
     } else {
-      bodyHtml = `<p class="muted">Gateway sedang menyiapkan kode QR (status: <code>${esc(gw.state || 'connecting')}</code>). Tunggu beberapa detik...</p>`;
+      bodyHtml = `
+        <div class="sheet-section">
+          <div class="sheet-head">
+            <h4 class="sheet-title">Menyiapkan Kode QR</h4>
+            <span class="badge badge-amber wa-status-pill">${esc(gw.state || 'connecting')}</span>
+          </div>
+          <p class="sheet-sub" style="margin:0">Gateway sedang menyiapkan kode QR baru. Tunggu beberapa detik, tampilan ini akan otomatis terisi.</p>
+        </div>
+      `;
     }
     openModal('Sambungkan WhatsApp Asli (Scan QR)', bodyHtml);
     $('#btnWaGatewayLogout')?.addEventListener('click', async () => {
