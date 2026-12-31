@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nottaid-shell-v36';
+const CACHE_NAME = 'nottaid-shell-v37';
 const SHELL_ASSETS = [
   './',
   './styles.css?v=36',
@@ -33,7 +33,7 @@ self.addEventListener('fetch', (event) => {
 });
 
 self.addEventListener('push', (event) => {
-  let data = { title: 'Notta', body: 'Ada pembaruan keuangan baru.', url: './', tag: 'nottaid' };
+  let data = { title: 'Pembaruan baru', body: 'Ketuk untuk membuka ringkasan.', url: './', tag: 'nottaid' };
   try {
     if (event.data) {
       const parsed = event.data.json();
