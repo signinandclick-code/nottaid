@@ -2630,9 +2630,9 @@ html, body {
   box-shadow: 0 6px 16px -10px rgba(5, 150, 105, 0.25);
 }
 .mascot-strip-avatar {
-  width: 46px;
-  height: 46px;
-  border-radius: 15px;
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
   object-fit: cover;
   flex-shrink: 0;
   border: 2px solid #fff;
@@ -2674,17 +2674,17 @@ html, body {
   white-space: nowrap;
 }
 .vb-mascot-img {
-  width: 46px;
-  height: 46px;
-  border-radius: 15px;
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
   object-fit: cover;
-  border: 2px solid rgba(255, 255, 255, 0.88);
+  border: 2px solid rgba(255, 255, 255, 0.9);
   box-shadow: 0 8px 18px -6px rgba(15, 23, 42, 0.32);
   animation: mascotFloat 3.2s ease-in-out infinite;
 }
 @media (max-width: 480px) {
   .vb-mascot-bubble { display: none; }
-  .vb-mascot-img { width: 42px; height: 42px; border-radius: 13px; }
+  .vb-mascot-img { width: 48px; height: 48px; border-radius: 14px; }
   .view-banner { flex-wrap: nowrap; padding: 14px 15px; }
   #view-berdua .view-banner { flex-wrap: wrap; }
 }
