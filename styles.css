@@ -1288,6 +1288,17 @@ html, body {
 }
 .info-credit-text strong { font-size: 0.88rem; color: var(--text); }
 .info-credit-text small { font-size: 0.8rem; color: var(--mist); }
+.napokev-link {
+  color: #008A48;
+  font-weight: 700;
+  text-decoration: none;
+  border-bottom: 1px dashed rgba(0, 138, 72, 0.45);
+  transition: color 0.14s ease, border-color 0.14s ease;
+}
+.napokev-link:hover {
+  color: #006636;
+  border-bottom-color: #006636;
+}
 
 /* Comparison Page */
 .compare-hero {

@@ -12,7 +12,7 @@
     household: ['Kantong & Rumah Tangga', 'Anggaran amplop digital, patungan pasangan/keluarga, dan tagihan rutin.'],
     whatsapp: ['Bot WhatsApp Notta', 'Catat pengeluaran lewat teks, struk, voice note, atau notifikasi bank.'],
     ai: ['Asisten Keuangan AI', 'Tanyakan perubahan belanja, tren kategori, dan skenario tabungan.'],
-    compare: ['Tentang Notta', 'Super App pencatatan keuangan multifungsi yang dikembangkan oleh Napokev.'],
+    compare: ['Tentang Notta', 'Smart Finance yang dikembangkan oleh <a href="https://instagram.com/napokev" target="_blank" rel="noopener noreferrer" class="napokev-link">Napokev</a>.'],
   };
 
   const $ = (sel) => document.querySelector(sel);
@@ -83,7 +83,7 @@
     $$('.nav-btn, .mnav-btn').forEach((b) => b.classList.toggle('active', b.dataset.view === view));
     const [title, sub] = VIEW_META[view] || VIEW_META.dashboard;
     $('#pageTitle').textContent = title;
-    $('#pageSub').textContent = sub;
+    $('#pageSub').innerHTML = sub;
     if (view === 'whatsapp') {
       setTimeout(() => {
         const body = $('#waChatBody');
