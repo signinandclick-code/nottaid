@@ -452,67 +452,78 @@
   }
 
   function openQuickAddModal() {
-    const pocketOpts = state.pockets.map((p) => `<option value="${p.id}">${esc(p.icon)} ${esc(p.name)}</option>`).join('');
-    const memberOpts = state.members.map((m) => `<option value="${m.id}">${esc(m.name)}</option>`).join('');
-    const isHH = state.members.length >= 2;
     openModal(
-      'Catat Transaksi Cepat',
-      `<form id="quickTxForm">
-        <div class="form-row">
-          <div class="form-group">
-            <label>Jenis</label>
-            <select name="type" class="form-input">
-              <option value="expense">Pengeluaran</option>
-              <option value="income">Pemasukan</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Nominal (Rp)</label>
-            <input name="amount" type="number" min="500" step="500" required class="form-input" placeholder="50000" />
-          </div>
-        </div>
+      'Catat Cepat Otomatis',
+      `<form id="quickTxForm" class="quick-smart-form">
+        <p class="muted" style="margin:0 0 10px;font-size:0.84rem">Cukup ketik santai, kategori &amp; kantong langsung dipilih otomatis.</p>
         <div class="form-group">
-          <label>Keterangan</label>
-          <input name="description" type="text" required class="form-input" placeholder="Contoh: Belanja sayur & buah" />
+          <input
+            id="quickSmartInput"
+            name="text"
+            type="text"
+            required
+            autocomplete="off"
+            enterkeyhint="done"
+            class="form-input quick-smart-input"
+            placeholder="Misal: makan 25k atau kopi 20k parkir 5k"
+          />
         </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label>Kantong</label>
-            <select name="pocket_id" class="form-input">${pocketOpts}</select>
-          </div>
-          <div class="form-group">
-            <label>Dibayar oleh</label>
-            <select name="member_id" class="form-input">${memberOpts}</select>
-          </div>
+        <div class="quick-smart-examples">
+          <button type="button" class="wa-chip" data-quick-fill="makan 25k">🍜 makan 25k</button>
+          <button type="button" class="wa-chip" data-quick-fill="bensin 35k">⛽ bensin 35k</button>
+          <button type="button" class="wa-chip" data-quick-fill="kopi 20k sama parkir 5k">☕ kopi 20k + parkir 5k</button>
         </div>
-        ${
-          isHH
-            ? `<div class="form-group"><label class="wa-split-toggle"><input type="checkbox" name="split_equal" checked /> Bagi rata (patungan anggota rumah tangga)</label></div>`
-            : ''
-        }
-        <button type="submit" class="btn btn-primary" style="width:100%">Simpan Transaksi</button>
+        <button id="quickSmartSubmit" type="submit" class="btn btn-primary" style="width:100%;margin-top:12px">Simpan Otomatis</button>
       </form>`
     );
+
+    const inputEl = $('#quickSmartInput');
+    setTimeout(() => inputEl?.focus(), 40);
+
+    $$('[data-quick-fill]').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        if (!inputEl) return;
+        inputEl.value = chip.dataset.quickFill || '';
+        inputEl.focus();
+      });
+    });
+
     $('#quickTxForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const fd = new FormData(e.target);
-      const res = await api('/transactions', {
-        method: 'POST',
-        body: JSON.stringify({
-          space_id: activeSpaceId,
-          type: fd.get('type'),
-          amount: Number(fd.get('amount')),
-          description: fd.get('description'),
-          pocket_id: Number(fd.get('pocket_id')),
-          member_id: Number(fd.get('member_id')),
-          split_type: fd.get('split_equal') ? 'equal' : 'none',
-          source: 'web',
-        }),
-      });
-      state = res.state;
-      renderAll();
-      closeModal();
-      showToast('Transaksi berhasil dicatat.');
+      const raw = (inputEl?.value || '').trim();
+      if (!raw) return;
+      const btn = $('#quickSmartSubmit');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Menyimpan...';
+      }
+      try {
+        const res = await api('/transactions/quick', {
+          method: 'POST',
+          body: JSON.stringify({
+            space_id: activeSpaceId,
+            phone: activePhone,
+            text: raw,
+          }),
+        });
+        state = res.state;
+        renderAll();
+        closeModal();
+        const items = res.items || [];
+        if (items.length === 1) {
+          showToast(`Tercatat: ${items[0].description} ${fmtRp(items[0].amount)} → ${items[0].pocket}`);
+        } else if (items.length > 1) {
+          showToast(`${items.length} transaksi tercatat otomatis!`);
+        } else {
+          showToast('Transaksi berhasil dicatat.');
+        }
+      } catch (err) {
+        showToast(err.message);
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Simpan Otomatis';
+        }
+      }
     });
   }
 
@@ -653,6 +664,7 @@
   $('#spaceSelect').addEventListener('change', (e) => loadState(Number(e.target.value)));
   $('#mobileSpaceSelect').addEventListener('change', (e) => loadState(Number(e.target.value)));
   $('#btnOpenQuickAdd').addEventListener('click', openQuickAddModal);
+  $('#fabQuickAdd')?.addEventListener('click', openQuickAddModal);
   $('#btnAddPocket').addEventListener('click', () => openPocketModal(null));
   $('#btnAddRecurring').addEventListener('click', openRecurringModal);
   $('#btnCloseModal').addEventListener('click', closeModal);
@@ -997,5 +1009,11 @@
     }
   }, 5000);
 
-  loadState().catch((err) => showToast(`Gagal memuat: ${err.message}`));
+  loadState()
+    .then(() => {
+      if (urlParams.get('quick') === '1') {
+        openQuickAddModal();
+      }
+    })
+    .catch((err) => showToast(`Gagal memuat: ${err.message}`));
 })();

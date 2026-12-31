@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=8" />
+  <link rel="stylesheet" href="./styles.css?v=9" />
 </head>
 <body>
   <div class="app-shell">
@@ -454,6 +454,12 @@
     </main>
   </div>
 
+  <!-- Floating Quick Add Button -->
+  <button id="fabQuickAdd" class="fab-quick-add" type="button" aria-label="Catat Pengeluaran Cepat" title="Catat Cepat (misal: makan 25k)">
+    <span class="fab-plus">＋</span>
+    <span class="fab-label">Catat</span>
+  </button>
+
   <!-- Mobile Bottom Navigation -->
   <nav class="mobile-nav" aria-label="Navigasi Mobile">
     <button class="mnav-btn active" data-view="dashboard"><span>🏠</span><small>Beranda</small></button>
@@ -476,6 +482,6 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="./app.js?v=8"></script>
+  <script src="./app.js?v=9"></script>
 </body>
 </html>

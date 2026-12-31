@@ -6,9 +6,24 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#070C18",
-  "theme_color": "#070C18",
+  "background_color": "#F8FAFC",
+  "theme_color": "#00AA5B",
   "lang": "id",
+  "shortcuts": [
+    {
+      "name": "Catat Cepat",
+      "short_name": "Catat",
+      "description": "Langsung ketik pengeluaran, misal: makan 25k",
+      "url": "./?quick=1",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
   "icons": [
     {
       "src": "./icon-192.png",
