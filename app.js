@@ -196,6 +196,7 @@
       whatsapp_receipt: 'WA Struk',
       whatsapp_voice: 'WA Voice',
       whatsapp_notif: 'WA Notif',
+      ios_shortcut: 'Back Tap',
       web: 'Web',
     };
     $('#recentTxList').innerHTML = state.transactions.slice(0, 12).map((tx) => {
@@ -850,6 +851,14 @@
     const iosHint = isIOS && !isStandalone
       ? '<div class="insight-item warn" style="margin-bottom:12px"><h4>Khusus iPhone</h4><p>Buka NottaID dari ikon <strong>Home Screen</strong> dulu (Safari → Share → Add to Home Screen), lalu klik Aktifkan Notifikasi di dalam aplikasi tersebut.</p></div>'
       : '';
+    const np = state?.notify_prefs || {
+      on_tx_all: false,
+      on_tx_auto: true,
+      on_brake: true,
+      on_bill_due: true,
+      on_daily_recap: true,
+      daily_recap_time: '20:00',
+    };
     openModal(
       'Notifikasi Aplikasi NottaID',
       `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
@@ -857,17 +866,110 @@
         ${activeBadge}
       </div>
       ${iosHint}
-      <p class="muted" style="margin:0 0 12px;font-size:0.86rem">Notifikasi otomatis masuk ke layar kunci HP saat:</p>
-      <ul class="clean-list" style="margin-bottom:14px">
-        <li><strong>Rem Belanja Harian:</strong> peringatan saat tembus 75% atau melewati 100% batas harian.</li>
-        <li><strong>Transaksi WA Masuk:</strong> konfirmasi instan saat ada transaksi tercatat via WhatsApp.</li>
-      </ul>
-      <div style="display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">
         <button id="btnEnablePushNow" type="button" class="btn btn-primary" style="width:100%" ${!supported && !isIOS ? 'disabled' : ''}>${sub ? 'Perbarui Langganan Notifikasi' : 'Aktifkan Notifikasi Sekarang'}</button>
         ${sub ? '<button id="btnSendTestPush" type="button" class="btn btn-soft" style="width:100%">Kirim Tes Notifikasi ke HP Ini</button>' : ''}
         ${sub ? '<button id="btnDisablePushNow" type="button" class="btn btn-ghost" style="width:100%">Matikan Notifikasi di Perangkat Ini</button>' : ''}
+      </div>
+      <div style="border-top:1px solid var(--border);padding-top:12px;margin-bottom:14px">
+        <strong style="display:block;font-size:0.9rem;margin-bottom:8px">Kapan Notifikasi Muncul</strong>
+        <div style="display:flex;flex-direction:column;gap:8px;font-size:0.84rem">
+          <label style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+            <span>Rekap & Pengingat Harian</span>
+            <span style="display:flex;align-items:center;gap:6px">
+              <input id="npDailyTime" type="time" value="${esc(np.daily_recap_time || '20:00')}" style="padding:4px 6px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:0.8rem" />
+              <input id="npDailyRecap" type="checkbox" ${np.on_daily_recap ? 'checked' : ''} />
+            </span>
+          </label>
+          <label style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+            <span>Tagihan Rutin (H-3 &amp; Hari-H)</span>
+            <input id="npBillDue" type="checkbox" ${np.on_bill_due ? 'checked' : ''} />
+          </label>
+          <label style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+            <span>Rem Belanja Harian (75% &amp; 100%)</span>
+            <input id="npBrake" type="checkbox" ${np.on_brake ? 'checked' : ''} />
+          </label>
+          <label style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+            <span>Transaksi Masuk (WA &amp; Back Tap)</span>
+            <input id="npTxAuto" type="checkbox" ${np.on_tx_auto ? 'checked' : ''} />
+          </label>
+          <label style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+            <span>Semua Catat Cepat / Manual</span>
+            <input id="npTxAll" type="checkbox" ${np.on_tx_all ? 'checked' : ''} />
+          </label>
+          <button id="btnSaveNotifyPrefs" type="button" class="btn btn-soft" style="width:100%;margin-top:4px">Simpan Jadwal &amp; Opsi Notif</button>
+        </div>
+      </div>
+      <div style="border-top:1px solid var(--border);padding-top:14px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+          <strong style="font-size:0.9rem">Catat Otomatis Back Tap iPhone (QRIS)</strong>
+          <span class="badge badge-cyan">Siap Pakai</span>
+        </div>
+        <p class="muted" style="margin:0 0 10px;font-size:0.8rem">Ketuk belakang iPhone 2x setelah bayar QRIS untuk kirim teks struk ke NottaID.</p>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;gap:6px;align-items:center">
+            <input id="scWebhookUrl" type="text" readonly value="${esc(state?.shortcut?.webhook_url || '')}" style="flex:1;font-size:0.76rem;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text)" />
+            <button id="btnCopyScUrl" type="button" class="btn btn-soft" style="padding:8px 12px;font-size:0.78rem">Salin URL</button>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center">
+            <input id="scTokenVal" type="text" readonly value="${esc(state?.shortcut?.token || '')}" style="flex:1;font-size:0.76rem;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text)" />
+            <button id="btnCopyScToken" type="button" class="btn btn-soft" style="padding:8px 12px;font-size:0.78rem">Salin Token</button>
+          </div>
+        </div>
       </div>`
     );
+
+    $('#btnSaveNotifyPrefs')?.addEventListener('click', async () => {
+      const btn = $('#btnSaveNotifyPrefs');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+      try {
+        const res = await api('/push/prefs', {
+          method: 'POST',
+          body: JSON.stringify({
+            space_id: activeSpaceId || 1,
+            phone: activePhone,
+            on_daily_recap: Boolean($('#npDailyRecap')?.checked),
+            daily_recap_time: $('#npDailyTime')?.value || '20:00',
+            on_bill_due: Boolean($('#npBillDue')?.checked),
+            on_brake: Boolean($('#npBrake')?.checked),
+            on_tx_auto: Boolean($('#npTxAuto')?.checked),
+            on_tx_all: Boolean($('#npTxAll')?.checked),
+          }),
+        });
+        if (res.state) state = res.state;
+        showToast('Pengaturan notifikasi disimpan!');
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Simpan Jadwal & Opsi Notif';
+      }
+    });
+
+    $('#btnCopyScUrl')?.addEventListener('click', async () => {
+      const val = $('#scWebhookUrl')?.value || '';
+      if (!val) return;
+      try {
+        await navigator.clipboard.writeText(val);
+        showToast('URL Webhook disalin!');
+      } catch {
+        $('#scWebhookUrl')?.select();
+        showToast('Pilih dan salin URL di atas.');
+      }
+    });
+
+    $('#btnCopyScToken')?.addEventListener('click', async () => {
+      const val = $('#scTokenVal')?.value || '';
+      if (!val) return;
+      try {
+        await navigator.clipboard.writeText(val);
+        showToast('Token Rahasia disalin!');
+      } catch {
+        $('#scTokenVal')?.select();
+        showToast('Pilih dan salin Token di atas.');
+      }
+    });
 
     $('#btnEnablePushNow')?.addEventListener('click', async () => {
       const b = $('#btnEnablePushNow');
