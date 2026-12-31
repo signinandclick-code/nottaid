@@ -663,6 +663,7 @@
   (() => {
     const ACTION_W = 84;
     let active = null;
+    let suppressClickUntil = 0;
     const closeAllSwipes = (exceptWrap) => {
       document.querySelectorAll('.tx-swipe-wrap.open').forEach((w) => {
         if (w !== exceptWrap) w.classList.remove('open');
@@ -696,11 +697,12 @@
         active.locked = 'h';
         active.moved = true;
         active.row.classList.add('dragging');
+        active.wrap.classList.add('swiping');
         closeAllSwipes(active.wrap);
       }
       if (active.locked !== 'h') return;
       if (ev && ev.cancelable) ev.preventDefault();
-      const nextX = Math.max(-(ACTION_W + 14), Math.min(0, active.baseOffset + dx));
+      const nextX = Math.max(-(ACTION_W + 12), Math.min(0, active.baseOffset + dx));
       active.lastX = nextX;
       active.row.style.transform = `translate3d(${nextX}px, 0, 0)`;
     };
@@ -709,7 +711,9 @@
       const { wrap, row, locked, lastX } = active;
       active = null;
       if (locked === 'h') {
+        suppressClickUntil = Date.now() + 280;
         row.classList.remove('dragging');
+        wrap.classList.remove('swiping');
         row.style.transform = '';
         if (lastX <= -(ACTION_W * 0.45)) {
           closeAllSwipes(wrap);
@@ -745,6 +749,7 @@
     document.addEventListener('mouseup', endDrag);
 
     document.addEventListener('click', (e) => {
+      if (Date.now() < suppressClickUntil) return;
       if (e.target.closest('.tx-swipe-del')) return;
       const openWrap = e.target.closest('.tx-swipe-wrap.open');
       if (openWrap && e.target.closest('.tx-row')) {

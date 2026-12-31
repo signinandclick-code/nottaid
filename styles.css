@@ -616,18 +616,28 @@ html, body {
   position: relative;
   overflow: hidden;
   border-radius: 16px;
-  background: #DC2626;
+  background: transparent;
 }
 .tx-swipe-actions {
   position: absolute;
   top: 0;
   right: 0;
   bottom: 0;
-  width: 84px;
+  width: 96px;
   display: flex;
   align-items: stretch;
   justify-content: flex-end;
+  background: #DC2626;
+  border-radius: 0 16px 16px 0;
   z-index: 1;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.14s ease;
+}
+.tx-swipe-wrap.swiping .tx-swipe-actions,
+.tx-swipe-wrap.open .tx-swipe-actions {
+  opacity: 1;
+  pointer-events: auto;
 }
 .tx-swipe-del {
   width: 84px;
