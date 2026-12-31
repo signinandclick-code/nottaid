@@ -3,7 +3,8 @@
   let activePhone = urlParams.get('wa') || localStorage.getItem('nottaid_phone') || '';
   if (activePhone) localStorage.setItem('nottaid_phone', activePhone);
   let state = null;
-  let activeSpaceId = null;
+  const savedSpaceRaw = urlParams.get('space') || localStorage.getItem('nottaid_space_id') || '';
+  let activeSpaceId = /^\d+$/.test(savedSpaceRaw) ? Number(savedSpaceRaw) : null;
   let activeView = 'dashboard';
 
   const VIEW_META = {
@@ -11,7 +12,7 @@
     household: ['Kantong & Rumah Tangga', 'Anggaran amplop digital, patungan pasangan/keluarga, dan tagihan rutin.'],
     whatsapp: ['Bot WhatsApp Notta', 'Catat pengeluaran lewat teks, struk, voice note, atau notifikasi bank.'],
     ai: ['Asisten Keuangan AI', 'Tanyakan perubahan belanja, tren kategori, dan skenario tabungan.'],
-    compare: ['Kenapa Notta', 'Perbandingan singkat Notta vs aplikasi budgeting biasa.'],
+    compare: ['Tentang Notta', 'Super App pencatatan keuangan multifungsi yang dikembangkan oleh Napokev.'],
   };
 
   const $ = (sel) => document.querySelector(sel);
@@ -98,6 +99,7 @@
     const nextState = await api(`/bootstrap?${qs.toString()}`);
     state = nextState;
     activeSpaceId = state.active_space.id;
+    localStorage.setItem('nottaid_space_id', String(activeSpaceId));
     if (state.account && state.account.phone) {
       activePhone = state.account.phone;
       localStorage.setItem('nottaid_phone', activePhone);
@@ -702,8 +704,16 @@
     }
   });
 
-  $('#spaceSelect').addEventListener('change', (e) => loadState(Number(e.target.value)));
-  $('#mobileSpaceSelect').addEventListener('change', (e) => loadState(Number(e.target.value)));
+  $('#spaceSelect').addEventListener('change', (e) => {
+    const sid = Number(e.target.value);
+    if (sid) localStorage.setItem('nottaid_space_id', String(sid));
+    loadState(sid);
+  });
+  $('#mobileSpaceSelect').addEventListener('change', (e) => {
+    const sid = Number(e.target.value);
+    if (sid) localStorage.setItem('nottaid_space_id', String(sid));
+    loadState(sid);
+  });
   $('#btnOpenQuickAdd').addEventListener('click', openQuickAddModal);
   $('#fabQuickAdd')?.addEventListener('click', openQuickAddModal);
   $('#btnAddPocket').addEventListener('click', () => openPocketModal(null));
@@ -804,8 +814,33 @@
   if (isStandalone && installBtn) installBtn.classList.add('hidden');
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    let swReloading = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (swReloading) return;
+      swReloading = true;
+      window.location.reload();
+    });
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
+      reg.update().catch(() => {});
+    }).catch(() => {});
   }
+
+  $('#btnForceRefreshApp')?.addEventListener('click', async () => {
+    showToast('Memeriksa pembaruan terbaru...');
+    try {
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((k) => caches.delete(k)));
+      }
+      if ('serviceWorker' in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map((r) => r.update().catch(() => {})));
+      }
+    } catch {}
+    const u = new URL(window.location.href);
+    u.searchParams.set('v', String(Date.now()).slice(-6));
+    window.location.replace(u.toString());
+  });
 
   function urlBase64ToUint8Array(base64String) {
     const padding = '='.repeat((4 - (base64String.length % 4)) % 4);

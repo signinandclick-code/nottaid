@@ -1123,6 +1123,120 @@ html, body {
 }
 .ai-form { display: flex; gap: 8px; margin-top: 10px; }
 
+/* Info Page (Tentang Notta) */
+.info-hero {
+  background: linear-gradient(135deg, #E6F8EE 0%, #F0F9FF 100%);
+  border-color: #BAE6FD;
+}
+.info-hero-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+.info-hero-logo {
+  width: 54px;
+  height: 54px;
+  border-radius: 15px;
+  object-fit: cover;
+  flex-shrink: 0;
+  box-shadow: 0 8px 18px rgba(0, 170, 91, 0.22);
+}
+.info-hero-titles {
+  min-width: 0;
+  flex: 1;
+}
+.info-hero-titles h2 {
+  margin: 6px 0 2px;
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.info-hero-tagline {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #007A42;
+}
+.info-hero-desc {
+  margin: 0;
+  font-size: 0.88rem;
+  color: #334155;
+  line-height: 1.55;
+}
+.info-purpose-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+.info-purpose-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.info-purpose-head h3 { margin: 0; font-size: 0.96rem; }
+.info-ico-box {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.info-ico-box.mint { background: var(--mint-soft); color: #008A48; }
+.info-ico-box.cyan { background: var(--cyan-soft); color: #0284C7; }
+.info-ico-box.amber { background: var(--amber-soft); color: #B45309; }
+.info-ico-box.rose { background: var(--rose-soft); color: #DC2626; }
+.info-ico-box.violet { background: #EDE9FE; color: #7C3AED; }
+.info-feat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.info-feat-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+.info-feat-body {
+  flex: 1;
+  min-width: 0;
+}
+.info-feat-body strong {
+  display: block;
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 3px;
+}
+.info-feat-body p {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--mist);
+  line-height: 1.45;
+}
+.info-credit-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
+}
+.info-credit-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.info-credit-text strong { font-size: 0.86rem; color: var(--text); }
+.info-credit-text small { font-size: 0.78rem; color: var(--mist); }
+
 /* Comparison Page */
 .compare-hero {
   background: linear-gradient(135deg, #E6F8EE 0%, #E0F2FE 100%);
@@ -1633,7 +1747,7 @@ html, body {
   .hero-glass-stat { padding: 12px 12px; border-radius: 16px; }
   .quick-grid { grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 12px 8px; }
   .quick-ico { width: 46px; height: 46px; border-radius: 15px; }
-  .grid-2, .wa-layout, .pockets-grid, .compare-features { grid-template-columns: 1fr; }
+  .grid-2, .wa-layout, .pockets-grid, .compare-features, .info-purpose-grid { grid-template-columns: 1fr; }
   html, body { touch-action: manipulation; overflow-x: hidden; width: 100%; }
   .app-shell, .main-area, .view, .card { min-width: 0; max-width: 100%; overflow-x: hidden; }
   .compare-hero h2 { font-size: 1.2rem; }

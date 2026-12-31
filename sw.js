@@ -1,8 +1,8 @@
-const CACHE_NAME = 'nottaid-shell-v23';
+const CACHE_NAME = 'nottaid-shell-v24';
 const SHELL_ASSETS = [
   './',
-  './styles.css?v=23',
-  './app.js?v=23',
+  './styles.css?v=24',
+  './app.js?v=24',
   './catat.html',
   './logo-nottaid.png',
   './icon-192.png',
@@ -28,7 +28,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.pathname.includes('/api/')) return;
   event.respondWith(
-    fetch(event.request).catch(() => caches.match(event.request))
+    fetch(event.request, { cache: 'no-cache' }).catch(() => caches.match(event.request))
   );
 });
 
