@@ -218,22 +218,29 @@
       const sign = tx.type === 'income' ? '+' : '-';
       const splitBadge = tx.split_type === 'equal' ? '<span class="src-tag src-tag-split">Patungan</span>' : '';
       return `
-        <div class="tx-row">
-          <div class="tx-ico">${pocketSvg(tx.pocket_name)}</div>
-          <div class="tx-main">
-            <div class="tx-top">
-              <div class="tx-title">${esc(tx.description)}</div>
-              <div class="tx-amt num ${tx.type}">${sign}${fmtRp(tx.amount)}</div>
-            </div>
-            <div class="tx-bottom">
-              <div class="tx-meta">
-                <span>${esc(tx.pocket_name)}</span>
-                <span>·</span>
-                <span>${fmtShortDate(tx.date)} ${esc(tx.time)}</span>
-                <span class="src-tag">${srcLabels[tx.source] || 'Web'}</span>
-                ${splitBadge}
+        <div class="tx-swipe-wrap" data-tx-id="${tx.id}">
+          <div class="tx-swipe-actions">
+            <button class="tx-swipe-del" type="button" title="Hapus transaksi" aria-label="Hapus transaksi" data-del-tx="${tx.id}">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M7 7l1 12a1.5 1.5 0 0 0 1.5 1.4h5a1.5 1.5 0 0 0 1.5-1.4L17 7"/></svg>
+              <span>Hapus</span>
+            </button>
+          </div>
+          <div class="tx-row">
+            <div class="tx-ico">${pocketSvg(tx.pocket_name)}</div>
+            <div class="tx-main">
+              <div class="tx-top">
+                <div class="tx-title">${esc(tx.description)}</div>
+                <div class="tx-amt num ${tx.type}">${sign}${fmtRp(tx.amount)}</div>
               </div>
-              <button class="tx-del-btn" title="Hapus transaksi" aria-label="Hapus transaksi" data-del-tx="${tx.id}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M7 7l1 12a1.5 1.5 0 0 0 1.5 1.4h5a1.5 1.5 0 0 0 1.5-1.4L17 7"/></svg></button>
+              <div class="tx-bottom">
+                <div class="tx-meta">
+                  <span>${esc(tx.pocket_name)}</span>
+                  <span>·</span>
+                  <span>${fmtShortDate(tx.date)} ${esc(tx.time)}</span>
+                  <span class="src-tag">${srcLabels[tx.source] || 'Web'}</span>
+                  ${splitBadge}
+                </div>
+              </div>
             </div>
           </div>
         </div>`;
@@ -651,6 +658,102 @@
       showToast('Tagihan rutin ditambahkan.');
     });
   }
+
+  // Swipe-left-to-delete for Transaksi Terbaru (touch & mouse drag)
+  (() => {
+    const ACTION_W = 84;
+    let active = null;
+    const closeAllSwipes = (exceptWrap) => {
+      document.querySelectorAll('.tx-swipe-wrap.open').forEach((w) => {
+        if (w !== exceptWrap) w.classList.remove('open');
+      });
+    };
+    const startDrag = (row, clientX, clientY) => {
+      const wrap = row.closest('.tx-swipe-wrap');
+      if (!wrap) return;
+      const isOpen = wrap.classList.contains('open');
+      active = {
+        wrap,
+        row,
+        startX: clientX,
+        startY: clientY,
+        baseOffset: isOpen ? -ACTION_W : 0,
+        lastX: isOpen ? -ACTION_W : 0,
+        locked: null,
+        moved: false,
+      };
+    };
+    const moveDrag = (clientX, clientY, ev) => {
+      if (!active) return;
+      const dx = clientX - active.startX;
+      const dy = clientY - active.startY;
+      if (!active.locked) {
+        if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+        if (Math.abs(dy) > Math.abs(dx)) {
+          active.locked = 'v';
+          return;
+        }
+        active.locked = 'h';
+        active.moved = true;
+        active.row.classList.add('dragging');
+        closeAllSwipes(active.wrap);
+      }
+      if (active.locked !== 'h') return;
+      if (ev && ev.cancelable) ev.preventDefault();
+      const nextX = Math.max(-(ACTION_W + 14), Math.min(0, active.baseOffset + dx));
+      active.lastX = nextX;
+      active.row.style.transform = `translate3d(${nextX}px, 0, 0)`;
+    };
+    const endDrag = () => {
+      if (!active) return;
+      const { wrap, row, locked, lastX } = active;
+      active = null;
+      if (locked === 'h') {
+        row.classList.remove('dragging');
+        row.style.transform = '';
+        if (lastX <= -(ACTION_W * 0.45)) {
+          closeAllSwipes(wrap);
+          wrap.classList.add('open');
+        } else {
+          wrap.classList.remove('open');
+        }
+      }
+    };
+
+    document.addEventListener('touchstart', (e) => {
+      const row = e.target.closest('.tx-row');
+      if (!row || e.touches.length !== 1) return;
+      startDrag(row, e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+    document.addEventListener('touchmove', (e) => {
+      if (!active || e.touches.length !== 1) return;
+      moveDrag(e.touches[0].clientX, e.touches[0].clientY, e);
+    }, { passive: false });
+    document.addEventListener('touchend', endDrag, { passive: true });
+    document.addEventListener('touchcancel', endDrag, { passive: true });
+
+    document.addEventListener('mousedown', (e) => {
+      if (e.button !== 0) return;
+      const row = e.target.closest('.tx-row');
+      if (!row) return;
+      startDrag(row, e.clientX, e.clientY);
+    });
+    document.addEventListener('mousemove', (e) => {
+      if (!active) return;
+      moveDrag(e.clientX, e.clientY, e);
+    });
+    document.addEventListener('mouseup', endDrag);
+
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('.tx-swipe-del')) return;
+      const openWrap = e.target.closest('.tx-swipe-wrap.open');
+      if (openWrap && e.target.closest('.tx-row')) {
+        openWrap.classList.remove('open');
+        return;
+      }
+      if (!e.target.closest('.tx-swipe-wrap')) closeAllSwipes(null);
+    });
+  })();
 
   // Global event wiring
   document.addEventListener('click', async (e) => {
