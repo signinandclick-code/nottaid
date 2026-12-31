@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=47" />
+  <link rel="stylesheet" href="./styles.css?v=48" />
 </head>
 <body>
   <div id="appSplash" class="splash-screen playing" role="presentation">
@@ -293,16 +293,15 @@
           <div id="recentTxList" class="tx-list"></div>
         </article>
 
-        <!-- Ringkasan Cepat Pasangan di Beranda -->
-        <article class="card card-tinted-rose mt-md">
+        <!-- Fitur Unggulan Setiap Tab di Beranda -->
+        <article class="card mt-md">
           <div class="card-head">
             <div>
-              <h2>Ringkasan Rumah &amp; Kita</h2>
-              <p class="muted">Agenda terdekat, tugas aktif, investasi, dan sapaan terbaru.</p>
+              <h2>Fitur Unggulan Tiap Menu</h2>
+              <p class="muted">Akses cepat ke fitur utama Keuangan, Jadwal &amp; Harga Pasar, Rumah, dan Kita.</p>
             </div>
-            <button class="btn btn-soft btn-sm" type="button" data-goto="berdua">Buka Kita →</button>
           </div>
-          <div id="homeCoupleSummary" class="couple-mini-grid"></div>
+          <div id="homeCoupleSummary" class="home-showcase-grid"></div>
         </article>
       </section>
 
@@ -473,22 +472,29 @@
             <div class="card-head market-head">
               <div>
                 <h3>Harga Pasar &amp; Sembako</h3>
-                <p id="marketMetaSub" class="muted">SP2KP Kemendag RI · Auto-update harian 05.00 WIB</p>
+                <p id="marketMetaSub" class="muted">Diperbaharui setiap 05.00 WIB · Sumber SP2KP Kemendag</p>
               </div>
-              <button id="btnRefreshMarket" class="btn btn-soft btn-sm" type="button">Perbarui</button>
+              <button id="btnRefreshMarket" class="btn btn-soft btn-sm btn-market-refresh" type="button" title="Klik untuk memperbaharui harga terbaru">
+                <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+                <span>Refresh Data</span>
+              </button>
             </div>
             <div class="market-toolbar">
               <select id="marketProvSelect" class="form-input market-prov-select" aria-label="Pilih Wilayah Harga Pasar">
                 <option value="00">Nasional (Rata-rata)</option>
               </select>
-              <span id="marketSyncPill" class="market-sync-pill">Auto 05.00 WIB</span>
+              <div class="market-search-wrap">
+                <svg class="market-search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <input id="marketSearchInput" type="search" class="form-input market-search-input" placeholder="Cari bahan... misal bawang, telur, cabai" autocomplete="off" />
+              </div>
             </div>
             <div id="marketCatPills" class="market-cat-pills" role="tablist">
-              <button type="button" class="market-cat-chip active" data-market-cat="Semua">Semua (20)</button>
+              <button type="button" class="market-cat-chip active" data-market-cat="Semua">Semua</button>
               <button type="button" class="market-cat-chip" data-market-cat="Sembako">Sembako</button>
               <button type="button" class="market-cat-chip" data-market-cat="Lauk">Lauk</button>
               <button type="button" class="market-cat-chip" data-market-cat="Bumbu">Bumbu</button>
               <button type="button" class="market-cat-chip" data-market-cat="Sayur">Sayur</button>
+              <button type="button" class="market-cat-chip" data-market-cat="Buah & Lain">Buah &amp; Lain</button>
             </div>
             <div id="marketPricesGrid" class="market-grid mt-sm">
               <div class="empty-state">Memuat harga pasar terbaru dari SP2KP Kemendag...</div>
@@ -932,6 +938,6 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="./app.js?v=47"></script>
+  <script src="./app.js?v=48"></script>
 </body>
 </html>

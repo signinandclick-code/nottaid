@@ -2864,7 +2864,7 @@
     const notes = c.notes || [];
     const reflection = c.daily_reflection || null;
 
-    // 1. Ringkasan Cepat di Beranda
+    // 1. Fitur Unggulan Tiap Menu di Beranda
     const homeBox = $('#homeCoupleSummary');
     if (homeBox) {
       const nextEvt = events.find((e) => {
@@ -2874,27 +2874,34 @@
       const openTodos = todos.filter((t) => !t.done).length;
       const openShop = shopping.filter((s) => !s.checked).length;
       const totalInv = investments.reduce((s, x) => s + Number(x.current_value || 0), 0);
+      const pocketsCount = (state?.pockets || []).length;
+      const vehiclesCount = (c.maintenance || []).filter((m) => m.kind === 'vehicle').length;
+      const homeCareCount = (c.maintenance || []).filter((m) => m.kind !== 'vehicle').length;
       const lastNote = notes[0];
       homeBox.innerHTML = `
-        <div class="couple-mini-card" data-goto="schedule">
-          <span class="couple-mini-label">Agenda Terdekat</span>
-          <span class="couple-mini-val">${nextEvt ? esc(nextEvt.title) : 'Belum ada agenda'}</span>
-          <span class="couple-mini-sub">${nextEvt ? `${esc(nextEvt.event_date)}${nextEvt.event_time ? ' · ' + esc(nextEvt.event_time) : ''}` : 'Ketuk untuk tambah jadwal'}</span>
+        <div class="showcase-card sc-finance" data-quick-action="invest">
+          <div class="sc-top"><span class="sc-badge">Keuangan</span><span class="sc-arrow">→</span></div>
+          <div class="sc-title">Kantong, Investasi &amp; Target Goal</div>
+          <div class="sc-desc">Atur pos anggaran, pantau portofolio aset &amp; hitung patungan otomatis.</div>
+          <div class="sc-meta">${pocketsCount} kantong · Investasi ${fmtRp(totalInv)}</div>
         </div>
-        <div class="couple-mini-card" data-goto="schedule">
-          <span class="couple-mini-label">Tugas &amp; Belanja</span>
-          <span class="couple-mini-val">${openTodos} tugas · ${openShop} belanja</span>
-          <span class="couple-mini-sub">${openTodos + openShop > 0 ? 'Menunggu diselesaikan berdua' : 'Semua beres!'}</span>
+        <div class="showcase-card sc-schedule" data-goto-market="1">
+          <div class="sc-top"><span class="sc-badge">Jadwal · Harga Pasar</span><span class="sc-arrow">→</span></div>
+          <div class="sc-title">Harga Pasar SP2KP, Kalender &amp; Belanja</div>
+          <div class="sc-desc">Cek harga sembako &amp; sayur terupdate tiap 05.00 WIB, agenda &amp; daftar belanja.</div>
+          <div class="sc-meta">${nextEvt ? esc(nextEvt.title) : `${openTodos} tugas · ${openShop} belanja`}</div>
         </div>
-        <div class="couple-mini-card" data-quick-action="invest">
-          <span class="couple-mini-label">Portofolio Investasi</span>
-          <span class="couple-mini-val">${fmtRp(totalInv)}</span>
-          <span class="couple-mini-sub">${investments.length} aset aktif terpantau</span>
+        <div class="showcase-card sc-home" data-goto="maintenance">
+          <div class="sc-top"><span class="sc-badge">Rumah</span><span class="sc-arrow">→</span></div>
+          <div class="sc-title">Servis Kendaraan, STNK &amp; Rawat Rumah</div>
+          <div class="sc-desc">Pantau sisa KM ganti oli, jadwal pajak STNK, cuci AC &amp; perawatan berkala.</div>
+          <div class="sc-meta">${vehiclesCount} kendaraan · ${homeCareCount} perawatan rumah</div>
         </div>
-        <div class="couple-mini-card" data-goto="berdua">
-          <span class="couple-mini-label">Sapaan Kita</span>
-          <span class="couple-mini-val">${lastNote ? `${esc(lastNote.mood)} ${esc(lastNote.sender_name)}` : 'Belum ada sapaan'}</span>
-          <span class="couple-mini-sub">${lastNote ? esc(lastNote.message.slice(0, 52)) + (lastNote.message.length > 52 ? '…' : '') : 'Kirim pesan ke HP pasangan'}</span>
+        <div class="showcase-card sc-kita" data-goto="berdua">
+          <div class="sc-top"><span class="sc-badge">Kita</span><span class="sc-arrow">→</span></div>
+          <div class="sc-title">Sapaan Widget HP, Obrolan &amp; Momen</div>
+          <div class="sc-desc">Kirim pesan langsung ke layar HP pasangan, kartu deep talk &amp; jurnal berdua.</div>
+          <div class="sc-meta">${lastNote ? `${esc(lastNote.mood)} ${esc(lastNote.sender_name)}: ${esc(lastNote.message.slice(0, 36))}${lastNote.message.length > 36 ? '…' : ''}` : 'Kirim sapaan hangat ke pasangan'}</div>
         </div>`;
     }
 
@@ -3770,6 +3777,7 @@
   let marketData = null;
   let marketSelectedProv = localStorage.getItem('nottaid_market_prov') || '00';
   let marketSelectedCat = 'Semua';
+  let marketSearchQuery = '';
 
   $('#marketProvSelect')?.addEventListener('change', (e) => {
     marketSelectedProv = e.target.value || '00';
@@ -3777,12 +3785,18 @@
     loadMarketPrices(false);
   });
 
+  $('#marketSearchInput')?.addEventListener('input', (e) => {
+    marketSearchQuery = (e.target.value || '').trim().toLowerCase();
+    renderMarketPrices();
+  });
+
   async function loadMarketPrices(forceRefresh = false) {
     const grid = $('#marketPricesGrid');
     const btn = $('#btnRefreshMarket');
+    const btnSpan = btn?.querySelector('span');
     if (btn) {
       btn.disabled = true;
-      btn.textContent = forceRefresh ? 'Menarik SP2KP...' : 'Memuat...';
+      if (btnSpan) btnSpan.textContent = forceRefresh ? 'Menyegarkan...' : 'Memuat...';
     }
     if (!marketData && grid) {
       grid.innerHTML = '<div class="empty-state">Mengambil harga terbaru dari SP2KP Kemendag...</div>';
@@ -3796,13 +3810,13 @@
         marketSelectedProv = res.provinsi;
       }
       renderMarketPrices();
-      if (forceRefresh) showToast('Harga pasar SP2KP diperbarui.');
+      if (forceRefresh) showToast('Data harga pasar SP2KP berhasil diperbarui.');
     } catch (err) {
       if (grid) grid.innerHTML = `<div class="empty-state">Gagal memuat harga pasar: ${esc(err.message)}</div>`;
     } finally {
       if (btn) {
         btn.disabled = false;
-        btn.textContent = 'Perbarui';
+        if (btnSpan) btnSpan.textContent = 'Refresh Data';
       }
     }
   }
@@ -3811,7 +3825,6 @@
     const grid = $('#marketPricesGrid');
     const sel = $('#marketProvSelect');
     const sub = $('#marketMetaSub');
-    const pill = $('#marketSyncPill');
     if (!grid || !marketData) return;
 
     if (sel && Array.isArray(marketData.provinces) && marketData.provinces.length) {
@@ -3826,21 +3839,31 @@
     }
 
     if (sub) {
-      const dt = marketData.price_date ? `Data ${marketData.price_date}` : 'SP2KP Kemendag RI';
-      const upd = marketData.updated_at ? ` · Update ${marketData.updated_at}` : '';
-      sub.textContent = `SP2KP Kemendag · ${dt}${upd}`;
-    }
-    if (pill) {
-      pill.textContent = 'Auto 05.00 WIB · 0 Token';
+      const dt = marketData.price_date ? ` · Data ${marketData.price_date}` : '';
+      sub.textContent = `Diperbaharui setiap 05.00 WIB · SP2KP Kemendag${dt}`;
     }
 
     const allItems = marketData.items || [];
-    const items = marketSelectedCat === 'Semua'
+    const allChip = document.querySelector('#marketCatPills .market-cat-chip[data-market-cat="Semua"]');
+    if (allChip && allItems.length) {
+      allChip.textContent = `Semua (${allItems.length})`;
+    }
+
+    let items = marketSelectedCat === 'Semua'
       ? allItems
       : allItems.filter((x) => x.category === marketSelectedCat);
 
+    if (marketSearchQuery) {
+      items = items.filter((x) =>
+        String(x.name || '').toLowerCase().includes(marketSearchQuery) ||
+        String(x.category || '').toLowerCase().includes(marketSearchQuery)
+      );
+    }
+
     if (!items.length) {
-      grid.innerHTML = '<div class="empty-state">Belum ada data harga pasar. Ketuk Perbarui untuk menarik dari SP2KP.</div>';
+      grid.innerHTML = marketSearchQuery
+        ? `<div class="empty-state">Tidak ada bahan yang cocok dengan "${esc(marketSearchQuery)}".</div>`
+        : '<div class="empty-state">Belum ada data harga pasar. Klik <b>Refresh Data</b> untuk menarik dari SP2KP.</div>';
       return;
     }
 
@@ -3855,7 +3878,8 @@
         trendCls = 'down';
         trendTxt = `▼ ${pct.toFixed(1)}%`;
       }
-      const catKey = String(it.category || 'sembako').toLowerCase();
+      const rawCat = String(it.category || 'sembako').toLowerCase();
+      const catKey = rawCat.startsWith('buah') ? 'buah' : rawCat;
       return `<div class="market-card">
         <div class="market-card-top">
           <span class="market-cat-tag cat-${esc(catKey)}">${esc(it.category)}</span>
