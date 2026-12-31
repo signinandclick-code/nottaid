@@ -1,8 +1,8 @@
-const CACHE_NAME = 'nottaid-shell-v45';
+const CACHE_NAME = 'nottaid-shell-v46';
 const SHELL_ASSETS = [
   './',
-  './styles.css?v=45',
-  './app.js?v=45',
+  './styles.css?v=46',
+  './app.js?v=46',
   './catat.html',
   './logo-nottaid.png',
   './icon-192.png',

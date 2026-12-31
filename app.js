@@ -1677,14 +1677,76 @@
     });
   }
 
+  function openEditSpaceModal() {
+    const sp = state?.active_space || {};
+    openModal(
+      'Edit Notta Wallet',
+      `<form id="editSpaceForm" class="form-stack">
+        <div class="form-group">
+          <label>Nama Notta Wallet</label>
+          <input name="name" required maxlength="48" class="form-input" value="${esc(sp.name || '')}" placeholder="Contoh: Rumah Tangga Kevin & Lisa" />
+        </div>
+        <div class="form-group">
+          <label>Jenis Ruang</label>
+          <select name="type" class="form-input">
+            <option value="household" ${sp.type === 'household' ? 'selected' : ''}>Rumah Tangga / Pasangan (Bersama)</option>
+            <option value="personal" ${sp.type === 'personal' ? 'selected' : ''}>Pribadi</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Rem Belanja Harian (Rp)</label>
+          <input name="daily_limit" type="number" min="10000" step="5000" required class="form-input" value="${Math.round(Number(sp.daily_limit || 150000))}" />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:8px">Simpan Perubahan Wallet</button>
+      </form>`
+    );
+    $('#editSpaceForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      try {
+        const res = await api(`/spaces/${activeSpaceId}/update`, {
+          method: 'POST',
+          body: JSON.stringify({
+            name: fd.get('name'),
+            type: fd.get('type'),
+            daily_limit: Number(fd.get('daily_limit') || 150000),
+          }),
+        });
+        state = res.state;
+        renderAll();
+        closeModal();
+        showToast(`Wallet "${state.active_space.name}" diperbarui!`);
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+  }
+
   function openProfileModal() {
     const accName = state?.account?.name || 'Kevin';
     const accPhone = state?.account?.phone || activePhone || '';
+    const normSelf = String(accPhone).replace(/\D/g, '');
     const initial = String(accName).trim().charAt(0).toUpperCase() || 'K';
     const spaceName = state?.active_space?.name || 'Ruang Utama';
     const inviteCode = state?.active_space?.invite_code || '';
-    const membersHtml = (state?.members || [])
-      .map((m) => `<span class="member-chip"><i class="member-dot" style="background:${m.avatar_color}"></i>${esc(m.name)}</span>`)
+    const membersList = state?.members || [];
+    const membersHtml = membersList
+      .map((m) => {
+        const mDigits = String(m.phone || '').replace(/\D/g, '');
+        const isSelf = normSelf && mDigits && mDigits.slice(-9) === normSelf.slice(-9);
+        const tail = mDigits ? `···${mDigits.slice(-4)}` : '';
+        return `
+          <div class="member-manage-row">
+            <div class="member-manage-left">
+              <i class="member-dot" style="background:${m.avatar_color || '#00AA5B'}"></i>
+              <div>
+                <strong>${esc(m.name)}${isSelf ? ' <span class="muted" style="font-weight:500">(Kamu)</span>' : ''}</strong>
+                ${tail ? `<small class="muted" style="display:block;font-size:0.72rem">WA ${esc(tail)}</small>` : ''}
+              </div>
+            </div>
+            ${!isSelf && membersList.length > 1 ? `<button type="button" class="btn-member-remove" data-remove-member="${m.id}" data-remove-name="${esc(m.name)}">Hapus</button>` : ''}
+          </div>`;
+      })
       .join('');
 
     openModal(
@@ -1706,14 +1768,25 @@
         membersHtml
           ? `<div class="sheet-section">
               <div class="sheet-head" style="margin-bottom:8px">
-                <h4 class="sheet-title">Anggota Ruang</h4>
+                <h4 class="sheet-title">Anggota Ruang (${membersList.length})</h4>
               </div>
-              <div class="member-chips" style="margin:0">${membersHtml}</div>
+              <div class="member-manage-list">${membersHtml}</div>
             </div>`
           : ''
       }
 
       <div class="profile-menu">
+        <button id="pmEditSpace" type="button" class="profile-menu-btn">
+          <span class="profile-menu-left">
+            <span class="profile-menu-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span>
+            <span class="profile-menu-text">
+              <strong>Edit Notta Wallet</strong>
+              <small>Ubah nama "${esc(spaceName)}", jenis ruang &amp; batas harian</small>
+            </span>
+          </span>
+          <span class="profile-chevron">›</span>
+        </button>
+
         <button id="pmCreateSpace" type="button" class="profile-menu-btn">
           <span class="profile-menu-left">
             <span class="profile-menu-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="6.5" width="17" height="12.5" rx="3"/><path d="M12 10v5M9.5 12.5h5"/></svg></span>
@@ -1804,7 +1877,24 @@
       </div>`
     );
 
+    $('#pmEditSpace')?.addEventListener('click', openEditSpaceModal);
     $('#pmCreateSpace')?.addEventListener('click', openCreateSpaceModal);
+    $$('[data-remove-member]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const mid = btn.dataset.removeMember;
+        const mName = btn.dataset.removeName || 'anggota ini';
+        if (!confirm(`Hapus ${mName} dari ruang "${spaceName}"?`)) return;
+        try {
+          const res = await api(`/spaces/${activeSpaceId}/members/${mid}`, { method: 'DELETE' });
+          state = res.state;
+          renderAll();
+          openProfileModal();
+          showToast(`${mName} dihapus dari ruang.`);
+        } catch (err) {
+          showToast(err.message);
+        }
+      });
+    });
     $('#pmSwitchWa')?.addEventListener('click', openSwitchAccountModal);
     $('#pmChangePin')?.addEventListener('click', openChangePinModal);
     $('#pmLogout')?.addEventListener('click', async () => {
