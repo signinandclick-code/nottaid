@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nottaid-shell-v31';
+const CACHE_NAME = 'nottaid-shell-v32';
 const SHELL_ASSETS = [
   './',
   './styles.css?v=31',
