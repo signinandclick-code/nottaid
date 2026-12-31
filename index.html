@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=24" />
+  <link rel="stylesheet" href="./styles.css?v=25" />
 </head>
 <body>
   <div class="app-shell">
@@ -393,49 +393,39 @@
       <!-- VIEW 5: TENTANG NOTTA (INFO PAGE) -->
       <section id="view-compare" class="view">
         <div class="info-hero card">
-          <div class="info-hero-top">
-            <img src="./logo-nottaid.png" alt="Logo Notta" class="info-hero-logo" />
-            <div class="info-hero-titles">
-              <span class="badge badge-mint">Dikembangkan oleh Napokev</span>
-              <h2>Notta</h2>
-              <p class="info-hero-tagline">Super App Pencatatan Keuangan Multifungsi</p>
-            </div>
-          </div>
+          <span class="badge badge-mint info-hero-badge">Dikembangkan oleh Napokev</span>
+          <h2 class="info-hero-title">Notta</h2>
+          <p class="info-hero-tagline">Super App Pencatatan Keuangan Multifungsi</p>
+          <div class="info-hero-divider" aria-hidden="true"></div>
           <p class="info-hero-desc">
-            <strong>Notta</strong> adalah super app pencatatan keuangan multifungsi yang menyatukan pencatatan transaksi otomatis lewat WhatsApp, Back Tap iPhone, kamera scan struk, kantong anggaran pribadi &amp; rumah tangga, hingga Asisten AI dalam satu tempat yang tenang dan cepat.
+            <strong>Notta</strong> menyatukan pencatatan transaksi otomatis lewat WhatsApp, Back Tap iPhone, kamera scan struk, kantong anggaran pribadi &amp; rumah tangga, hingga Asisten AI dalam satu tempat yang tenang dan cepat.
           </p>
         </div>
 
         <div class="info-purpose-grid mt-md">
           <article class="card info-purpose-card">
-            <div class="info-purpose-head">
-              <span class="info-ico-box mint"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></span>
-              <h3>Tujuan Notta</h3>
-            </div>
-            <p class="muted">Menghapus rasa ribet saat mencatat keuangan harian. Cukup lewat kebiasaan yang sudah kamu lakukan setiap hari—chat WhatsApp, ketuk belakang iPhone, atau foto struk—kebiasaan mencatat akhirnya benar-benar bertahan.</p>
+            <span class="info-ico-box mint"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></span>
+            <h3>Tujuan Notta</h3>
+            <p class="muted">Menghapus rasa ribet saat mencatat keuangan harian. Cukup lewat kebiasaan yang sudah kamu lakukan setiap hari: chat WhatsApp, ketuk belakang iPhone, atau foto struk.</p>
           </article>
           <article class="card info-purpose-card">
-            <div class="info-purpose-head">
-              <span class="info-ico-box cyan"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 5 6.5v5.3c0 4.5 3 7.6 7 8.7 4-1.1 7-4.2 7-8.7V6.5l-7-3Z"/><path d="m9.2 12 1.9 2 3.9-4"/></svg></span>
-              <h3>Membantu Apa Saja?</h3>
-            </div>
-            <p class="muted">Membantu melacak uang masuk &amp; keluar dalam hitungan detik, mengerem belanja sebelum jebol, memisahkan anggaran pribadi dan rumah tangga tanpa drama, serta memberi arahan hemat berbasis data nyata.</p>
+            <span class="info-ico-box cyan"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 5 6.5v5.3c0 4.5 3 7.6 7 8.7 4-1.1 7-4.2 7-8.7V6.5l-7-3Z"/><path d="m9.2 12 1.9 2 3.9-4"/></svg></span>
+            <h3>Membantu Apa Saja?</h3>
+            <p class="muted">Melacak uang masuk &amp; keluar dalam hitungan detik, mengerem belanja sebelum jebol, memisahkan anggaran pribadi dan rumah tangga tanpa drama, serta memberi arahan hemat berbasis data nyata.</p>
           </article>
         </div>
 
         <article class="card mt-md">
-          <div class="card-head" style="margin-bottom:12px">
-            <div>
-              <h3>Fitur Unggulan Notta</h3>
-              <p class="muted">Dirancang khusus untuk kebutuhan keuangan harian di Indonesia.</p>
-            </div>
+          <div class="info-section-head">
+            <h3>Fitur Unggulan Notta</h3>
+            <p class="muted">Dirancang khusus untuk kebutuhan keuangan harian di Indonesia.</p>
           </div>
           <div class="info-feat-list">
             <div class="info-feat-item">
               <span class="info-ico-box mint"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5C4 7.36 7.58 4 12 4s8 3.36 8 7.5-3.58 7.5-8 7.5c-1.15 0-2.25-.22-3.25-.63L5 19.5l1.02-3.15C4.74 15.05 4 13.36 4 11.5Z"/></svg></span>
               <div class="info-feat-body">
                 <strong>Catat Otomatis via WhatsApp</strong>
-                <p>Kirim chat santai multi-item seperti <em>"kopi 25rb sama bensin 35rb"</em>, foto struk, voice note, atau notifikasi bank—langsung masuk ke kantong yang tepat.</p>
+                <p>Kirim chat santai multi-item seperti <em>"kopi 25rb sama bensin 35rb"</em>, foto struk, voice note, atau notifikasi bank, langsung masuk ke kantong yang tepat.</p>
               </div>
             </div>
             <div class="info-feat-item">
@@ -470,7 +460,10 @@
         </article>
 
         <article class="card mt-md">
-          <h3>Kenapa Notta Lebih Praktis?</h3>
+          <div class="info-section-head">
+            <h3>Kenapa Notta Lebih Praktis?</h3>
+            <p class="muted">Perbandingan singkat dengan aplikasi pencatatan biasa.</p>
+          </div>
           <div class="table-wrap mt-xs">
             <table class="compare-table">
               <thead>
@@ -509,7 +502,7 @@
         <article class="card info-credit-card mt-md">
           <div class="info-credit-text">
             <strong>Notta · Super App Pencatatan Keuangan Multifungsi</strong>
-            <small>Dikembangkan oleh <strong>Napokev</strong> · Versi 24</small>
+            <small>Dikembangkan oleh <strong>Napokev</strong> · Versi 25</small>
           </div>
           <button id="btnForceRefreshApp" type="button" class="btn btn-soft btn-sm">Segarkan Aplikasi</button>
         </article>
@@ -551,6 +544,6 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="./app.js?v=24"></script>
+  <script src="./app.js?v=25"></script>
 </body>
 </html>
