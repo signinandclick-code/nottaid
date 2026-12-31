@@ -2754,3 +2754,112 @@ html, body {
   .invest-kpis { align-items: center; }
   .invest-legend { justify-content: center; }
 }
+
+
+/* ===== V45 CONTEXTUAL SPEED-DIAL FAB & COUPLE SPACE BUTTON ===== */
+.btn-circle-pair {
+  background: linear-gradient(135deg, #FFF1F5, #FFE4E6);
+  color: #E11D48;
+  border-color: #FECDD3;
+}
+.btn-circle-pair:hover { background: #FFE4E6; }
+
+.fab-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.34);
+  backdrop-filter: blur(2px);
+  z-index: 88;
+  transition: opacity 0.18s ease;
+}
+.fab-backdrop.hidden { display: none; }
+
+.fab-speed-dial {
+  position: fixed;
+  right: 20px;
+  bottom: 92px;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+@media (min-width: 901px) {
+  .fab-speed-dial { bottom: 28px; right: 28px; }
+}
+
+.fab-main-btn {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: none;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  background: linear-gradient(135deg, #00C46A, #009952);
+  box-shadow: 0 12px 26px -6px rgba(0, 153, 82, 0.55);
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease, box-shadow 0.2s ease;
+}
+.fab-speed-dial.theme-schedule .fab-main-btn { background: linear-gradient(135deg, #4F46E5, #2563EB); box-shadow: 0 12px 26px -6px rgba(79, 70, 229, 0.55); }
+.fab-speed-dial.theme-home .fab-main-btn { background: linear-gradient(135deg, #EA580C, #D97706); box-shadow: 0 12px 26px -6px rgba(234, 88, 12, 0.55); }
+.fab-speed-dial.theme-kita .fab-main-btn { background: linear-gradient(135deg, #E11D48, #DB2777); box-shadow: 0 12px 26px -6px rgba(225, 29, 72, 0.55); }
+.fab-main-btn:active { transform: scale(0.93); }
+.fab-speed-dial.open .fab-main-btn { transform: rotate(45deg); }
+
+.fab-menu-list {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 9px;
+  margin-bottom: 4px;
+}
+.fab-menu-list.hidden { display: none; }
+.fab-menu-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  padding: 8px 10px 8px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: #fff;
+  color: var(--text);
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 10px 24px -8px rgba(15, 23, 42, 0.25);
+  animation: fabPop 0.16s ease both;
+}
+.fab-menu-item:hover { transform: translateX(-2px); background: #F8FAFC; }
+.fab-item-ico {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  flex-shrink: 0;
+}
+.fab-item-ico svg { width: 18px; height: 18px; }
+@keyframes fabPop {
+  from { opacity: 0; transform: translateY(8px) scale(0.94); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.couple-connect-code {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #FFF1F5, #EEF2FF);
+  border: 1px dashed #F43F5E;
+}
+.couple-connect-code strong {
+  font-size: 1.35rem;
+  letter-spacing: 0.14em;
+  color: #BE123C;
+}

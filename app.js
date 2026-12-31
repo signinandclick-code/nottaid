@@ -232,12 +232,8 @@
     const [title, sub] = VIEW_META[view] || VIEW_META.dashboard;
     $('#pageTitle').textContent = title;
     $('#pageSub').innerHTML = sub;
-    if (view === 'whatsapp') {
-      setTimeout(() => {
-        const body = $('#waChatBody');
-        if (body) body.scrollTop = body.scrollHeight;
-      }, 40);
-    }
+    if (typeof syncFabTheme === 'function') syncFabTheme(view);
+    if (typeof closeFabMenu === 'function') closeFabMenu();
   }
 
   async function loadState(spaceId = activeSpaceId, silent = false) {
@@ -1633,17 +1629,35 @@
   }
 
   function openJoinSpaceModal() {
+    const sp = state?.active_space || {};
+    const code = sp.invite_code || '—';
+    const members = (state?.members || []).map((m) => m.name).filter(Boolean);
     openModal(
-      'Gabung Ruang Rumah Tangga',
-      `<form id="joinSpaceForm">
-        <div class="form-group">
-          <label>Kode Undangan 6 Digit</label>
-          <input name="invite_code" required class="form-input" placeholder="Contoh: RMH202" style="text-transform:uppercase" />
+      'Hubungkan Pasangan & Ruang Bersama',
+      `<div class="form-stack">
+        <div class="sheet-section" style="margin:0">
+          <div style="font-size:0.78rem;font-weight:700;color:var(--text-2);margin-bottom:6px">Ruang aktif: <b>${esc(sp.name || 'Ruang Bersama')}</b> ${members.length ? `(${esc(members.join(' & '))})` : ''}</div>
+          <div class="couple-connect-code">
+            <div>
+              <div style="font-size:0.7rem;color:var(--text-3);font-weight:600">KODE RUANG KAMU</div>
+              <strong>${esc(code)}</strong>
+            </div>
+            <button type="button" id="btnCopySpaceCodeModal" class="btn btn-rose btn-sm">Salin Kode</button>
+          </div>
+          <p class="muted" style="font-size:0.78rem;margin:8px 0 0">Semua HP yang terhubung di kode ruang yang sama otomatis menerima <b>push notifikasi pop-up</b> tiap ada transaksi, sapaan Kita, atau pengingat baru.</p>
         </div>
-        <p class="muted mb-sm">Nomor WA aktif (+${esc(activePhone)}) akan langsung terhubung ke ruang bersama tersebut.</p>
-        <button type="submit" class="btn btn-primary" style="width:100%">Gabung Sekarang</button>
-      </form>`
+        <form id="joinSpaceForm" class="form-stack" style="margin-top:6px">
+          <div class="form-group">
+            <label>Atau Masukkan Kode Ruang Pasangan (6 Digit)</label>
+            <input name="invite_code" required class="form-input" placeholder="Contoh: RMH202" style="text-transform:uppercase;letter-spacing:0.12em;font-weight:700" />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%">Gabung ke Ruang Pasangan</button>
+        </form>
+      </div>`
     );
+    $('#btnCopySpaceCodeModal')?.addEventListener('click', () => {
+      navigator.clipboard?.writeText(code).then(() => showToast(`Kode ${code} disalin! Kirim ke pasangan.`));
+    });
     $('#joinSpaceForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
@@ -1656,7 +1670,7 @@
         activeSpaceId = state.active_space.id;
         renderAll();
         closeModal();
-        showToast(`Berhasil gabung ke ${state.active_space.name}!`);
+        showToast(`Terhubung ke ${state.active_space.name}! Push notif aktif di kedua HP.`);
       } catch (err) {
         showToast(err.message);
       }
@@ -2041,8 +2055,138 @@
   });
 
   $('#btnOpenProfile')?.addEventListener('click', openProfileModal);
+  $('#btnOpenCoupleSpace')?.addEventListener('click', openJoinSpaceModal);
   $('#btnSwitchAccount')?.addEventListener('click', openSwitchAccountModal);
   $('#btnJoinSpace')?.addEventListener('click', openJoinSpaceModal);
+
+  // Smart Contextual Speed-Dial FAB
+  const FAB_ICONS = {
+    tx: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+    cam: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Z"/><circle cx="12" cy="13" r="3.2"/></svg>',
+    pair: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="3.2"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.5a3.2 3.2 0 0 1 0 6.5"/></svg>',
+    pocket: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="6.5" width="17" height="12.5" rx="3"/><path d="M15 11.2h5.5v3.2H15a1.6 1.6 0 0 1 0-3.2Z"/></svg>',
+    invest: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l5.5-5.5 3.8 3.5L20 8"/><path d="M15 8h5v5"/></svg>',
+    goal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>',
+    bill: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>',
+    cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M8 3.5v4M16 3.5v4M4 10h16"/></svg>',
+    todo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
+    shop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1.1 11a2 2 0 0 1-2 1.8H9.1a2 2 0 0 1-2-1.8L6 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>',
+    car: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 14l1.5-5A2 2 0 0 1 8.4 7.5h7.2a2 2 0 0 1 1.9 1.5L19 14"/><rect x="3" y="14" width="18" height="4.5" rx="1.5"/><circle cx="7" cy="18.5" r="1.4"/><circle cx="17" cy="18.5" r="1.4"/></svg>',
+    home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19v-8.5Z"/></svg>',
+    note: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.5-7-10a4.2 4.2 0 0 1 7-3.1A4.2 4.2 0 0 1 19 10c0 5.5-7 10-7 10Z"/></svg>',
+    journal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+  };
+
+  function getFabActionsForView(view) {
+    if (view === 'household') {
+      return [
+        { act: 'add_tx', label: 'Catat Transaksi', ico: 'tx', bg: 'ico-green' },
+        { act: 'scan_cam', label: 'Scan Struk / Kamera', ico: 'cam', bg: 'ico-teal' },
+        { act: 'add_invest', label: 'Tambah Investasi', ico: 'invest', bg: 'ico-blue' },
+        { act: 'add_goal', label: 'Tambah Target Goal', ico: 'goal', bg: 'ico-violet' },
+        { act: 'add_pocket', label: 'Tambah Kantong', ico: 'pocket', bg: 'ico-green' },
+        { act: 'add_bill', label: 'Tambah Tagihan', ico: 'bill', bg: 'ico-orange' },
+      ];
+    }
+    if (view === 'schedule') {
+      return [
+        { act: 'add_event', label: 'Tambah Agenda', ico: 'cal', bg: 'ico-blue' },
+        { act: 'add_todo', label: 'Tambah Tugas (To-Do)', ico: 'todo', bg: 'ico-violet' },
+        { act: 'add_shop', label: 'Tambah Daftar Belanja', ico: 'shop', bg: 'ico-orange' },
+      ];
+    }
+    if (view === 'maintenance') {
+      return [
+        { act: 'add_vehicle', label: 'Tambah Kendaraan', ico: 'car', bg: 'ico-orange' },
+        { act: 'add_homecare', label: 'Tambah Perawatan Rumah', ico: 'home', bg: 'ico-teal' },
+      ];
+    }
+    if (view === 'berdua') {
+      return [
+        { act: 'focus_note', label: 'Kirim Sapaan (Widget HP)', ico: 'note', bg: 'ico-rose' },
+        { act: 'add_milestone', label: 'Tambah Momen', ico: 'cal', bg: 'ico-violet' },
+        { act: 'add_journal', label: 'Tulis Jurnal Kita', ico: 'journal', bg: 'ico-blue' },
+        { act: 'connect_pair', label: 'Hubungkan Pasangan', ico: 'pair', bg: 'ico-rose' },
+      ];
+    }
+    return [
+      { act: 'add_tx', label: 'Catat Transaksi', ico: 'tx', bg: 'ico-green' },
+      { act: 'scan_cam', label: 'Scan Struk / Kamera', ico: 'cam', bg: 'ico-teal' },
+      { act: 'connect_pair', label: 'Hubungkan Pasangan', ico: 'pair', bg: 'ico-rose' },
+    ];
+  }
+
+  function syncFabTheme(view) {
+    const dial = $('#fabSpeedDial');
+    if (!dial) return;
+    dial.classList.remove('theme-finance', 'theme-schedule', 'theme-home', 'theme-kita');
+    if (view === 'schedule') dial.classList.add('theme-schedule');
+    else if (view === 'maintenance') dial.classList.add('theme-home');
+    else if (view === 'berdua') dial.classList.add('theme-kita');
+    else dial.classList.add('theme-finance');
+  }
+
+  function closeFabMenu() {
+    $('#fabSpeedDial')?.classList.remove('open');
+    $('#fabMenuList')?.classList.add('hidden');
+    $('#fabBackdrop')?.classList.add('hidden');
+    $('#fabMainBtn')?.setAttribute('aria-expanded', 'false');
+  }
+
+  function toggleFabMenu() {
+    const dial = $('#fabSpeedDial');
+    const list = $('#fabMenuList');
+    const bd = $('#fabBackdrop');
+    if (!dial || !list) return;
+    const willOpen = !dial.classList.contains('open');
+    if (!willOpen) {
+      closeFabMenu();
+      return;
+    }
+    const items = getFabActionsForView(activeView);
+    list.innerHTML = items
+      .map(
+        (it, idx) => `
+          <button type="button" class="fab-menu-item" data-fab-act="${it.act}" style="animation-delay:${idx * 25}ms">
+            <span>${esc(it.label)}</span>
+            <span class="fab-item-ico ${it.bg}">${FAB_ICONS[it.ico] || FAB_ICONS.tx}</span>
+          </button>`
+      )
+      .join('');
+    dial.classList.add('open');
+    list.classList.remove('hidden');
+    bd?.classList.remove('hidden');
+    $('#fabMainBtn')?.setAttribute('aria-expanded', 'true');
+  }
+
+  $('#fabMainBtn')?.addEventListener('click', toggleFabMenu);
+  $('#fabBackdrop')?.addEventListener('click', closeFabMenu);
+  $('#fabMenuList')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-fab-act]');
+    if (!btn) return;
+    const act = btn.dataset.fabAct;
+    closeFabMenu();
+    if (act === 'add_tx') openQuickAddModal();
+    else if (act === 'scan_cam') {
+      const inp = $('#fabReceiptInput');
+      if (inp) { inp.value = ''; inp.click(); }
+    } else if (act === 'connect_pair') openJoinSpaceModal();
+    else if (act === 'add_pocket') openPocketModal(null);
+    else if (act === 'add_invest') openAddInvestModal();
+    else if (act === 'add_goal') openAddGoalModal();
+    else if (act === 'add_bill') openRecurringModal();
+    else if (act === 'add_event') openAddEventModal();
+    else if (act === 'add_todo') openAddTodoModal();
+    else if (act === 'add_shop') openAddShoppingModal();
+    else if (act === 'add_vehicle') openAddMaintenanceModal('vehicle');
+    else if (act === 'add_homecare') openAddMaintenanceModal('home');
+    else if (act === 'add_milestone') openAddMilestoneModal();
+    else if (act === 'add_journal') openAddJournalModal('');
+    else if (act === 'focus_note') {
+      switchSubpanel('kita', 'notes');
+      setTimeout(() => $('#kitaNoteInput')?.focus(), 80);
+    }
+  });
   // Super-app quick action tiles & privacy balance toggle
   let hideBalance = false;
   const EYE_OPEN_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/></svg>';
