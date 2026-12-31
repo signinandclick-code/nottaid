@@ -652,6 +652,7 @@
 
   $('#spaceSelect').addEventListener('change', (e) => loadState(Number(e.target.value)));
   $('#mobileSpaceSelect').addEventListener('change', (e) => loadState(Number(e.target.value)));
+  $('#btnOpenQuickAdd').addEventListener('click', openQuickAddModal);
   $('#btnAddPocket').addEventListener('click', () => openPocketModal(null));
   $('#btnAddRecurring').addEventListener('click', openRecurringModal);
   $('#btnCloseModal').addEventListener('click', closeModal);
@@ -873,6 +874,7 @@
   }
 
   $('#btnSwitchAccount')?.addEventListener('click', openSwitchAccountModal);
+  $('#btnSwitchAccountMobile')?.addEventListener('click', openSwitchAccountModal);
   $('#btnJoinSpace')?.addEventListener('click', openJoinSpaceModal);
   // Super-app quick action tiles & privacy balance toggle
   let hideBalance = false;
@@ -892,7 +894,7 @@
   $$('[data-quick-action]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const act = btn.dataset.quickAction;
-      if (act === 'add') openQuickAddModal();
+      if (act === 'add') $('#btnOpenQuickAdd')?.click();
       else if (act === 'qr') $('#btnWaConnectGuide')?.click();
       else if (act === 'brake') $('#btnEditBrake')?.click();
     });
