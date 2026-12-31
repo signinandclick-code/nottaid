@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=40" />
+  <link rel="stylesheet" href="./styles.css?v=41" />
 </head>
 <body>
   <div id="appSplash" class="splash-screen playing" role="presentation">
@@ -178,11 +178,11 @@
               <strong id="kpiExpense" class="hero-stat-val num">Rp0</strong>
               <span id="kpiBurnSub" class="hero-stat-sub">Rata-rata harian</span>
             </div>
-            <div class="hero-glass-stat">
+            <div id="kpiHealthCard" class="hero-glass-stat" style="cursor:pointer" title="Ketuk untuk lihat rincian Skor Finansial">
               <span class="hero-stat-label"><svg class="hero-stat-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 5 6.5v5.3c0 4.5 3 7.6 7 8.7 4-1.1 7-4.2 7-8.7V6.5l-7-3Z" fill="rgba(255,255,255,0.18)"/><path d="m9.2 12 1.9 2 3.9-4"/></svg> Skor Finansial</span>
               <div class="hero-score-row">
                 <strong id="kpiHealth" class="hero-stat-val num">0</strong>
-                <span id="kpiHealthBadge" class="hero-health-pill">Stabil</span>
+                <span id="kpiHealthBadge" class="hero-health-pill">Aman</span>
               </div>
               <span id="kpiSavingsSub" class="hero-stat-sub">Rasio tabungan</span>
             </div>
@@ -619,6 +619,6 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="./app.js?v=40"></script>
+  <script src="./app.js?v=41"></script>
 </body>
 </html>

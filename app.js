@@ -337,7 +337,9 @@
     const badge = $('#kpiHealthBadge');
     badge.textContent = s.health_label;
     badge.className = 'hero-health-pill';
-    $('#kpiSavingsSub').textContent = `Rasio tabungan ${s.savings_rate}%`;
+    $('#kpiSavingsSub').textContent = s.health_breakdown && !s.health_breakdown.has_activity
+      ? 'Belum ada transaksi · Ketuk info'
+      : `Rasio tabungan ${s.savings_rate}% · Ketuk info`;
 
     renderCashflowChart(state.daily_series);
 
@@ -1045,6 +1047,27 @@
   document.addEventListener('click', async (e) => {
     const navBtn = e.target.closest('[data-view]');
     if (navBtn) return switchView(navBtn.dataset.view);
+
+    if (e.target.closest('#kpiHealthCard') && state?.summary) {
+      const s = state.summary;
+      const b = s.health_breakdown || { base: 72, savings_delta: 0, brake_delta: 0, over_pockets_count: 0, over_delta: 0, has_activity: true };
+      const fmtDelta = (n) => (n > 0 ? `+${n}` : `${n}`);
+      openModal(
+        `Skor Finansial · ${s.health_score}/100 (${s.health_label})`,
+        `<div style="display:flex;flex-direction:column;gap:10px;font-size:0.88rem">
+          <p class="muted" style="margin:0">${b.has_activity ? 'Dihitung otomatis dari rasio tabungan bulan ini, rem belanja harian, dan status kantong anggaran.' : 'Belum ada transaksi bulan ini, sehingga skor berada di nilai dasar netral.'}</p>
+          <div style="border:1px solid var(--border);border-radius:12px;overflow:hidden">
+            <div style="display:flex;justify-content:space-between;padding:9px 12px;border-bottom:1px solid var(--border)"><span>Nilai dasar</span><strong>${b.base}</strong></div>
+            <div style="display:flex;justify-content:space-between;padding:9px 12px;border-bottom:1px solid var(--border)"><span>Rasio tabungan (${s.savings_rate}%)</span><strong>${fmtDelta(b.savings_delta)}</strong></div>
+            <div style="display:flex;justify-content:space-between;padding:9px 12px;border-bottom:1px solid var(--border)"><span>Rem belanja hari ini (${s.daily_brake_pct}%)</span><strong>${fmtDelta(b.brake_delta)}</strong></div>
+            <div style="display:flex;justify-content:space-between;padding:9px 12px;border-bottom:1px solid var(--border)"><span>Kantong jebol (${b.over_pockets_count})</span><strong>${fmtDelta(b.over_delta)}</strong></div>
+            <div style="display:flex;justify-content:space-between;padding:10px 12px;background:var(--surface-2)"><strong>Total (rentang 25–100)</strong><strong>${s.health_score}/100 · ${esc(s.health_label)}</strong></div>
+          </div>
+          <p class="muted" style="margin:0;font-size:0.78rem">80–100 Sehat · 60–79 Aman · 25–59 Waspada</p>
+        </div>`
+      );
+      return;
+    }
 
     const gotoBtn = e.target.closest('[data-goto]');
     if (gotoBtn) return switchView(gotoBtn.dataset.goto);
