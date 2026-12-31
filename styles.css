@@ -374,11 +374,12 @@ html, body {
 .hero-score-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .hero-stat-sub { font-size: 0.73rem; opacity: 0.86; }
 .hero-health-pill {
-  background: rgba(255, 255, 255, 0.92);
-  color: #007A42;
-  font-size: 0.66rem;
-  font-weight: 800;
-  padding: 2px 7px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 8px;
   border-radius: 999px;
   white-space: nowrap;
 }
