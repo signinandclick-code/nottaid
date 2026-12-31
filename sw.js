@@ -1,8 +1,8 @@
-const CACHE_NAME = 'nottaid-shell-v15';
+const CACHE_NAME = 'nottaid-shell-v16';
 const SHELL_ASSETS = [
   './',
-  './styles.css?v=15',
-  './app.js?v=15',
+  './styles.css?v=16',
+  './app.js?v=16',
   './catat.html',
   './logo-nottaid.png',
   './icon-192.png',
@@ -33,7 +33,7 @@ self.addEventListener('fetch', (event) => {
 });
 
 self.addEventListener('push', (event) => {
-  let data = { title: 'NottaID', body: 'Ada pembaruan keuangan baru.', url: './', tag: 'nottaid' };
+  let data = { title: 'Notta', body: 'Ada pembaruan keuangan baru.', url: './', tag: 'nottaid' };
   try {
     if (event.data) {
       const parsed = event.data.json();

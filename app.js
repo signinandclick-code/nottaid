@@ -9,9 +9,9 @@
   const VIEW_META = {
     dashboard: ['Beranda & Arus Kas', 'Ringkasan arus kas, rem belanja harian, dan sorotan AI.'],
     household: ['Kantong & Rumah Tangga', 'Anggaran amplop digital, patungan pasangan/keluarga, dan tagihan rutin.'],
-    whatsapp: ['Bot WhatsApp NottaID', 'Catat pengeluaran lewat teks, struk, voice note, atau notifikasi bank.'],
+    whatsapp: ['Bot WhatsApp Notta', 'Catat pengeluaran lewat teks, struk, voice note, atau notifikasi bank.'],
     ai: ['Asisten Keuangan AI', 'Tanyakan perubahan belanja, tren kategori, dan skenario tabungan.'],
-    compare: ['Kenapa NottaID', 'Perbandingan singkat NottaID vs aplikasi budgeting biasa.'],
+    compare: ['Kenapa Notta', 'Perbandingan singkat Notta vs aplikasi budgeting biasa.'],
   };
 
   const $ = (sel) => document.querySelector(sel);
@@ -263,7 +263,7 @@
       invBar.innerHTML = `
         <div>
           <strong>Undang Pasangan/Keluarga ke Ruang Ini:</strong>
-          <span class="muted">kirim <code>gabung ${esc(code)}</code> ke Bot WA NottaID atau pakai kode </span>
+          <span class="muted">kirim <code>gabung ${esc(code)}</code> ke Bot WA Notta atau pakai kode </span>
           <span class="badge badge-mint">${esc(code)}</span>
         </div>
         <button id="btnCopyInvite" class="btn btn-ghost btn-sm" type="button">Salin Kode</button>`;
@@ -809,7 +809,7 @@
     if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) {
       const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
       if (isIOS && !isStandalone) {
-        throw new Error('Di iPhone, buka NottaID lewat ikon Home Screen dulu (Share → Add to Home Screen), baru aktifkan notifikasi.');
+        throw new Error('Di iPhone, buka Notta lewat ikon Home Screen dulu (Share → Add to Home Screen), baru aktifkan notifikasi.');
       }
       throw new Error('Browser ini belum mendukung Web Push Notification.');
     }
@@ -849,7 +849,7 @@
       ? '<span class="badge badge-mint">Aktif di perangkat ini</span>'
       : '<span class="badge badge-amber">Belum aktif</span>';
     const iosHint = isIOS && !isStandalone
-      ? '<div class="insight-item warn" style="margin-bottom:12px"><h4>Khusus iPhone</h4><p>Buka NottaID dari ikon <strong>Home Screen</strong> dulu (Safari → Share → Add to Home Screen), lalu klik Aktifkan Notifikasi di dalam aplikasi tersebut.</p></div>'
+      ? '<div class="insight-item warn" style="margin-bottom:12px"><h4>Khusus iPhone</h4><p>Buka Notta dari ikon <strong>Home Screen</strong> dulu (Safari → Share → Add to Home Screen), lalu klik Aktifkan Notifikasi di dalam aplikasi tersebut.</p></div>'
       : '';
     const np = state?.notify_prefs || {
       on_tx_all: false,
@@ -860,7 +860,7 @@
       daily_recap_time: '20:00',
     };
     openModal(
-      'Notifikasi Aplikasi NottaID',
+      'Notifikasi Aplikasi Notta',
       `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
         <span class="muted">Status perangkat</span>
         ${activeBadge}
@@ -905,7 +905,7 @@
           <strong style="font-size:0.9rem">Catat Otomatis Back Tap iPhone (QRIS)</strong>
           <span class="badge badge-cyan">Siap Pakai</span>
         </div>
-        <p class="muted" style="margin:0 0 10px;font-size:0.8rem">Ketuk belakang iPhone 2x setelah bayar QRIS untuk kirim teks struk ke NottaID.</p>
+        <p class="muted" style="margin:0 0 10px;font-size:0.8rem">Ketuk belakang iPhone 2x setelah bayar QRIS untuk kirim teks struk ke Notta.</p>
         <div style="display:flex;flex-direction:column;gap:8px">
           <div style="display:flex;gap:6px;align-items:center">
             <input id="scWebhookUrl" type="text" readonly value="${esc(state?.shortcut?.webhook_url || '')}" style="flex:1;font-size:0.76rem;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text)" />
@@ -977,7 +977,7 @@
       b.textContent = 'Mengaktifkan...';
       try {
         await enablePushNotifications();
-        showToast('Notifikasi NottaID aktif! Mengirim tes notif...');
+        showToast('Notifikasi Notta aktif! Mengirim tes notif...');
         await api('/push/test', {
           method: 'POST',
           body: JSON.stringify({ space_id: activeSpaceId || 1, phone: activePhone }),
@@ -1026,7 +1026,7 @@
   window.addEventListener('appinstalled', () => {
     deferredPrompt = null;
     if (installBtn) installBtn.classList.add('hidden');
-    showToast('NottaID berhasil dipasang di layar utama HP!');
+    showToast('Notta berhasil dipasang di layar utama HP!');
   });
   if (installBtn) {
     installBtn.addEventListener('click', async () => {
@@ -1037,12 +1037,12 @@
         return;
       }
       openModal(
-        'Pasang NottaID di Layar Utama HP',
+        'Pasang Notta di Layar Utama HP',
         `<div class="clean-list" style="padding-left:16px">
           <li><strong>iPhone (Safari):</strong> Ketuk ikon <strong>Bagikan (Share ⬆️)</strong> di bagian bawah, lalu pilih <strong>Tambah ke Layar Utama (Add to Home Screen)</strong>.</li>
           <li><strong>Android (Chrome):</strong> Ketuk menu <strong>⋮</strong> di kanan atas, lalu pilih <strong>Instal aplikasi / Tambahkan ke layar utama</strong>.</li>
         </div>
-        <p class="muted mt-sm">Setelah dipasang, NottaID akan muncul sebagai ikon aplikasi di HP dan terbuka layar penuh tanpa bar browser.</p>`
+        <p class="muted mt-sm">Setelah dipasang, Notta akan muncul sebagai ikon aplikasi di HP dan terbuka layar penuh tanpa bar browser.</p>`
       );
     });
   }
@@ -1060,7 +1060,7 @@
           <label>Nama Panggilan (opsional, untuk pengguna baru)</label>
           <input name="name" class="form-input" placeholder="Contoh: Kevin" />
         </div>
-        <p class="muted mb-sm">Jika nomor belum terdaftar, NottaID otomatis membuatkan ruang keuangan & kantong awal.</p>
+        <p class="muted mb-sm">Jika nomor belum terdaftar, Notta otomatis membuatkan ruang keuangan & kantong awal.</p>
         <button type="submit" class="btn btn-primary" style="width:100%">Masuk & Sinkronkan</button>
         ${
           !isOwner
@@ -1199,16 +1199,16 @@
       bodyHtml = `
         <div class="card" style="padding:14px;background:rgba(16,185,129,.12);border-color:rgba(16,185,129,.35);margin-bottom:12px">
           <div style="font-weight:700;color:#10b981;margin-bottom:4px">✅ WhatsApp Gateway Aktif</div>
-          <div class="muted">Nomor bot tersambung: <strong>+${esc(gw.phone || '-')}</strong> (${esc(gw.name || 'NottaID Bot')})</div>
+          <div class="muted">Nomor bot tersambung: <strong>+${esc(gw.phone || '-')}</strong> (${esc(gw.name || 'Notta Bot')})</div>
         </div>
-        <p class="muted mb-sm">Semua pesan masuk ke nomor bot di atas otomatis tercatat ke database NottaID dan langsung dibalas otomatis.</p>
+        <p class="muted mb-sm">Semua pesan masuk ke nomor bot di atas otomatis tercatat ke database Notta dan langsung dibalas otomatis.</p>
         <button id="btnWaGatewayLogout" class="btn btn-ghost btn-sm" type="button">Putuskan & Ganti Nomor WA</button>
       `;
     } else if (gw.state === 'qr' && gw.qr_data_url) {
       bodyHtml = `
         <p class="muted mb-sm">Scan QR di bawah dari <strong>WhatsApp HP cadangan</strong> (menu <strong>Perangkat Tertaut → Tautkan Perangkat</strong>):</p>
         <div style="text-align:center;margin:12px 0">
-          <img src="${gw.qr_data_url}" alt="QR WhatsApp NottaID" style="width:240px;height:240px;border-radius:14px;background:#fff;padding:8px;box-shadow:0 8px 24px rgba(0,0,0,.2)" />
+          <img src="${gw.qr_data_url}" alt="QR WhatsApp Notta" style="width:240px;height:240px;border-radius:14px;background:#fff;padding:8px;box-shadow:0 8px 24px rgba(0,0,0,.2)" />
         </div>
         <p class="muted" style="font-size:12px;text-align:center">QR otomatis diperbarui setiap beberapa detik. Begitu terhubung, status berubah menjadi <strong>✅ WA Asli</strong>.</p>
       `;

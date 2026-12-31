@@ -1,6 +1,6 @@
 {
-  "name": "NottaID — Keuangan Rumah Tangga & Bot WhatsApp",
-  "short_name": "NottaID",
+  "name": "Notta — Keuangan Rumah Tangga & Bot WhatsApp",
+  "short_name": "Notta",
   "description": "Anggaran rumah tangga bersama, catat pengeluaran lewat WhatsApp, dan asisten AI keuangan.",
   "start_url": "./",
   "scope": "./",

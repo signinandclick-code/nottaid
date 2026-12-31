@@ -1,6 +1,6 @@
 {
-  "name": "NottaID",
-  "short_name": "NottaID",
+  "name": "Notta",
+  "short_name": "Notta",
   "description": "Langsung ketik pengeluaran seperti makan 25k, kategori & kantong dipilih otomatis.",
   "start_url": "./catat.html",
   "scope": "./",

@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>NottaID — Catat Pengeluaran Cepat</title>
+  <title>Notta — Catat Pengeluaran Cepat</title>
   <meta name="theme-color" content="#00AA5B" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="NottaID" />
+  <meta name="apple-mobile-web-app-title" content="Notta" />
   <meta name="mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="./manifest-catat.webmanifest" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
@@ -256,10 +256,10 @@
   <main class="wrap">
     <header class="topbar">
       <div class="brand">
-        <img src="./logo-nottaid.png" alt="NottaID" />
+        <img src="./logo-nottaid.png" alt="Notta" />
         <div>
           <h1 id="greetTitle">Hi, Kevin</h1>
-          <small id="acctLabel">welcome to Notta ID</small>
+          <small id="acctLabel">welcome to Notta</small>
         </div>
       </div>
       <a class="dash-link" href="./">Dashboard →</a>
@@ -354,7 +354,7 @@
         }
         const firstName = (st.account?.name || 'Kevin').trim().split(/\s+/)[0] || 'Kevin';
         $('#greetTitle').textContent = `Hi, ${firstName}`;
-        $('#acctLabel').textContent = 'welcome to Notta ID';
+        $('#acctLabel').textContent = 'welcome to Notta';
         $('#spaceLabel').textContent = st.active_space?.name || 'Ruang Aktif';
         $('#todayTotal').textContent = fmtRp(st.summary?.today_expense || 0);
         $('#brakeInfo').textContent = `Batas ${fmtRp(st.summary?.daily_limit || 150000)}/hari`;
