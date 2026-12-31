@@ -2063,7 +2063,14 @@
     btn.addEventListener('click', () => {
       const act = btn.dataset.quickAction;
       if (act === 'add') $('#btnOpenQuickAdd')?.click();
-      else if (act === 'qr') $('#btnWaConnectGuide')?.click();
+      else if (act === 'shortcut') openShortcutGuideModal();
+      else if (act === 'goals') {
+        switchView('household');
+        setTimeout(() => $('#goalsGrid')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80);
+      } else if (act === 'shopping') {
+        switchView('schedule');
+        setTimeout(() => $('#shoppingList')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80);
+      } else if (act === 'qr') $('#btnWaConnectGuide')?.click();
       else if (act === 'brake') $('#btnEditBrake')?.click();
     });
   });
